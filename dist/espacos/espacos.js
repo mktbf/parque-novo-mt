@@ -69,7 +69,7 @@ class PnmtEspacos extends HTMLElement {
  // Foto da apresentacao (ap) e foto de transicao (trans) escolhidas do album da Imprensa de cada espaco.
  casa:{capa:'casa-capa', ap:['ft/casa-fachada.jpg',''], trans:['ft/casa-arquibancada.jpg','']},
  familia:{capa:'familia-capa', ap:['ft/familia-brinquedos.jpg',''], trans:['ft/sel-familia-capa.jpg','O Parque da Família visto do alto']},
- motocross:{ap:['../assets/gallery/motocross-04.jpg',''], trans:['../assets/gallery/motocross-07.jpg','']},
+ motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa'},
  kartodromo:{ap:['../assets/gallery/kartodromo-04.jpg','']},
  bmx:{ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
  skate:{ap:['ft/sel-skate.jpg','Street e bowl lado a lado'], trans:['../assets/gallery/skate-park-03.jpg','']},
