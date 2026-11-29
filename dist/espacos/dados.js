@@ -113,8 +113,11 @@ window.PNMT_ESPACOS_BASE = [
   ],
   "v": [],
   "f": [
-   "v-motocross-1"
+   "v-motocross-1",
+   "motocross-noite-1",
+   "motocross-noite-2"
   ],
+  "hero": "motocross-noite-2",
   "n": [
    [
     "MXGP",
