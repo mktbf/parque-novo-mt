@@ -168,3 +168,18 @@
   .qs-nasceu{background-image:url('espacos/ft/sel-noite-arena-m.jpg');background-position:60% 30%;min-height:640px}
   .qs-nasceu .qs-w{padding-bottom:56px!important}
 }
+
+/* ---------- Menu suspenso dos espaços (computador) ---------- */
+.mega-esp{position:absolute;left:0;right:0;top:100%;background:#fff;border-top:1px solid #E6E9ED;box-shadow:0 18px 40px rgba(13,43,77,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;z-index:60}
+.site-header.mega-on .mega-esp{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.mega-in{max-width:1240px;margin:0 auto;padding:40px 24px 44px;display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:40px}
+.mega-intro{display:flex;flex-direction:column;gap:10px;padding-right:24px;border-right:1px solid #E6E9ED}
+.site-header .mega-esp .mega-t{margin:0;letter-spacing:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:34px;line-height:.95;text-transform:uppercase;color:#0D2B4D}
+.mega-intro p{margin:0;font-size:15px;line-height:1.45;color:#33475E;white-space:normal}
+.mega-all{margin-top:auto;align-self:flex-start;font-weight:700;font-size:15px;color:#0D2B4D;text-decoration:none;border-bottom:2px solid #58B947;padding-bottom:2px}
+.mega-g{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--c)}
+.mega-g i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.mega-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mega-col a{display:block;padding:7px 0;font-size:16px;font-weight:600;color:#0D2B4D;text-decoration:none;white-space:normal;transition:color .15s,transform .15s}
+.mega-col a:hover,.mega-col a:focus-visible{color:var(--c);transform:translateX(3px)}
+@media (max-width:900px){.mega-esp{display:none}}
