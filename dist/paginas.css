@@ -156,3 +156,15 @@
   .page-intro.has-photo:not(.press-intro) { min-height: 380px; padding-bottom: 44px !important; }
   .agenda-hero.has-photo, .press-intro.has-photo { padding-top: 110px !important; }
 }
+
+/* ---------- Onde estamos: fechamento com a foto noturna ---------- */
+.qs-nasceu{position:relative;background:#0D2B4D url('espacos/ft/sel-noite-arena.jpg') center 40%/cover no-repeat;color:#fff;border-top:0;min-height:min(86vh,820px);display:flex;align-items:flex-end;overflow:hidden}
+.qs-nasceu::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,43,77,0) 25%,rgba(13,43,77,.7) 58%,rgba(13,43,77,.96) 100%);pointer-events:none}
+.qs-nasceu .qs-w{position:relative;z-index:1;width:100%;padding-top:0!important;padding-bottom:84px!important}
+.qs-nasceu .qs-frase{color:#fff;font-size:clamp(40px,4.4vw,68px)}
+.qs-nasceu .qs-frase span{color:#7CD36A}
+.qs-nasceu .qs-copy{color:rgba(255,255,255,.9)}
+@media (max-width:860px){
+  .qs-nasceu{background-image:url('espacos/ft/sel-noite-arena-m.jpg');background-position:60% 30%;min-height:640px}
+  .qs-nasceu .qs-w{padding-bottom:56px!important}
+}
