@@ -822,8 +822,11 @@ window.PNMT_ESPACOS_BASE = [
   "v": [],
   "f": [
    "v-arena-2",
-   "v-arena-1"
+   "v-arena-1",
+   "arena-sol-2",
+   "arena-noite"
   ],
+  "hero": "arena-sol-2",
   "n": [
    [
     "G1",
