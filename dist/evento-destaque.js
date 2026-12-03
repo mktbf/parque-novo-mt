@@ -27,6 +27,8 @@
       testeira: '/assets/natal/testeira-natal.webp',
       apoios: '/assets/natal/logos-natal.webp',
     },
+    // Vídeo vertical que aparece embaixo do título na página do evento. Para tirar, apague o bloco ou deixe src vazio.
+    video: { src: '/assets/natal/chamada-natal.mp4', capa: '/assets/natal/chamada-natal.webp', titulo: 'Vídeo: chamada do 1º Natal no Parque' },
     altArte: '1º Natal no Parque Novo Mato Grosso: de 5 a 30 de dezembro, quarta a domingo, das 18h às 22h',
     texto: [
       'No próximo sábado, dia 5 de dezembro, a partir das 18h, o Governo do Estado dá início ao 1º Natal no Parque Novo Mato Grosso, em Cuiabá, com uma programação especial e a tão esperada chegada do Papai Noel.',
@@ -138,6 +140,7 @@
     var mapa = mapUrl || 'https://www.google.com/maps/dir/?api=1&destination=-15.4578,-56.0767';
     var p = D.texto.map(function (t) { return '<p>' + t + '</p>'; }).join('');
     var at = D.atracoes.map(function (a) { return '<div class="ed-atracao"><h3>' + a[0] + '</h3><p>' + a[1] + '</p></div>'; }).join('');
+    var vid = (D.video && D.video.src) ? '<video class="ed-video" src="' + D.video.src + '"' + (D.video.capa ? ' poster="' + D.video.capa + '"' : '') + ' controls playsinline preload="none" aria-label="' + (D.video.titulo || D.nome) + '"></video>' : '';
     var sv = D.servico.map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
     return '<div class="ed-pagina">' +
       '<section class="ed-topo" aria-label="' + D.nome + '">' +
@@ -150,7 +153,7 @@
         '<div class="ed-info">' + ICON.ticket + '<div><p class="ed-rot">Entrada e estacionamento</p><p class="ed-val">Gratuitos</p><p class="ed-sub">Para toda a família</p></div></div>' +
         '<div class="ed-acoes"><a class="ed-botao" href="' + mapa + '" target="_blank" rel="noopener">Como chegar →</a></div>' +
       '</div></section>' +
-      '<section class="ed-sobre" aria-label="Sobre o evento"><div class="ed-sobre-tit"><p class="ed-kicker">— NATAL NO PARQUE</p><h2>' + D.nome + ' – ' + D.chamada + '</h2></div><div class="ed-sobre-txt">' + p + '</div></section>' +
+      '<section class="ed-sobre" aria-label="Sobre o evento"><div class="ed-sobre-tit"><p class="ed-kicker">— NATAL NO PARQUE</p><h2>' + D.nome + ' – ' + D.chamada + '</h2>' + vid + '</div><div class="ed-sobre-txt">' + p + '</div></section>' +
       '<section class="ed-atracoes" aria-label="Atrações"><h2>O que você vai encontrar</h2><div class="ed-grid">' + at + '</div></section>' +
       '<section class="ed-servico" aria-label="Serviço"><div class="ed-servico-in"><div class="ed-servico-tit"><p class="ed-kicker ed-kicker-verde">— SERVIÇO</p><h2>Tudo para você se programar.</h2><a class="ed-botao" href="' + mapa + '" target="_blank" rel="noopener">Como chegar →</a></div><dl>' + sv + '</dl></div></section>' +
       '<section class="ed-fim" aria-label="Encerramento"><p>' + D.encerramento + '</p><div class="ed-fim-faixa" style="--ed-testeira:url(\'' + D.img.testeira + '\')"><img class="ed-fim-testeira" src="' + D.img.testeira + '" alt="Realização: Governo de Mato Grosso, Parque Novo Mato Grosso e ALMT" loading="lazy"><img class="ed-fim-logos" src="' + D.img.apoios + '" alt="Realização: Governo de Mato Grosso, Parque Novo Mato Grosso e ALMT" loading="lazy"></div></section>' +

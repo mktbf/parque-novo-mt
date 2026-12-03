@@ -53,6 +53,8 @@
 .ed-sobre h2 { font-size: 50px; color: #fff; }
 .ed-sobre-txt { flex: 1.4 1 460px; display: flex; flex-direction: column; gap: 18px; font-size: 19px; line-height: 1.65; color: #dfe6ff; }
 .ed-sobre-txt p { margin: 0; }
+.ed-video { display: block; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; margin-top: 32px; border-radius: 16px; background: #000; object-fit: cover; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+@media (max-width: 760px) { .ed-video { max-width: 100%; margin: 24px auto 0; } }
 .ed-atracoes { max-width: 1216px; margin: 0 auto; padding: 0 24px 88px; }
 .ed-atracoes h2 { font-size: 40px; color: #fff; margin-bottom: 24px; }
 .ed-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
