@@ -1,0 +1,83 @@
+
+const root = document.documentElement;
+root.classList.add("js");
+
+function setupMotion() {
+  // Sem botão de pausa: as luzes animam sempre; param só quando a abertura sai da tela
+  // e respeitam quem pediu menos movimento no aparelho (regra no CSS).
+  if ("IntersectionObserver" in window) {
+    const hero = document.querySelector(".hero");
+    const observer = new IntersectionObserver(([entry]) => hero.classList.toggle("is-away", !entry.isIntersecting));
+    observer.observe(hero);
+  }
+}
+
+function setupNavigation() {
+  const menu = document.querySelector(".mobile-menu");
+  menu.querySelectorAll("nav a").forEach(link => {
+    link.addEventListener("click", () => {
+      menu.open = false;
+      const target = document.querySelector(link.hash);
+      if (target) {
+        target.tabIndex = -1;
+        requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      }
+    });
+  });
+  document.addEventListener("click", event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    if (menu.open && event.key === "Escape") {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+  window.matchMedia("(max-width: 700px)").addEventListener?.("change", () => { menu.open = false; });
+
+  if (!("IntersectionObserver" in window)) return;
+  const links = Array.from(document.querySelectorAll(".desk-nav a"));
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      for (const link of links) {
+        if (link.hash === "#" + entry.target.id) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+  }, { rootMargin: "-16% 0px -65% 0px" });
+  for (const target of document.querySelectorAll(".hero, #evento, #atracoes, #visita")) observer.observe(target);
+}
+
+function setupAttractions() {
+  const items = Array.from(document.querySelectorAll(".attraction"));
+  const figure = document.getElementById("attraction-img");
+  const credit = document.getElementById("attraction-credit");
+  let active = items.find(item => item.open);
+
+  function select(item) {
+    if (!item.open || item === active) return;
+    active = item;
+    for (const other of items) if (other !== item && other.open) other.open = false;
+    const inline = item.querySelector(".attraction-inline");
+    figure.src = item.dataset.photo;
+    figure.alt = inline.alt;
+    credit.textContent = item.dataset.credit;
+    figure.classList.remove("changing");
+    requestAnimationFrame(() => {
+      if (item === active) figure.classList.add("changing");
+    });
+  }
+
+  for (const item of items) {
+    item.querySelector("summary").addEventListener("click", event => {
+      if (item.open) event.preventDefault();
+    });
+    item.addEventListener("toggle", () => select(item));
+  }
+  figure.addEventListener("animationend", () => figure.classList.remove("changing"));
+}
+
+setupMotion();
+setupNavigation();
+setupAttractions();

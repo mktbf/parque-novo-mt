@@ -2,56 +2,183 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1640">
-  <title>1º Natal no Parque Novo Mato Grosso | De 5 a 30 de dezembro</title>
-  <meta name="description" content="1º Natal no Parque Novo Mato Grosso, em Cuiabá. De 5 a 30 de dezembro, quarta a domingo, das 18h às 22h. Entrada e estacionamento gratuitos.">
-  <link rel="canonical" href="https://parque-novo-mt.vercel.app/natalnoparque">
-  <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101c38">
+  <title>Natal no Parque 2026 | Parque Novo Mato Grosso</title>
+  <meta name="description" content="Planeje sua noite no 1º Natal no Parque Novo Mato Grosso. De 5 a 30 de dezembro de 2026, de quarta a domingo, das 18h às 22h.">
+  <meta property="og:title" content="Natal no Parque 2026 | Parque Novo Mato Grosso">
+  <meta property="og:description" content="Vem viver essa magia! Confira as atrações, escolha sua noite e trace a rota até o Parque.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://parque-novo-mt.vercel.app/natalnoparque">
-  <meta property="og:title" content="1º Natal no Parque Novo Mato Grosso">
-  <meta property="og:description" content="De 5 a 30 de dezembro, quarta a domingo, das 18h às 22h. Entrada e estacionamento gratuitos. Vem viver essa magia!">
-  <meta property="og:image" content="https://parque-novo-mt.vercel.app/assets/natal/popup-natal.webp">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:site_name" content="Parque Novo Mato Grosso">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1º Natal no Parque Novo Mato Grosso">
-  <meta name="twitter:image" content="https://parque-novo-mt.vercel.app/assets/natal/banner-natal.webp">
+  <meta property="og:image" content="https://parque-novo-mt.vercel.app/natalnoparque/assets/noite-1400.webp">
+  <meta property="og:url" content="https://parque-novo-mt.vercel.app/natalnoparque">
+  <link rel="canonical" href="https://parque-novo-mt.vercel.app/natalnoparque">
+  <link rel="icon" href="/natalnoparque/assets/favicon.png">
   <link rel="stylesheet" href="/fonts.css">
-  <link rel="stylesheet" href="/evento-destaque.css?v=video-20261203-1">
-  <style>
-    :root { --body: 'Barlow', Arial, sans-serif; --heading: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; }
-    body { margin: 0; background: #0b1640; }
-    .hs-topo { background: #0d2b4d; border-bottom: 4px solid #58b947; }
-    .hs-topo-in { max-width: 1216px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .hs-topo img { height: 64px; width: auto; display: block; }
-    .hs-topo a.hs-link { color: #fff; font-family: var(--body); font-weight: 700; font-size: 15px; text-decoration: none; border: 2px solid rgba(255, 255, 255, .5); border-radius: 999px; padding: 10px 18px; }
-    .hs-topo a.hs-link:hover { background: rgba(255, 255, 255, .12); }
-    .hs-rodape { background: #0d2b4d; color: #c9d6e6; font-family: var(--body); font-size: 14px; text-align: center; padding: 24px; }
-    .hs-rodape a { color: #58b947; font-weight: 700; text-decoration: none; }
-    @media (max-width: 560px) { .hs-topo img { height: 48px; } .hs-topo a.hs-link { font-size: 13px; padding: 8px 14px; } }
-  </style>
+  <link rel="preload" as="image" href="/natalnoparque/assets/natal-letreiro.webp">
+  <link rel="stylesheet" href="/natalnoparque/estilo.css?v=2">
+  <script type="module" src="/natalnoparque/interacoes.js?v=2"></script>
 </head>
-<body>
-  <header class="hs-topo">
-    <div class="hs-topo-in">
-      <a href="/" aria-label="Parque Novo Mato Grosso: página inicial"><img src="/assets/logo-branco.png" alt="Parque Novo Mato Grosso"></a>
-      <a class="hs-link" href="/">Conheça o parque ↗</a>
+<body id="topo">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.6-8 11.8-8 11.8S4 15.6 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.65"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5.1" width="17.6" height="15.3" rx="2.4"/><path d="M7.8 3v4.1M16.2 3v4.1M3.4 10.2h17.2M7.8 14h2.1M13.4 14h2.1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.1"/><path d="M12 6.3v6.1l3.8 2.2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v4a1.7 1.7 0 0 0 0 3.4v3.6H3v-3.6a1.7 1.7 0 0 0 0-3.4z"/><path d="M15.7 7v1.2m0 2.6v1.4m0 2.7v1.4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.2v13.6M16 5.2v13.6" stroke-width="2.7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.5 11 7.5-11 7.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.9 7h16.2M3.9 12h16.2M3.9 17h16.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13m0-13-13 13"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.1" width="13" height="14.4" rx="3"/><path d="M5.6 10h12.8M8.3 17.5 5.4 21m10.3-3.5 2.9 3.5M8.2 20.2h7.6"/><path d="M8.5 14h1m5 0h1"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2c1.3 7.4 3.2 9.4 10.8 10.8-7.6 1.4-9.5 3.4-10.8 10.8C10.6 15 8.5 13.5 1.2 12c7.3-1.4 9.5-3.2 10.8-10.8Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 12h13.2M12 5.4v13.2"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 12h13.2"/></symbol>
+    <symbol id="i-agenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.6"/><path d="M7.5 3v4M16.5 3v4M3 10h18M12 12.5v5.2M9.4 15.1h5.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l1.7-2.5h6.6L17 7h4v12H3z"/><circle cx="12" cy="12.6" r="3.3"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.1"/><path d="m15.9 8.1-2.4 5.4-5.4 2.4 2.4-5.4z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.8 5.8 6.5-2.5 5.5 2.4 6.4-2.4v15l-6.4 2.4-5.5-2.4-6.5 2.5zM9.3 3.6v14.7m5.5-12.5v14.5"/></symbol>
+    <symbol id="i-date_star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.2 6.2-5.4-3-5.4 3 1.2-6.2-4.5-4.2 6.1-.8z"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <a class="brand" href="https://parque-novo-mt.vercel.app/" aria-label="Página inicial do Parque Novo Mato Grosso"><img src="/natalnoparque/assets/parque.webp" alt="Parque Novo Mato Grosso" width="280" height="169"></a>
+      <nav class="desk-nav" aria-label="Navegação do evento"><a href="#evento">O evento</a><a href="#atracoes">Atrações</a><a href="#visita">Sua visita</a></nav>
+      <div class="header-actions">
+        <a class="route-nav" href="https://www.google.com/maps/dir/?api=1&amp;destination=-15.4578,-56.0767" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>Como chegar</a>
+        <details class="mobile-menu"><summary aria-label="Menu do evento"><svg class="icon when-closed" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg><svg class="icon when-open" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></summary><nav aria-label="Navegação móvel"><a href="#evento">O evento</a><a href="#atracoes">Atrações</a><a href="#visita">Sua visita</a></nav></details>
+      </div>
     </div>
   </header>
-  <main id="hs-conteudo"></main>
-  <footer class="hs-rodape">
-    Estrada Parque Novo Mato Grosso, s/n, Cuiabá-MT · <a href="/">parquenovomt.com</a>
+
+  <main id="conteudo">
+    <div class="evening">
+      <section class="hero" aria-labelledby="nome-do-evento">
+        <div class="sky-texture" aria-hidden="true"></div>
+        <div class="star-field" aria-hidden="true"><i class="glint" style="--x:3%;--y:32%;--s:7px;--delay:-0.00s"></i><i class="pinprick" style="--x:9%;--y:12%;--s:4px;--delay:-0.87s"></i><i class="pinprick" style="--x:17%;--y:9%;--s:6px;--delay:-1.74s"></i><i class="glint" style="--x:33%;--y:13%;--s:10px;--delay:-2.61s"></i><i class="pinprick" style="--x:40%;--y:27%;--s:5px;--delay:-3.48s"></i><i class="glint" style="--x:51%;--y:14%;--s:8px;--delay:-4.35s"></i><i class="glint" style="--x:51%;--y:45%;--s:15px;--delay:-5.22s"></i><i class="pinprick" style="--x:48%;--y:70%;--s:6px;--delay:-6.09s"></i><i class="pinprick" style="--x:56%;--y:84%;--s:4px;--delay:-6.96s"></i><i class="glint" style="--x:93%;--y:12%;--s:9px;--delay:-7.83s"></i><i class="pinprick" style="--x:95%;--y:41%;--s:5px;--delay:-8.70s"></i><i class="glint" style="--x:86%;--y:87%;--s:8px;--delay:-9.57s"></i><i class="glint" style="--x:5%;--y:84%;--s:8px;--delay:-10.44s"></i><i class="pinprick" style="--x:43%;--y:89%;--s:5px;--delay:-11.31s"></i><i class="pinprick" style="--x:90%;--y:5%;--s:3px;--delay:-12.18s"></i><i class="pinprick" style="--x:24%;--y:77%;--s:5px;--delay:-13.05s"></i><i class="pinprick" style="--x:72%;--y:6%;--s:5px;--delay:-13.92s"></i><i class="pinprick" style="--x:38%;--y:58%;--s:4px;--delay:-14.79s"></i><i class="pinprick" style="--x:5%;--y:56%;--s:3px;--delay:-15.66s"></i><i class="pinprick" style="--x:82%;--y:17%;--s:3px;--delay:-16.53s"></i><i class="glint" style="--x:97%;--y:71%;--s:10px;--delay:-17.40s"></i></div>
+        <div class="wrap hero-grid">
+          <div class="hero-intro">
+            <div class="edition"><span class="edition-line"></span>1ª edição<span class="mini-star" aria-hidden="true"></span>Cuiabá, MT</div>
+            <h1 id="nome-do-evento"><img class="event-mark" src="/natalnoparque/assets/natal-letreiro.webp" alt="Natal no Parque" width="860" height="546"></h1>
+            <p class="invitation">Vem viver <em>essa magia!</em></p>
+          </div>
+          <div class="hero-actions">
+            <a class="button gold" href="#atracoes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg>Explorar atrações</a>
+            <a class="hero-text-link" href="#visita">Como chegar</a>
+          </div>
+          <figure class="portal">
+            <div class="portal-photo">
+              <img class="hero-art" src="/natalnoparque/assets/noite-1400.webp" srcset="/natalnoparque/assets/noite-780.webp 780w, /natalnoparque/assets/noite-1400.webp 1400w" sizes="(max-width: 700px) 91vw, (max-width: 1400px) 52vw, 720px" width="1400" height="985" fetchpriority="high" alt="Papai Noel abraça Agro e Vó Nena. As capivaras puxam o trenó em frente à Vila das Nações iluminada.">
+              <span class="art-flare flare-a" aria-hidden="true"></span><span class="art-flare flare-b" aria-hidden="true"></span><span class="art-flare flare-c" aria-hidden="true"></span>
+            </div>
+            <svg class="portal-trim" viewBox="0 0 640 454" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="outer-wire" d="M4 450V257a316 252 0 0 1 632 0v193z"/>
+              <path class="inner-wire" d="M10 444V257A310 246 0 0 1 630 257v187z"/>
+              <path class="arch-trace" pathLength="100" d="M4 450V257a316 252 0 0 1 632 0v193"/>
+              <path class="arch-detail" d="M15 437v-80m610 80v-80"/>
+              <g class="arch-bulbs"><circle class="bulb" cx="4.0" cy="257.0" r="2.1" style="--delay:-7.00s"/><circle class="bulb" cx="8.8" cy="213.2" r="1.4" style="--delay:-6.77s"/><circle class="bulb" cx="23.1" cy="170.8" r="1.4" style="--delay:-6.54s"/><circle class="bulb" cx="46.3" cy="131.0" r="2.1" style="--delay:-6.31s"/><circle class="bulb" cx="77.9" cy="95.0" r="1.4" style="--delay:-6.08s"/><circle class="bulb" cx="116.9" cy="64.0" r="1.4" style="--delay:-5.85s"/><circle class="bulb" cx="162.0" cy="38.8" r="2.1" style="--delay:-5.62s"/><circle class="bulb" cx="211.9" cy="20.2" r="1.4" style="--delay:-5.39s"/><circle class="bulb" cx="265.1" cy="8.8" r="1.4" style="--delay:-5.16s"/><circle class="bulb" cx="320.0" cy="5.0" r="2.1" style="--delay:-4.93s"/><circle class="bulb" cx="374.9" cy="8.8" r="1.4" style="--delay:-4.70s"/><circle class="bulb" cx="428.1" cy="20.2" r="1.4" style="--delay:-4.47s"/><circle class="bulb" cx="478.0" cy="38.8" r="2.1" style="--delay:-4.24s"/><circle class="bulb" cx="523.1" cy="64.0" r="1.4" style="--delay:-4.01s"/><circle class="bulb" cx="562.1" cy="95.0" r="1.4" style="--delay:-3.78s"/><circle class="bulb" cx="593.7" cy="131.0" r="2.1" style="--delay:-3.55s"/><circle class="bulb" cx="616.9" cy="170.8" r="1.4" style="--delay:-3.32s"/><circle class="bulb" cx="631.2" cy="213.2" r="1.4" style="--delay:-3.09s"/><circle class="bulb" cx="636.0" cy="257.0" r="2.1" style="--delay:-2.86s"/></g>
+            </svg>
+            <span class="crest" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg></span>
+            
+          </figure>
+        </div>
+      </section>
+
+      <section class="quick" aria-label="Informações do evento">
+        <div class="wrap quick-inner">
+          <div class="fact"><span class="fact-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"></use></svg></span><div><p>Temporada 2026</p><strong>5 a 30 de dezembro</strong></div></div>
+          <div class="fact"><span class="fact-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg></span><div><p>Quarta a domingo</p><strong>Das 18h às 22h</strong></div></div>
+          <div class="fact"><span class="fact-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ticket"></use></svg></span><div><p>Entrada e estacionamento</p><strong>Gratuitos</strong></div></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="about section-pad" id="evento" aria-labelledby="titulo-evento">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg>O evento</p><h2 id="titulo-evento">Vem viver <em>essa magia.</em></h2></div>
+        </div>
+        <div class="about-layout">
+          <figure class="about-video">
+            <video controls playsinline preload="none" poster="/assets/natal/chamada-natal.webp" title="Vídeo: chamada do 1º Natal no Parque"><source src="/assets/natal/chamada-natal.mp4" type="video/mp4"></video>
+          </figure>
+          <div class="about-text">
+            <h3>1º Natal no Parque Novo Mato Grosso – Vem viver essa magia</h3>
+            <p>No próximo sábado, dia 5 de dezembro, a partir das 18h, o Governo do Estado dá início ao 1º Natal no Parque Novo Mato Grosso, em Cuiabá, com uma programação especial e a tão esperada chegada do Papai Noel.</p>
+            <p>Com entrada e estacionamento gratuitos, o evento foi preparado para proporcionar momentos de lazer, diversão e encantamento para toda a família.</p>
+            <p>O público poderá desfrutar de diversas atrações, experiências natalinas, decoração temática, Casa do Papai Noel, Parque da Família com diversas estações de brinquedos, Vila das Nações, praça de alimentação, transporte interno de trenzinho, além das aventuras dos personagens Agro e Vó Nena.</p>
+            <p>A programação acontecerá de quarta-feira a domingo, das 18h às 22h, proporcionando ao público a oportunidade de conhecer e aproveitar os espaços do Parque Novo Mato Grosso em um ambiente especialmente preparado para celebrar o Natal.</p>
+          </div>
+        </div>
+        <div class="service">
+          <h3>Serviço</h3>
+          <dl>
+            <div><dt>Evento</dt><dd>1º Natal no Parque Novo Mato Grosso</dd></div>
+            <div><dt>Abertura e chegada do Papai Noel</dt><dd>Sábado, 5 de dezembro de 2026</dd></div>
+            <div><dt>Horário de abertura</dt><dd>18h</dd></div>
+            <div><dt>Funcionamento</dt><dd>De quarta-feira a domingo, das 18h às 22h</dd></div>
+            <div><dt>Local</dt><dd>Parque Novo Mato Grosso – Cuiabá/MT</dd></div>
+            <div><dt>Entrada</dt><dd>Gratuita</dd></div>
+            <div><dt>Estacionamento</dt><dd>Gratuito</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="attractions section-pad" id="atracoes" aria-labelledby="titulo-atracoes">
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg>Atrações</p><h2 id="titulo-atracoes">O parque <em>em festa.</em></h2></div>
+          <p class="train-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-train"></use></svg>O trenzinho faz o transporte<br class="wide-only"> dentro do Parque.</p>
+        </div>
+        <div class="attraction-layout">
+          <figure class="attraction-image">
+            <img id="attraction-img" src="/natalnoparque/assets/vila.webp" alt="Fachadas da Vila das Nações iluminadas à noite, vistas da calçada." loading="lazy" width="857" height="592">
+            <figcaption><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span id="attraction-credit">Fotografia do Parque Novo Mato Grosso</span></figcaption>
+          </figure>
+          <div class="attraction-list">
+            <details class="attraction" name="atracao-do-parque" data-photo="/natalnoparque/assets/vila.webp" data-credit="Fotografia do Parque Novo Mato Grosso" open>
+                <summary><span>Vila das Nações</span><span class="sign" aria-hidden="true"></span></summary>
+                <div class="attraction-body"><p>A Vila das Nações faz parte do passeio, com decoração temática e experiências natalinas.</p><img class="attraction-inline" src="/natalnoparque/assets/vila.webp" alt="Fachadas da Vila das Nações iluminadas à noite, vistas da calçada." loading="lazy" width="640" height="395"></div>
+              </details>
+              <details class="attraction" name="atracao-do-parque" data-photo="/natalnoparque/assets/papai-noel.webp" data-credit="Ilustração da campanha Natal no Parque">
+                <summary><span>Casa do Papai Noel</span><span class="sign" aria-hidden="true"></span></summary>
+                <div class="attraction-body"><p>A decoração natalina toma conta da casa. Na abertura, sábado, 5 de dezembro, o Papai Noel chega ao Parque às 18h.</p><img class="attraction-inline" src="/natalnoparque/assets/papai-noel.webp" alt="Papai Noel de gorro vermelho sorrindo ao lado de Agro e Vó Nena na arte do evento." loading="lazy" width="640" height="395"></div>
+              </details>
+              <details class="attraction" name="atracao-do-parque" data-photo="/natalnoparque/assets/familia.webp" data-credit="Fotografia do Parque Novo Mato Grosso">
+                <summary><span>Parque da Família</span><span class="sign" aria-hidden="true"></span></summary>
+                <div class="attraction-body"><p>Torres, escorregadores e estações de brinquedos convidam as crianças a escolher onde começa a brincadeira.</p><img class="attraction-inline" src="/natalnoparque/assets/familia.webp" alt="Torres coloridas, passarelas e escorregadores do Parque da Família." loading="lazy" width="640" height="395"></div>
+              </details>
+              <details class="attraction" name="atracao-do-parque" data-photo="/natalnoparque/assets/turma.webp" data-credit="Ilustração da campanha Natal no Parque">
+                <summary><span>Agro e Vó Nena</span><span class="sign" aria-hidden="true"></span></summary>
+                <div class="attraction-body"><p>Agro e Vó Nena recebem o Papai Noel com um abraço. Até o trenó tem um toque de Mato Grosso, puxado por uma turma de capivaras.</p><img class="attraction-inline" src="/natalnoparque/assets/turma.webp" alt="Agro de óculos de aviador e Vó Nena de chapéu abraçam o Papai Noel." loading="lazy" width="640" height="395"></div>
+              </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit section-pad" id="visita" aria-labelledby="titulo-visita">
+      <div class="wrap visit-layout">
+        <div>
+          <p class="kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg>Sua visita</p>
+          <h2 id="titulo-visita">Como <em>chegar.</em></h2>
+          <div class="address"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><address><strong>Parque Novo Mato Grosso</strong><br>Estrada Parque Novo Mato Grosso, s/n<br>Cuiabá, MT</address></div>
+          <a class="button ink" href="https://www.google.com/maps/dir/?api=1&amp;destination=-15.4578,-56.0767" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-map"></use></svg>Abrir rota no Google Maps</a>
+        </div>
+        <div class="questions"><h3>Antes de sair de casa</h3>
+          <details class="qa"><summary>A entrada e o estacionamento são gratuitos?<span class="sign" aria-hidden="true"></span></summary><p>Sim. A entrada no Natal no Parque e o estacionamento são gratuitos durante o evento.</p></details>
+            <details class="qa"><summary>Como me desloco dentro do Parque?<span class="sign" aria-hidden="true"></span></summary><p>O trenzinho faz o transporte interno durante o Natal no Parque.</p></details>
+            <details class="qa"><summary>Onde posso comer?<span class="sign" aria-hidden="true"></span></summary><p>O Natal no Parque conta com praça de alimentação.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="credits"><span>Realização</span>
+      <picture><source media="(max-width: 700px)" srcset="/natalnoparque/assets/realizacao.webp"><img src="/natalnoparque/assets/testeira.webp" loading="lazy" alt="Secretaria de Estado de Cultura, Esporte e Lazer e Governo de Mato Grosso, Parque Novo Mato Grosso e Assembleia Legislativa de Mato Grosso" width="1920" height="180"></picture>
+    </div>
+    <div class="footnote"><div class="wrap"><p>1º Natal no Parque Novo Mato Grosso <span>·</span> 2026</p><a href="#topo">Voltar ao início</a></div></div>
   </footer>
-  <script src="/evento-destaque.js?v=video-20261203-1"></script>
-  <script>
-    (function () {
-      var D = window.PNMT_DESTAQUE;
-      var alvo = document.getElementById('hs-conteudo');
-      if (D && alvo) alvo.innerHTML = D.paginaHTML('https://www.google.com/maps/dir/?api=1&destination=-15.4578,-56.0767');
-    })();
-  </script>
 </body>
 </html>
