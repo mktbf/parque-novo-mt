@@ -71,7 +71,7 @@
 .ed-fim > div { max-width: 1216px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .ed-fim p { margin: 0; font-family: var(--heading, 'Barlow Condensed', sans-serif); font-size: 54px; font-weight: 700; line-height: 1; text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
 .ed-fim p span { color: #ffd27a; }
-.ed-fim img { width: 620px; max-width: 100%; border-radius: 12px; }
+.ed-fim img { width: 760px; max-width: 100%; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .45)); }
 @media (max-width: 900px) {
   .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ed-info { border-right: 0; border-bottom: 1px solid #e3e8ef; }

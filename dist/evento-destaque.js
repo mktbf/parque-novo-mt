@@ -19,7 +19,7 @@
       popup: 'assets/natal/popup-natal.webp',
       banner: 'assets/natal/banner-natal.webp',
       cena: 'assets/natal/cena-natal.webp',
-      apoios: 'assets/natal/apoios-natal.webp',
+      apoios: 'assets/natal/logos-natal.webp',
     },
     altArte: '1º Natal no Parque Novo Mato Grosso: de 5 a 30 de dezembro, quarta a domingo, das 18h às 22h',
     texto: [
