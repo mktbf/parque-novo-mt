@@ -7,6 +7,12 @@
   const main = document.getElementById('main');
   const nav = document.getElementById('primary-nav');
 
+  // === VISITAS: chave para ligar/desligar a página "Visite o parque" ===
+  // false = página oculta (menu, rodapé, botões e busca somem; #visitar volta para o início)
+  // true  = página volta a aparecer normalmente
+  const VISITAS_ATIVAS = false;
+  document.documentElement.classList.toggle('visitas-off', !VISITAS_ATIVAS);
+
   let adminData = window.PNMT_ADMIN_DATA?.getData();
 
   function syncDataFromAdmin() {
@@ -1702,6 +1708,10 @@ function credits() {
 
     const [routePart, queryPart] = rawRoute.split('?');
     let route = routePart || 'inicio';
+    if (!VISITAS_ATIVAS && route === 'visitar') {
+      history.replaceState(null, '', '#inicio');
+      route = 'inicio';
+    }
     const params = new URLSearchParams(queryPart || '');
 
     if (route === 'main') {
@@ -2042,7 +2052,7 @@ function credits() {
       ['Agenda', 'agenda', 'programação eventos corridas shows datas'],
       ['Galeria de fotos', 'galeria', 'fotos imagens perspectivas registros'],
       ['Imprensa', 'imprensa', 'notícias assessoria kit pauta'],
-      ['Quero visitar', 'visitar', 'visitas turismo escolas grupos agendamento'],
+      ...(VISITAS_ATIVAS ? [['Quero visitar', 'visitar', 'visitas turismo escolas grupos agendamento']] : []),
       ['Contato e eventos', 'contato', 'shows eventos realização orçamento'],
       ['Trabalhe Conosco', 'trabalhe-conosco', 'vagas empregos carreiras currículo oportunidades banco talentos processo seletivo'],
       ['Outros assuntos', 'outros-assuntos', 'comercial fornecedores parcerias'],

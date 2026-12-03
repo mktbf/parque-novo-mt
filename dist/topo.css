@@ -508,3 +508,7 @@ body {
 @media (max-width: 900px) {
   .site-header.reference-header #primary-nav > a.nav-cta { justify-content: center; margin: 14px 0 4px; height: 48px; }
 }
+
+/* Página "Visite o parque" desligada (chave VISITAS_ATIVAS no app.js) */
+html.visitas-off a[href="#visitar"],
+html.visitas-off .visit-strip { display: none !important; }
