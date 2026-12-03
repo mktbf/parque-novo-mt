@@ -239,11 +239,19 @@
       .slice()
       .sort((a, b) => String(a.dataInicio).localeCompare(String(b.dataInicio)));
 
+    // Evento em destaque (evento-destaque.js): ocupa o card grande e a agenda fica só com ele
+    const ED = window.PNMT_DESTAQUE;
+    if (ED && ED.ativo && ED.exclusivoAgenda) {
+      const c = ED.cardHome();
+      upcoming.length = 0;
+      upcoming.push({ nome: c.nome, foto: c.foto, espaco: c.local, dataInicio: todayStr, _label: c.dataLabel, _destaque: true });
+    }
+
     if (!upcoming.length) return '';
 
     const feat = upcoming[0];
     const featParts = formatEventDateParts(feat.dataInicio);
-    const isToday = String(feat.dataInicio) <= todayStr;
+    const isToday = !feat._destaque && String(feat.dataInicio) <= todayStr;
     const featPhoto = feat.foto || eventSpacePhoto(feat.espaco);
     const nextFour = upcoming.slice(1, 5);
     const pinSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
@@ -255,7 +263,7 @@
       })
       .join('');
 
-    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(featParts.fullLabel)} · ${esc(feat.espaco)}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">Saiba mais e como chegar <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
+    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">Saiba mais e como chegar <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
   }
 
   function brandWheelBlock() {
@@ -428,6 +436,8 @@ window.downloadICS = function(eventId) {
 };
 
   function agenda() {
+  const ED = window.PNMT_DESTAQUE;
+  if (ED && ED.ativo && ED.exclusivoAgenda) return ED.paginaHTML(config.map);
   return `<div id="agenda-root" class="agenda-root"></div>`;
 }
 
@@ -1790,6 +1800,7 @@ function credits() {
 
     main.innerHTML = html;
     document.body.dataset.route = route;
+    if (route === 'inicio' && window.PNMT_DESTAQUE) window.PNMT_DESTAQUE.abrirPopup();
     document.title = `${titles[route] || (route.startsWith('noticia/') ? data.news?.find((x) => x.id === route.split('/')[1])?.title : '') || byId(route.split('/')[1])?.name || 'Parque'} | Parque Novo Mato Grosso`;
 
     nav.querySelectorAll('a').forEach((a) => {
