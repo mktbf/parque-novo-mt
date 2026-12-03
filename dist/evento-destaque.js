@@ -8,6 +8,10 @@
     ativo: true,
     exclusivoAgenda: true,
     id: 'natal-no-parque-2026',
+    url: '/natalnoparque',
+    dataInicio: '2026-12-05',
+    dataFim: '2026-12-30',
+    categoria: 'Natal',
     nome: '1º Natal no Parque Novo Mato Grosso',
     chamada: 'Vem viver essa magia',
     periodo: 'De 5 a 30 de dezembro',
@@ -16,11 +20,11 @@
     gratuito: 'Entrada e estacionamento gratuitos',
     local: 'Parque Novo Mato Grosso – Cuiabá/MT',
     img: {
-      popup: 'assets/natal/popup-natal.webp',
-      banner: 'assets/natal/banner-natal.webp',
-      cena: 'assets/natal/cena-natal.webp',
-      vila: 'assets/natal/vila-natal.webp',
-      apoios: 'assets/natal/logos-natal.webp',
+      popup: '/assets/natal/popup-natal.webp',
+      banner: '/assets/natal/banner-natal.webp',
+      cena: '/assets/natal/cena-natal.webp',
+      vila: '/assets/natal/vila-natal.webp',
+      apoios: '/assets/natal/logos-natal.webp',
     },
     altArte: '1º Natal no Parque Novo Mato Grosso: de 5 a 30 de dezembro, quarta a domingo, das 18h às 22h',
     texto: [
@@ -61,7 +65,7 @@
     return '<div class="ed-overlay" id="ed-popup" role="dialog" aria-modal="true" aria-labelledby="ed-popup-titulo">' +
       '<div class="ed-popup">' +
         '<button type="button" class="ed-fechar" data-ed-fechar aria-label="Fechar">' + ICON.x + '</button>' +
-        '<a class="ed-popup-arte" href="#agenda" data-ed-ir><img src="' + D.img.popup + '" alt="' + D.altArte + '"></a>' +
+        '<a class="ed-popup-arte" href="' + D.url + '" data-ed-ir><img src="' + D.img.popup + '" alt="' + D.altArte + '"></a>' +
         '<div class="ed-popup-info">' +
           '<h2 id="ed-popup-titulo">' + D.nome + '</h2>' +
           '<p class="ed-chamada">' + D.chamada + '</p>' +
@@ -70,7 +74,7 @@
             '<li>' + ICON.clock + '<span>' + D.periodo + ' · ' + D.dias.charAt(0).toLowerCase() + D.dias.slice(1) + '</span></li>' +
             '<li>' + ICON.ticket + '<span>' + D.gratuito + '</span></li>' +
           '</ul>' +
-          '<a class="ed-botao" href="#agenda" data-ed-ir>Ver programação →</a>' +
+          '<a class="ed-botao" href="' + D.url + '" data-ed-ir>Ver programação →</a>' +
           '<button type="button" class="ed-agora-nao" data-ed-fechar>Agora não</button>' +
         '</div>' +
       '</div>' +
@@ -101,12 +105,29 @@
     requestAnimationFrame(function () { el.classList.add('is-aberto'); var b = el.querySelector('.ed-fechar'); if (b) b.focus(); });
   };
 
+  // Evento no formato da agenda do site
+  D.evento = function () {
+    return { id: D.id, nome: D.nome, dataInicio: D.dataInicio, dataFim: D.dataFim, espaco: 'Parque Novo Mato Grosso', slugEspaco: '', categoria: D.categoria, status: 'confirmado', foto: D.img.cena, link: D.url };
+  };
+
+  // Agenda com o destaque: mantém o que já aconteceu e, nos próximos, deixa só o evento em destaque
+  D.agenda = function (lista) {
+    lista = lista || [];
+    if (!D.ativo || !D.exclusivoAgenda) return lista;
+    var hoje = new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
+    var passados = lista.filter(function (e) {
+      return e && e.id !== D.id && (e.status === 'concluido' || String(e.dataFim || e.dataInicio || '') < hoje);
+    });
+    return passados.concat([D.evento()]);
+  };
+
   D.cardHome = function () {
     return {
       nome: D.nome,
       foto: D.img.cena,
       dataLabel: D.periodo + ' · ' + D.abertura.replace('Abertura ', 'abertura '),
       local: 'Parque Novo Mato Grosso',
+      link: D.url,
     };
   };
 
@@ -117,7 +138,7 @@
     var sv = D.servico.map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
     return '<div class="ed-pagina">' +
       '<section class="ed-topo" aria-label="' + D.nome + '">' +
-        '<nav class="ed-crumb" aria-label="Você está em"><a href="#inicio">Página inicial</a> / <span>Agenda</span></nav>' +
+        '<nav class="ed-crumb" aria-label="Você está em"><a href="/#inicio">Parque Novo Mato Grosso</a> / <span>Natal no Parque</span></nav>' +
         '<h1><picture><source media="(max-width: 760px)" srcset="' + D.img.popup + '"><img src="' + D.img.banner + '" alt="' + D.altArte + '"></picture></h1>' +
       '</section>' +
       '<section class="ed-faixa" aria-label="Informações rápidas"><div class="ed-faixa-in">' +

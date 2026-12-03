@@ -59,7 +59,7 @@
 
   const asset = (name) => {
     if (!name) return '';
-    if (typeof name === 'string' && (name.startsWith('data:image/') || name.startsWith('http://') || name.startsWith('https://') || name.startsWith('assets/') || name.startsWith('espacos/'))) {
+    if (typeof name === 'string' && (name.startsWith('data:image/') || name.startsWith('/') || name.startsWith('http://') || name.startsWith('https://') || name.startsWith('assets/') || name.startsWith('espacos/'))) {
       return name;
     }
     if (window.PNMT_ASSETS?.[name]) return window.PNMT_ASSETS[name];
@@ -244,7 +244,7 @@
     if (ED && ED.ativo && ED.exclusivoAgenda) {
       const c = ED.cardHome();
       upcoming.length = 0;
-      upcoming.push({ nome: c.nome, foto: c.foto, espaco: c.local, dataInicio: todayStr, _label: c.dataLabel, _destaque: true });
+      upcoming.push({ nome: c.nome, foto: c.foto, espaco: c.local, dataInicio: todayStr, _label: c.dataLabel, _destaque: true, _link: c.link });
     }
 
     if (!upcoming.length) return '';
@@ -263,7 +263,7 @@
       })
       .join('');
 
-    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">Saiba mais e como chegar <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
+    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="${esc(feat._link || '#agenda')}">Saiba mais e como chegar <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
   }
 
   function brandWheelBlock() {
@@ -414,7 +414,7 @@
 
   // === AGENDA ===\n
 window.downloadICS = function(eventId) {
-  const eventsData = (data.agenda || []) || [];
+  const eventsData = window.PNMT_DESTAQUE ? window.PNMT_DESTAQUE.agenda(data.agenda || []) : ((data.agenda || []) || []);
   const event = eventsData.find(e => e.id === eventId);
   if (!event) return;
   const formatDate = (date, endOfDay) => {
@@ -436,8 +436,6 @@ window.downloadICS = function(eventId) {
 };
 
   function agenda() {
-  const ED = window.PNMT_DESTAQUE;
-  if (ED && ED.ativo && ED.exclusivoAgenda) return ED.paginaHTML(config.map);
   return `<div id="agenda-root" class="agenda-root"></div>`;
 }
 
@@ -449,7 +447,8 @@ async function updateAgenda() {
   const now = new Date();
   const parseDate = (dstr) => new Date(dstr + 'T00:00:00-04:00');
 
-  const events = (data.agenda || []).map(e => {
+  const agendaBase = window.PNMT_DESTAQUE ? window.PNMT_DESTAQUE.agenda(data.agenda || []) : (data.agenda || []);
+  const events = agendaBase.map(e => {
     const parsedStart = parseDate(e.dataInicio);
     const parsedEnd = e.dataFim ? parseDate(e.dataFim) : parsedStart;
     const endOfDay = new Date(parsedEnd);
@@ -565,7 +564,8 @@ async function updateAgenda() {
             <h2>${nextEvent.nome}</h2>
             <p>${dateExt.charAt(0).toUpperCase() + dateExt.slice(1)} • ${nextEvent.espaco}</p>
             <div class="destaque-actions">
-              <button class="button" onclick="window.downloadICS('${nextEvent.id}')">Adicionar à minha agenda</button>
+              ${nextEvent.link ? `<a class="button" href="${esc(nextEvent.link)}">Ver tudo sobre o evento ↗</a>` : ''}
+              <button class="button${nextEvent.link ? ' secondary' : ''}" onclick="window.downloadICS('${nextEvent.id}')">Adicionar à minha agenda</button>
               ${spaceLink}
             </div>
           </div>
@@ -602,7 +602,7 @@ async function updateAgenda() {
               <span class="tag-confirmado">Confirmado</span>
             </div>
             <div class="card-action">
-              <button class="button secondary" onclick="document.querySelector('#form-aviso select').value='${e.categoria}'; document.querySelector('#form-aviso').scrollIntoView({behavior:'smooth'})">Quero ser avisado</button>
+              ${e.link ? `<a class="button secondary" href="${esc(e.link)}">Ver o evento ↗</a>` : `<button class="button secondary" onclick="document.querySelector('#form-aviso select').value='${e.categoria}'; document.querySelector('#form-aviso').scrollIntoView({behavior:'smooth'})">Quero ser avisado</button>`}
             </div>
           </article>
         `;
