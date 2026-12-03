@@ -67,8 +67,8 @@
 .ed-servico dl > div { padding: 16px 0; border-bottom: 1px solid #dce4e8; }
 .ed-servico dt { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5a6b7d; }
 .ed-servico dd { margin: 4px 0 0; font-size: 19px; font-weight: 700; }
-.ed-fim { background-image: linear-gradient(180deg, #0b1640 0%, rgba(11, 22, 64, .6) 35%, rgba(11, 22, 64, .88) 100%), var(--ed-cena); background-size: cover; background-position: center 55%; }
-.ed-fim > div { max-width: 1216px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.ed-fim { min-height: clamp(520px, 59vw, 1000px); background-color: #0b1640; background-image: linear-gradient(180deg, rgba(11, 22, 64, .55) 0%, rgba(11, 22, 64, 0) 45%), var(--ed-cena); background-size: cover; background-position: center bottom; }
+.ed-fim > div { max-width: 1216px; margin: 0 auto; padding: clamp(40px, 5vw, 80px) 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .ed-fim p { margin: 0; font-family: var(--heading, 'Barlow Condensed', sans-serif); font-size: 54px; font-weight: 700; line-height: 1; text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
 .ed-fim p span { color: #ffd27a; }
 .ed-fim img { width: 760px; max-width: 100%; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .45)); }
