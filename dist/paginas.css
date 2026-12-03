@@ -183,3 +183,11 @@
 .mega-col a{display:block;padding:7px 0;font-size:16px;font-weight:600;color:#0D2B4D;text-decoration:none;white-space:normal;transition:color .15s,transform .15s}
 .mega-col a:hover,.mega-col a:focus-visible{color:var(--c);transform:translateX(3px)}
 @media (max-width:900px){.mega-esp{display:none}}
+
+/* Galeria por ambiente */
+.gal-amb { padding: 8px 0 40px; border-bottom: 1px solid var(--line, #dce4e8); margin-bottom: 40px; }
+.gal-amb:last-child { border-bottom: 0; }
+.gal-amb-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.gal-amb-head h2 { margin: 0; font-family: var(--heading, 'Barlow Condensed', sans-serif); font-size: clamp(30px, 3.2vw, 44px); line-height: 1; text-transform: uppercase; color: var(--navy, #0d2b4d); }
+.gal-amb-head span { display: block; margin-top: 6px; font-size: 14px; color: var(--gray, #6b6b6b); }
+.gal-amb-mais { margin-top: 20px; }

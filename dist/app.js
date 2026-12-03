@@ -145,7 +145,7 @@
     route: 'inicio',
     spaceFilter: 'Todos',
     spaceQuery: '',
-    galleryFilter: 'Todas',
+    galleryFilter: 'Todos',
     agendaFilter: 'Todos',
     agendaPeriod: 'upcoming',
     newsFilter: 'Todos',
@@ -1010,40 +1010,61 @@ async function updateAgenda() {
   function gallery() {
     return (
       intro(esc(T('galeria.titulo')), esc(T('galeria.subtitulo')), 'Galeria de fotos', T('galeria.foto')) +
-      `<section class="wrap">${filters(['Todas', 'Fotos do parque', 'Vista aérea', 'Projeto'], state.galleryFilter, 'galeria')}<div class="gallery-grid" id="gallery-results" aria-live="polite"></div><div class="gallery-more" id="gallery-more" hidden></div><div class="section-bottom"><p>Fotografias e perspectivas identificadas. Créditos e fontes acompanham cada imagem.</p><a class="text-link" href="#imprensa">Acesse o kit de imprensa ↗</a></div>${newsletter('galeria')}</section>`
+      `<section class="wrap">${filters(['Todos', ...galeriaAmbientes().map((a) => a.nome)], state.galleryFilter, 'galeria')}<div id="gallery-results" aria-live="polite"></div><div class="gallery-more" id="gallery-more" hidden></div><div class="section-bottom"><p>Fotografias e perspectivas identificadas. Créditos e fontes acompanham cada imagem.</p><a class="text-link" href="#imprensa">Acesse o kit de imprensa ↗</a></div>${newsletter('galeria')}</section>`
     );
   }
 
   
 
-  function updateGallery() {
-    // Fotos reais primeiro, vistas aéreas depois, perspectivas do projeto por último.
-    const ordem = (g) => (g.category === 'Projeto' ? 2 : g.category === 'Vista aérea' ? 1 : 0);
-    const all = data.gallery
-      .map((g, i) => ({ ...g, index: i }))
-      .filter((g) => state.galleryFilter === 'Todas' || (g.category === 'Andamento da Obra' ? 'Fotos do parque' : g.category) === state.galleryFilter)
-      .sort((a, b) => ordem(a) - ordem(b) || a.index - b.index);
-    const POR_VEZ = 24;
-    if (!state.galleryShown || state.galleryShownFor !== state.galleryFilter) {
-      state.galleryShown = POR_VEZ;
-      state.galleryShownFor = state.galleryFilter;
-    }
-    const entries = all.slice(0, state.galleryShown);
-    const restantes = all.length - entries.length;
-    const more = document.getElementById('gallery-more');
-    if (more) {
-      more.hidden = restantes <= 0;
-      more.innerHTML = `<button type="button" class="button secondary" data-action="gallery-more">Ver mais fotos <small>(${restantes} restantes)</small></button>`;
-    }
+  // Galeria por ambiente: cada ambiente reúne as mesmas fotos da aba Fotos da página do espaço
+  // (o álbum do espaço é a foto da galeria cujo título é o nome do espaço).
+  const GALERIA_AMBIENTES = [
+    ['Autódromo Internacional', 'autodromo'], ['Motocross', 'motocross'], ['Kartódromo', 'kartodromo'], ['Pista BMX', 'bmx'],
+    ['Complexo de Skate', 'skate-park'], ['Wake Park', 'wake-park'], ['Quadras de Areia', 'arenas-beach'], ['Parque da Família', 'parque-da-familia'],
+    ['Vila das Nações', 'vila-das-nacoes'], ['Roda-Gigante', 'roda-gigante'], ['Árvore da Vida', 'arvore-da-vida'], ['Splash Parque', 'splash-parque'],
+    ['Praça de Alimentação', 'praca-de-alimentacao'], ['Arena Show', 'arena-show'], ['Centro de Eventos', 'centro-de-eventos'], ['Casa Cuiabana', 'casa-cuiabana'],
+    ['AgroPlace', 'agroplace'], ['Museus', 'museus'], ['Circo do Futuro', 'circo-do-futuro'],
+  ];
 
-    document.getElementById('gallery-results').innerHTML = entries.length
-      ? entries
-          .map(
-            (g) =>
-              `<button class="gallery-item" data-photo="${g.index}" aria-label="Ampliar ${g.title}"><img loading="lazy" src="${asset(g.image)}" alt="${esc(g.title)}"><strong>${esc(g.title)} ↗</strong><small>${esc([g.type, g.credit].filter(Boolean).join(' · '))}</small></button>`
-          )
-          .join('')
-      : `<div class="empty-state"><h3>Mais imagens em breve.</h3><p>Ainda não há fotos publicadas nesta coleção. Explore as outras categorias.</p><button class="button secondary" data-filter="galeria" data-value="Todas">Ver todas as imagens</button></div>`;
+  function galeriaAmbientes() {
+    const ordemFoto = (g) => (g.category === 'Projeto' ? 2 : g.category === 'Vista aérea' ? 1 : 0);
+    const porNome = new Map();
+    (data.gallery || []).forEach((g, index) => {
+      if (!g || !g.image || !g.title) return;
+      if (!porNome.has(g.title)) porNome.set(g.title, []);
+      porNome.get(g.title).push({ ...g, index });
+    });
+    const conhecidos = GALERIA_AMBIENTES.map(([nome]) => nome);
+    const nomes = [...conhecidos.filter((n) => porNome.has(n)), ...[...porNome.keys()].filter((n) => !conhecidos.includes(n))];
+    return nomes.map((nome) => {
+      const par = GALERIA_AMBIENTES.find(([n]) => n === nome);
+      const fotos = porNome.get(nome).slice().sort((a, b) => ordemFoto(a) - ordemFoto(b) || a.index - b.index);
+      return { nome, rota: par ? par[1] : '', fotos };
+    });
+  }
+
+  function updateGallery() {
+    const alvo = document.getElementById('gallery-results');
+    if (!alvo) return;
+    const ambientes = galeriaAmbientes();
+    if (state.galleryFilter !== 'Todos' && !ambientes.some((a) => a.nome === state.galleryFilter)) state.galleryFilter = 'Todos';
+    const more = document.getElementById('gallery-more');
+    if (more) more.hidden = true;
+    const item = (g) =>
+      `<button class="gallery-item" data-photo="${g.index}" aria-label="Ampliar ${esc(g.title)}"><img loading="lazy" src="${asset(g.image)}" alt="${esc(g.title)}"><strong>${esc(g.title)} ↗</strong><small>${esc([g.type, g.credit].filter(Boolean).join(' · '))}</small></button>`;
+    const cabeca = (a) =>
+      `<div class="gal-amb-head"><div><h2>${esc(a.nome)}</h2><span>${a.fotos.length} ${a.fotos.length === 1 ? 'foto' : 'fotos'}</span></div>${a.rota ? `<a class="text-link" href="#espaco/${a.rota}">Conhecer o espaço ↗</a>` : ''}</div>`;
+    const POR_AMBIENTE = 6;
+    if (state.galleryFilter === 'Todos') {
+      alvo.innerHTML = ambientes
+        .map((a) => `<section class="gal-amb">${cabeca(a)}<div class="gallery-grid">${a.fotos.slice(0, POR_AMBIENTE).map(item).join('')}</div>${a.fotos.length > POR_AMBIENTE ? `<button type="button" class="button secondary gal-amb-mais" data-filter="galeria" data-value="${esc(a.nome)}">Ver as ${a.fotos.length} fotos de ${esc(a.nome)}</button>` : ''}</section>`)
+        .join('');
+    } else {
+      const a = ambientes.find((x) => x.nome === state.galleryFilter);
+      alvo.innerHTML = `<section class="gal-amb">${cabeca(a)}<div class="gallery-grid">${a.fotos.map(item).join('')}</div><button type="button" class="button secondary gal-amb-mais" data-filter="galeria" data-value="Todos">← Ver todos os ambientes</button></section>`;
+      const top = alvo.getBoundingClientRect().top + window.scrollY - 180;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+    }
   }
 
   // === VISITAS ===
