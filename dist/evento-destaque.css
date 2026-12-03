@@ -67,11 +67,11 @@
 .ed-servico dl > div { padding: 16px 0; border-bottom: 1px solid #dce4e8; }
 .ed-servico dt { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5a6b7d; }
 .ed-servico dd { margin: 4px 0 0; font-size: 19px; font-weight: 700; }
-.ed-fim { min-height: clamp(520px, 59vw, 1000px); background-color: #0b1640; background-image: linear-gradient(180deg, rgba(11, 22, 64, .55) 0%, rgba(11, 22, 64, 0) 45%), var(--ed-cena); background-size: cover; background-position: center bottom; }
-.ed-fim > div { max-width: 1216px; margin: 0 auto; padding: clamp(40px, 5vw, 80px) 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
-.ed-fim p { margin: 0; font-family: var(--heading, 'Barlow Condensed', sans-serif); font-size: 54px; font-weight: 700; line-height: 1; text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
+.ed-fim { height: clamp(340px, 34vw, 620px); background-color: #0b1640; background-image: linear-gradient(180deg, rgba(11, 22, 64, .75) 0%, rgba(11, 22, 64, .35) 38%, rgba(11, 22, 64, 0) 60%), var(--ed-cena); background-size: cover; background-position: center 88%; }
+.ed-fim > div { max-width: 1216px; margin: 0 auto; padding: clamp(18px, 2.4vw, 40px) 24px 0; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.2vw, 18px); text-align: center; }
+.ed-fim p { margin: 0; font-family: var(--heading, 'Barlow Condensed', sans-serif); font-size: clamp(26px, 3.2vw, 54px); font-weight: 700; line-height: 1; text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
 .ed-fim p span { color: #ffd27a; }
-.ed-fim img { width: 760px; max-width: 100%; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .45)); }
+.ed-fim img { width: clamp(300px, 44vw, 720px); max-width: 100%; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .45)); }
 @media (max-width: 900px) {
   .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ed-info { border-right: 0; border-bottom: 1px solid #e3e8ef; }
@@ -84,6 +84,5 @@
   .ed-grid { grid-template-columns: minmax(0, 1fr); }
   .ed-servico dl { grid-template-columns: minmax(0, 1fr); }
   .ed-servico h2 { font-size: 36px; }
-  .ed-fim p { font-size: 38px; }
   .ed-crumb { display: none; }
 }
