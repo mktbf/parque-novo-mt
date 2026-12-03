@@ -60,7 +60,9 @@
     x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
 
-  var CHAVE_POPUP = 'pnmt-popup-' + D.id;
+  // O popup abre sempre que a pessoa entra no site pela home (ou recarrega a página).
+  // Navegando dentro do site e voltando para a home, não abre de novo.
+  var popupJaAbriu = false;
 
   D.popupHTML = function () {
     return '<div class="ed-overlay" id="ed-popup" role="dialog" aria-modal="true" aria-labelledby="ed-popup-titulo">' +
@@ -84,7 +86,8 @@
 
   D.abrirPopup = function () {
     if (!D.ativo || document.getElementById('ed-popup')) return;
-    try { if (sessionStorage.getItem(CHAVE_POPUP)) return; } catch (e) {}
+    if (popupJaAbriu) return;
+    popupJaAbriu = true;
     var wrap = document.createElement('div');
     wrap.innerHTML = D.popupHTML();
     var el = wrap.firstChild;
@@ -92,7 +95,6 @@
     document.body.classList.add('ed-travado');
     var anterior = document.activeElement;
     function fechar() {
-      try { sessionStorage.setItem(CHAVE_POPUP, '1'); } catch (e) {}
       document.removeEventListener('keydown', tecla);
       document.body.classList.remove('ed-travado');
       if (el.parentNode) el.parentNode.removeChild(el);
