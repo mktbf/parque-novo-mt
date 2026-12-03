@@ -24,6 +24,7 @@
       banner: '/assets/natal/banner-natal.webp',
       cena: '/assets/natal/cena-natal.webp',
       vila: '/assets/natal/vila-natal.webp',
+      testeira: '/assets/natal/testeira-natal.webp',
       apoios: '/assets/natal/logos-natal.webp',
     },
     altArte: '1º Natal no Parque Novo Mato Grosso: de 5 a 30 de dezembro, quarta a domingo, das 18h às 22h',
@@ -150,7 +151,7 @@
       '<section class="ed-sobre" aria-label="Sobre o evento"><div class="ed-sobre-tit"><p class="ed-kicker">— NATAL NO PARQUE</p><h2>' + D.nome + ' – ' + D.chamada + '</h2></div><div class="ed-sobre-txt">' + p + '</div></section>' +
       '<section class="ed-atracoes" aria-label="Atrações"><h2>O que você vai encontrar</h2><div class="ed-grid">' + at + '</div></section>' +
       '<section class="ed-servico" aria-label="Serviço"><div class="ed-servico-in"><div class="ed-servico-tit"><p class="ed-kicker ed-kicker-verde">— SERVIÇO</p><h2>Tudo para você se programar.</h2><a class="ed-botao" href="' + mapa + '" target="_blank" rel="noopener">Como chegar →</a></div><dl>' + sv + '</dl></div></section>' +
-      '<section class="ed-fim" aria-label="Encerramento" style="--ed-cena:url(\'' + D.img.vila + '\')"><div><p>' + D.encerramento + '</p><img src="' + D.img.apoios + '" alt="Realização: Governo de Mato Grosso, Parque Novo Mato Grosso e ALMT" loading="lazy"></div></section>' +
+      '<section class="ed-fim" aria-label="Encerramento"><p>' + D.encerramento + '</p><div class="ed-fim-faixa" style="--ed-testeira:url(\'' + D.img.testeira + '\')"><img class="ed-fim-testeira" src="' + D.img.testeira + '" alt="Realização: Governo de Mato Grosso, Parque Novo Mato Grosso e ALMT" loading="lazy"><img class="ed-fim-logos" src="' + D.img.apoios + '" alt="Realização: Governo de Mato Grosso, Parque Novo Mato Grosso e ALMT" loading="lazy"></div></section>' +
     '</div>';
   };
 
