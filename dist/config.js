@@ -12,6 +12,7 @@ window.PNMT_CONFIG = {
   facebook: 'https://www.facebook.com/profile.php?id=61591199398539',
   youtube: 'https://www.youtube.com/@ParqueNovoMatoGrosso',
   linkedin: 'https://www.linkedin.com/company/parque-novo-mato-grosso/',
+  tiktok: 'https://www.tiktok.com/@parquenovomatogrosso',
   map: 'https://www.google.com/maps/dir/?api=1&destination=-15.4578,-56.0767',
   kit: 'downloads/kit-pnmt.zip',
   // Videos do canal do YouTube do parque. Para incluir um video novo, copie uma linha e troque o id (o codigo depois de watch?v=) e o titulo.
