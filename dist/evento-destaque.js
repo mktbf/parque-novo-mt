@@ -62,7 +62,6 @@
         '<button type="button" class="ed-fechar" data-ed-fechar aria-label="Fechar">' + ICON.x + '</button>' +
         '<a class="ed-popup-arte" href="#agenda" data-ed-ir><img src="' + D.img.popup + '" alt="' + D.altArte + '"></a>' +
         '<div class="ed-popup-info">' +
-          '<span class="ed-tag">EVENTO NO PARQUE · ENTRADA GRATUITA</span>' +
           '<h2 id="ed-popup-titulo">' + D.nome + '</h2>' +
           '<p class="ed-chamada">' + D.chamada + '</p>' +
           '<ul class="ed-lista">' +
@@ -70,7 +69,7 @@
             '<li>' + ICON.clock + '<span>' + D.periodo + ' · ' + D.dias.charAt(0).toLowerCase() + D.dias.slice(1) + '</span></li>' +
             '<li>' + ICON.ticket + '<span>' + D.gratuito + '</span></li>' +
           '</ul>' +
-          '<a class="ed-botao" href="#agenda" data-ed-ir>Ver programação e serviço →</a>' +
+          '<a class="ed-botao" href="#agenda" data-ed-ir>Ver programação →</a>' +
           '<button type="button" class="ed-agora-nao" data-ed-fechar>Agora não</button>' +
         '</div>' +
       '</div>' +
