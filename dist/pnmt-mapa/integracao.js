@@ -1,6 +1,6 @@
 import './explore-parque.js?v=showcase-emons-20260918-1';
 import './mapa-real.js?v=texto-validado-20261102-1';
-import '../espacos/espacos.js?v=mapa3d-20261204-1';
+import '../espacos/espacos.js?v=mapa3d-20261204-2';
 
 /* Reutiliza as páginas do roteador do portal e apenas acrescenta o visualizador. */
 // O arquivo de rotas explicita os IDs que o mapa sabe localizar.
