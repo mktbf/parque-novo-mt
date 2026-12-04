@@ -2877,7 +2877,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "arena-show",
-  "image": "espacos/ft/v-arena-2.jpg",
+  "image": "espacos/ft/home-arena-show.jpg",
   "pos": "",
   "category": "Eventos",
   "label": "Arena Show",
@@ -2886,7 +2886,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "skate-park",
-  "image": "espacos/ft/sel-skate-capa.jpg",
+  "image": "espacos/ft/home-skate.jpg",
   "pos": "",
   "category": "Esportes",
   "label": "Complexo de Skate",
@@ -2895,8 +2895,8 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "circo-do-futuro",
-  "image": "espacos/ft/sel-circo-capa.jpg",
-  "pos": "55% 88%",
+  "image": "espacos/ft/home-circo-do-futuro.jpg",
+  "pos": "",
   "category": "Cultura",
   "label": "Circo do Futuro",
   "copy": "A tecnologia transformada em espetáculo.",
@@ -3039,7 +3039,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "praca-de-alimentacao",
-  "image": "espacos/ft/v-praca.jpg",
+  "image": "espacos/ft/home-praca-de-alimentacao.jpg",
   "pos": "",
   "category": "Convivência",
   "label": "Praça de Alimentação",
