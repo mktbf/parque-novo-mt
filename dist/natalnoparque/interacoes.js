@@ -12,6 +12,20 @@ function setupMotion() {
   }
 }
 
+
+function setupIntroVideo() {
+  // Abre com o vídeo do Papai Noel dentro da moldura e termina parado na arte do evento.
+  const video = document.querySelector(".hero-video");
+  if (!video) return;
+  const finish = () => video.classList.add("is-done");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.remove(); return; }
+  video.addEventListener("ended", finish);
+  video.addEventListener("error", finish);
+  setTimeout(finish, 9000);
+  const tryPlay = video.play();
+  if (tryPlay && tryPlay.catch) tryPlay.catch(finish);
+}
+
 function setupNavigation() {
   const menu = document.querySelector(".mobile-menu");
   menu.querySelectorAll("nav a").forEach(link => {
@@ -79,5 +93,6 @@ function setupAttractions() {
 }
 
 setupMotion();
+setupIntroVideo();
 setupNavigation();
 setupAttractions();
