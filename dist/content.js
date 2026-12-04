@@ -3228,7 +3228,7 @@ window.PNMT_CONTENT.textosPadrao = {
  "onde.rotaTitulo1": {
   "pagina": "Onde estamos",
   "rotulo": "\"Onde fica\": título (linha 1)",
-  "valor": "A 25 minutos de Cuiabá."
+  "valor": "A 10 minutos de Cuiabá."
  },
  "onde.rotaTitulo2": {
   "pagina": "Onde estamos",
@@ -3243,22 +3243,22 @@ window.PNMT_CONTENT.textosPadrao = {
  "onde.distCuiaba": {
   "pagina": "Onde estamos",
   "rotulo": "Distância: Cuiabá",
-  "valor": "19 km · 24 min"
+  "valor": "10 min"
  },
  "onde.distBF": {
   "pagina": "Onde estamos",
   "rotulo": "Distância: Aeroporto Bom Futuro",
-  "valor": "16 km · 16 min"
+  "valor": "6 min"
  },
  "onde.distMR": {
   "pagina": "Onde estamos",
   "rotulo": "Distância: Aeroporto Marechal Rondon",
-  "valor": "25 km · 32 min"
+  "valor": "25 km · 25 min"
  },
  "onde.distChapada": {
   "pagina": "Onde estamos",
   "rotulo": "Distância: Chapada dos Guimarães",
-  "valor": "58 km · 49 min"
+  "valor": "35 km · 40 min"
  },
  "onde.distManso": {
   "pagina": "Onde estamos",

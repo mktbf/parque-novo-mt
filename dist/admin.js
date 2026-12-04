@@ -281,7 +281,7 @@
 
     // Statement & Signoff
     document.getElementById('gen-statement').value = (g.statement || 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO').replace(/<br\s*\/?>/gi, '\n');
-    document.getElementById('gen-signoff').value = g.signoff || 'AINDA EM OBRAS. JÁ EM MOVIMENTO.';
+    document.getElementById('gen-signoff').value = g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.';
 
     // Sunset photo
     const sunsetInput = document.getElementById('gen-sunset-photo');

@@ -32,7 +32,7 @@
         address: 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT',
         mapUrl: cfg.map || 'https://www.google.com/maps/dir/?api=1&destination=-15.4578,-56.0767',
         statement: 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO',
-        signoff: 'AINDA EM OBRAS. JÁ EM MOVIMENTO.',
+        signoff: 'EM OBRAS. JÁ EM MOVIMENTO.',
         sunsetPhoto: 'assets/aerial-sunset.jpg',
         instagram: cfg.instagram || 'https://www.instagram.com/parquenovomt/',
         facebook: cfg.facebook || 'https://www.facebook.com/profile.php?id=61591199398539',

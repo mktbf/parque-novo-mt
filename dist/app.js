@@ -290,7 +290,7 @@
     const areaText = g.areaText || 'ENTRE LAGOS,<br>CONSTRUÇÃO<br>E ACESSOS';
     const address = g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT';
     const statement = g.statement || 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO';
-    const signoff = g.signoff || 'AINDA EM OBRAS. JÁ EM MOVIMENTO.';
+    const signoff = g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.';
     const sunsetPhoto = g.sunsetPhoto || 'assets/aerial-sunset.jpg';
 
     return `<section class="reference-home">
