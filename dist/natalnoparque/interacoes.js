@@ -80,6 +80,10 @@ function setupAttractions() {
     figure.classList.remove("changing");
     requestAnimationFrame(() => {
       if (item === active) figure.classList.add("changing");
+      // No celular, ao abrir uma atração, traz o título dela para o topo da tela.
+      if (window.matchMedia("(max-width: 700px)").matches && item.getBoundingClientRect().top < 70) {
+        item.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
     });
   }
 
@@ -92,7 +96,25 @@ function setupAttractions() {
   figure.addEventListener("animationend", () => figure.classList.remove("changing"));
 }
 
+function setupAboutText() {
+  // No celular, o texto do evento mostra os dois primeiros parágrafos e um botão para ler o resto.
+  const box = document.querySelector(".about-text");
+  if (!box || box.querySelectorAll("p").length < 3) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "about-more";
+  button.setAttribute("aria-expanded", "false");
+  button.textContent = "Continuar lendo";
+  button.addEventListener("click", () => {
+    box.classList.remove("is-collapsed");
+    button.remove();
+  });
+  box.classList.add("is-collapsed");
+  box.appendChild(button);
+}
+
 setupMotion();
 setupIntroVideo();
 setupNavigation();
 setupAttractions();
+setupAboutText();

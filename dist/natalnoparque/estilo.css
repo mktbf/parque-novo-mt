@@ -375,3 +375,16 @@ h2 em, .invitation em { font-style: normal; }
 
 .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; z-index: 1; transition: opacity .9s ease; }
 .hero-video.is-done { opacity: 0; pointer-events: none; }
+
+/* Refino do celular (04/12/2026) */
+.about-more { display: none; }
+@media (max-width: 700px) {
+  .service dl { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 1rem; }
+  .service dl > div { padding: .7rem 0; }
+  .service dl > div:nth-child(1), .service dl > div:nth-child(4), .service dl > div:nth-child(5), .service dl > div:nth-child(6), .service dl > div:nth-child(9) { grid-column: 1 / -1; }
+  .service dt { font-size: .7rem; }
+  .service dd { font-size: .98rem; }
+  .about-text.is-collapsed p:nth-of-type(n+3) { display: none; }
+  .about-more { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .4rem; padding: 0; border: 0; background: none; color: var(--wine); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  .closing-top { padding: 0 1.25rem; }
+}
