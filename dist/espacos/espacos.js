@@ -254,7 +254,7 @@ function ligaApres(){
 function mapa(){
   const fora = S.filter(s => s.px == null);
   app.innerHTML = `
-  <section class="xp"><div class="wrap xtm" hidden style="display:none"><div class="eyebrow">Conheça os espaços</div><h1>Explore o parque</h1></div><div class="xh" id="xh"><div class="xl" id="xl"><img src="${u('aerea-parque.jpg')}" alt="Vista aérea do Parque Novo Mato Grosso"></div><span class="xilu">Imagem ilustrativa do projeto</span>
+  <section class="xp"><div class="wrap xtm" hidden style="display:none"><div class="eyebrow">Conheça os espaços</div><h1>Explore o parque</h1></div><div class="xh" id="xh"><div class="xl" id="xl"><img src="${u('aerea-parque.jpg')}" alt="Vista aérea do Parque Novo Mato Grosso"></div>
     <div class="xt"><div class="eyebrow">Conheça os espaços</div><h1>Explore o parque</h1><p>Esporte, cultura, lazer e grandes eventos.</p></div>
     <button class="xback" id="xback">← Visão geral</button><button class="xn" id="xn">Mostrar nomes</button><span class="xhint">Toque num ponto para conhecer o espaço</span><span class="xshade"></span><div class="xcap" id="xcap"></div></div>
   </section>
