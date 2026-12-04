@@ -276,12 +276,12 @@
     document.getElementById('gen-area-total').value = g.areaTotal || '500';
     document.getElementById('gen-area-unit').value = g.areaUnit || 'HECTARES';
     document.getElementById('gen-area-text').value = (g.areaText || 'ENTRE LAGOS,<br>CONSTRUÇÃO<br>E ACESSOS').replace(/<br\s*\/?>/gi, '\n');
-    document.getElementById('gen-address').value = (g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT').replace(/<br\s*\/?>/gi, '\n');
+    document.getElementById('gen-address').value = (g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT').replace(/^ESTRADA PARQUE/i, 'AVENIDA PARQUE').replace(/<br\s*\/?>/gi, '\n');
     document.getElementById('gen-map-url').value = g.mapUrl || '';
 
     // Statement & Signoff
     document.getElementById('gen-statement').value = (g.statement || 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO').replace(/<br\s*\/?>/gi, '\n');
-    document.getElementById('gen-signoff').value = g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.';
+    document.getElementById('gen-signoff').value = (g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.').replace(/^AINDA EM OBRAS\.\s*/i, 'EM OBRAS. ');
 
     // Sunset photo
     const sunsetInput = document.getElementById('gen-sunset-photo');

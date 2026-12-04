@@ -288,9 +288,9 @@
     const areaTotal = g.areaTotal || '500';
     const areaUnit = g.areaUnit || 'HECTARES';
     const areaText = g.areaText || 'ENTRE LAGOS,<br>CONSTRUÇÃO<br>E ACESSOS';
-    const address = g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT';
+    const address = (g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT').replace(/^ESTRADA PARQUE/i, 'AVENIDA PARQUE');
     const statement = g.statement || 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO';
-    const signoff = g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.';
+    const signoff = (g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.').replace(/^AINDA EM OBRAS\.\s*/i, 'EM OBRAS. ');
     const sunsetPhoto = g.sunsetPhoto || 'assets/aerial-sunset.jpg';
 
     return `<section class="reference-home">
