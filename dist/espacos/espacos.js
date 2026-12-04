@@ -398,7 +398,7 @@ function pagina(s, inline){
   if(!vids.length && gal.length===1 && gal[0][0]===cover) gal = [];
   const near = S.filter(o => o!==s).map(o => [o, Math.hypot(o.x-s.x, (o.y-s.y)*0.52)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0]);
   const facts = [];
-  if(sit) facts.push(['Situação', sit[0], sit[1]]);
+  // Situacao (Em funcionamento / Em obras) retirada dos dados tecnicos de todos os espacos em 04/12/2026.
   if(x.hora) facts.push(['Melhor hora', x.hora[0], x.hora[1]]);
   s.d.forEach(([a,b]) => { if(facts.length < 5) facts.push([a, b.replace(/ \(Projeto R84\)/,''), /R84/.test(b) ? 'Projeto básico R84' : '']); });
   const tag = s.tag.replace(/<br>([^<]*)$/, '<br><em>$1</em>');
