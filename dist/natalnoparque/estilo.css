@@ -354,3 +354,11 @@ h2 em, .invitation em { font-style: normal; }
 /* Trenzinho em destaque nas atrações */
 .attraction-destaque summary span:first-child { display: inline-flex; align-items: center; gap: .6rem; }
 .attraction-destaque summary .icon { width: 1.6rem; height: 1.6rem; color: var(--wine); }
+
+/* Encerramento: foto do pórtico à noite com a frase no céu */
+.closing { position: relative; overflow: hidden; background: #101c38; }
+.closing img { display: block; width: 100%; height: clamp(320px, 42vw, 640px); object-fit: cover; object-position: center 72%; }
+.closing::before { content: ""; position: absolute; inset: 0 0 auto; height: 45%; background: linear-gradient(#101c38, transparent); pointer-events: none; }
+.closing-phrase { position: absolute; left: 0; right: 0; top: clamp(2rem, 7vw, 6.5rem); padding: 0 1.25rem; text-align: center; font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 4.6vw, 4.4rem); line-height: 1; text-transform: uppercase; color: #fff; text-shadow: 0 2px 18px rgb(9 18 45 / .6); }
+.closing-phrase em { font-style: normal; color: var(--gold); }
+@media (max-width: 700px) { .closing img { height: 360px; object-position: center 80%; } .closing-phrase em { display: block; } }
