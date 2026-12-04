@@ -350,3 +350,7 @@ h2 { text-transform: uppercase; line-height: .95; }
 h2 em, .invitation em { font-style: normal; }
 .attraction summary { text-transform: uppercase; font-size: clamp(1.4rem,2vw,1.9rem); }
 .about-text h3, .questions h3 { text-transform: uppercase; }
+
+/* Trenzinho em destaque nas atrações */
+.attraction-destaque summary span:first-child { display: inline-flex; align-items: center; gap: .6rem; }
+.attraction-destaque summary .icon { width: 1.6rem; height: 1.6rem; color: var(--wine); }
