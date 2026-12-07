@@ -485,3 +485,20 @@ h2 em, .invitation em { font-style: normal; }
   .ev2-datum dd { font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ev2-button { transition: none; } }
+
+/* Ajuste: Papai Noel maior, sem cartão de fundo, saindo de trás do cartão azul do Serviço */
+.ev2 { padding-top: clamp(2.5rem,4vw,4rem); }
+.ev2-event { align-items: end; }
+.ev2-event > div:first-child { align-self: center; padding-bottom: 2.5rem; }
+.ev2-stage { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; min-height: 0; }
+.ev2-stage::before { display: none; }
+.ev2-art { width: min(100%, 38rem); margin-top: 0; margin-bottom: calc(-1 * clamp(1.2rem,1.9vw,1.9rem)); }
+.ev2-service { position: relative; z-index: 2; margin-top: 0; }
+.ev2-star-left { top: 30%; left: 2%; }
+.ev2-star-right { top: 18%; right: 2%; }
+.ev2-star-low { top: 66%; right: 0; }
+@media (max-width: 42rem) {
+  .ev2-event > div:first-child { padding-bottom: 0; }
+  .ev2-stage { margin-top: 1rem; }
+  .ev2-art { width: min(100%, 26rem); margin-top: 0; margin-bottom: -1.1rem; }
+}
