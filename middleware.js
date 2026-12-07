@@ -23,6 +23,11 @@ export default function middleware(request) {
   if (!HOSTS_OFICIAIS.has(url.hostname)) return segue();
 
   const caminho = url.pathname;
+  // Enquanto o site completo não é lançado, quem entra em parquenovomt.com vai direto para o hotsite do Natal.
+  // Redirecionamento temporário (302): quando o site completo for ao ar, é só apagar este bloco.
+  if (caminho === '/' || caminho === '') {
+    return Response.redirect(new URL('/natal2026' + url.search, url), 302);
+  }
   if (caminho === '/natal2026' || caminho === '/natal2026/') {
     return reescreve(new URL('/natalnoparque/index.html', url));
   }
