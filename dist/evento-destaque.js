@@ -14,8 +14,8 @@
     categoria: 'Natal',
     nome: '1º Natal no Parque Novo Mato Grosso',
     chamada: 'Vem viver essa magia',
-    periodo: 'De 5 a 30 de dezembro',
-    abertura: 'Abertura sábado, 5/12, às 18h',
+    periodo: 'Até 30 de dezembro',
+    abertura: 'Queima de fogos todas as noites, às 20h30',
     dias: 'Quarta a domingo, das 18h às 22h',
     gratuito: 'Entrada e estacionamento gratuitos',
     local: 'Parque Novo Mato Grosso – Cuiabá/MT',
@@ -28,13 +28,12 @@
       apoios: '/assets/natal/logos-natal.webp',
     },
     // Vídeo vertical que aparece embaixo do título na página do evento. Para tirar, apague o bloco ou deixe src vazio.
-    video: { src: '/assets/natal/chamada-natal.mp4', capa: '/assets/natal/chamada-natal.webp', titulo: 'Vídeo: chamada do 1º Natal no Parque' },
-    altArte: '1º Natal no Parque Novo Mato Grosso: de 5 a 30 de dezembro, quarta a domingo, das 18h às 22h',
+    video: { src: '/natalnoparque/assets/chamada-natal-2.mp4', capa: '/natalnoparque/assets/chamada-natal-2.webp', titulo: 'Vídeo: chamada do 1º Natal no Parque' },
+    altArte: '1º Natal no Parque Novo Mato Grosso: até 30 de dezembro, quarta a domingo, das 18h às 22h',
     texto: [
-      'No próximo sábado, dia 5 de dezembro, a partir das 18h, o Governo do Estado dá início ao 1º Natal no Parque Novo Mato Grosso, em Cuiabá, com uma programação especial e a tão esperada chegada do Papai Noel.',
-      'Com entrada e estacionamento gratuitos, o evento foi preparado para proporcionar momentos de lazer, diversão e encantamento para toda a família.',
-      'O público poderá desfrutar de diversas atrações, experiências natalinas, decoração temática, Casa do Papai Noel, Parque da Família com diversas estações de brinquedos, Vila das Nações, praça de alimentação, transporte interno de trenzinho, além das aventuras dos personagens Agro e Vó Nena.',
-      'A programação acontecerá de quarta-feira a domingo, das 18h às 22h, proporcionando ao público a oportunidade de conhecer e aproveitar os espaços do Parque Novo Mato Grosso em um ambiente especialmente preparado para celebrar o Natal.',
+      'O Natal no Parque já começou e transformou o Parque Novo Mato Grosso, em Cuiabá, no novo ponto de encontro das famílias neste fim de ano. A abertura reuniu milhares de pessoas, com a chegada do Papai Noel e show de fogos.',
+      'Até 30 de dezembro, de quarta-feira a domingo, das 18h às 22h, o público pode aproveitar decoração temática e experiências natalinas, a Casa do Papai Noel, o Parque da Família com diversas estações de brinquedos, a Vila das Nações e a Casa Cuiabana, apresentações culturais, a linda queima de fogos todas as noites às 20h30, praça de alimentação e o passeio de trenzinho pelo Parque.',
+      'Entrada, estacionamento e atrações são gratuitos.',
     ],
     atracoes: [
       ['Casa do Papai Noel', 'Experiências natalinas e decoração temática.'],
@@ -44,10 +43,9 @@
     ],
     servico: [
       ['Evento', '1º Natal no Parque Novo Mato Grosso'],
-      ['Abertura e chegada do Papai Noel', 'Sábado, 5 de dezembro de 2026'],
-      ['Horário de abertura', '18h'],
+      ['Queima de fogos', 'Todas as noites, às 20h30'],
       ['Funcionamento', 'De quarta-feira a domingo, das 18h às 22h'],
-      ['Período', 'De 5 a 30 de dezembro'],
+      ['Período', 'Até 30 de dezembro'],
       ['Local', 'Parque Novo Mato Grosso – Cuiabá/MT'],
       ['Entrada', 'Gratuita'],
       ['Estacionamento', 'Gratuito'],
@@ -75,7 +73,7 @@
           '<h2 id="ed-popup-titulo">' + D.nome + '</h2>' +
           '<p class="ed-chamada">' + D.chamada + '</p>' +
           '<ul class="ed-lista">' +
-            '<li>' + ICON.cal + '<span><strong>' + D.abertura + '</strong>, com a chegada do Papai Noel</span></li>' +
+            '<li>' + ICON.cal + '<span><strong>' + D.abertura + '</strong></span></li>' +
             '<li>' + ICON.clock + '<span>' + D.periodo + ' · ' + D.dias.charAt(0).toLowerCase() + D.dias.slice(1) + '</span></li>' +
             '<li>' + ICON.ticket + '<span>' + D.gratuito + '</span></li>' +
           '</ul>' +
@@ -148,7 +146,7 @@
         '<h1><picture><source media="(max-width: 760px)" srcset="' + D.img.popup + '"><img src="' + D.img.banner + '" alt="' + D.altArte + '"></picture></h1>' +
       '</section>' +
       '<section class="ed-faixa" aria-label="Informações rápidas"><div class="ed-faixa-in">' +
-        '<div class="ed-info">' + ICON.cal + '<div><p class="ed-rot">Abertura</p><p class="ed-val">Sábado, 5/12, às 18h</p><p class="ed-sub">Chegada do Papai Noel</p></div></div>' +
+        '<div class="ed-info">' + ICON.cal + '<div><p class="ed-rot">Queima de fogos</p><p class="ed-val">Todas as noites, às 20h30</p><p class="ed-sub">Papai Noel na Casa Cuiabana</p></div></div>' +
         '<div class="ed-info">' + ICON.clock + '<div><p class="ed-rot">Funcionamento</p><p class="ed-val">' + D.periodo + '</p><p class="ed-sub">' + D.dias + '</p></div></div>' +
         '<div class="ed-info">' + ICON.ticket + '<div><p class="ed-rot">Entrada e estacionamento</p><p class="ed-val">Gratuitos</p><p class="ed-sub">Para toda a família</p></div></div>' +
         '<div class="ed-acoes"><a class="ed-botao" href="' + mapa + '" target="_blank" rel="noopener">Como chegar →</a></div>' +

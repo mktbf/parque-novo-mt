@@ -388,3 +388,11 @@ h2 em, .invitation em { font-style: normal; }
   .about-more { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin-top: .4rem; padding: 0; border: 0; background: none; color: var(--wine); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
   .closing-top { padding: 0 1.25rem; }
 }
+
+.about-list { margin: 0 0 1rem; padding-left: 1.2rem; line-height: 1.7; }
+.about-list li::marker { color: var(--wine); }
+.programacao dl { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.programacao dt { color: var(--wine); font-weight: 700; letter-spacing: .04em; }
+.programacao-nota { margin: .9rem 0 0; font-size: .85rem; color: #6b6a62; font-style: italic; }
+@media (max-width: 960px) { .programacao dl { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .programacao dl { grid-template-columns: minmax(0,1fr); } }
