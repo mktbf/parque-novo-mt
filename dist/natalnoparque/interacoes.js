@@ -111,7 +111,23 @@ function setupAboutText() {
   box.appendChild(button);
 }
 
+function setupPapaiVideo() {
+  // Vídeo dentro do celular do Papai Noel: roda sozinho, sem som; o botão liga e desliga o som.
+  const video = document.querySelector(".papai-video");
+  const botao = document.querySelector(".papai-som");
+  if (!video || !botao) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.removeAttribute("autoplay"); video.pause(); }
+  botao.addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (!video.muted) video.play().catch(() => {});
+    botao.setAttribute("aria-pressed", String(!video.muted));
+    botao.setAttribute("aria-label", video.muted ? "Ligar o som do vídeo" : "Desligar o som do vídeo");
+    botao.querySelector("span").textContent = video.muted ? "🔇" : "🔊";
+  });
+}
+
 setupMotion();
+setupPapaiVideo();
 setupIntroVideo();
 setupNavigation();
 setupAttractions();

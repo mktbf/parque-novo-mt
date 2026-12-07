@@ -397,10 +397,13 @@ h2 em, .invitation em { font-style: normal; }
 @media (max-width: 960px) { .programacao dl { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 560px) { .programacao dl { grid-template-columns: minmax(0,1fr); } }
 
-/* Vídeo dentro do celular do Papai Noel */
+/* Vídeo dentro do celular do Papai Noel (arte recortada, vídeo atrás da tela transparente) */
 @media (min-width: 961px) { .about-layout { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); align-items: center; } }
-.papai-celular { position: relative; width: 100%; aspect-ratio: 1120 / 1400; background: none; box-shadow: 0 14px 30px #40332126; border-radius: .6rem; overflow: hidden; }
-.papai-celular video { position: absolute; left: 27.1%; top: 37%; width: 41.6%; height: 58.6%; object-fit: cover; border-radius: 1.2rem; background: #101c38; }
-.papai-celular .papai-moldura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.papai-celular { position: relative; width: 100%; aspect-ratio: 1178 / 1359; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.papai-celular video { position: absolute; left: 25.9%; top: 35.2%; width: 39.3%; height: 60.3%; object-fit: cover; border-radius: 1.4rem; background: #101c38; }
+.papai-celular .papai-moldura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 16px 24px #4033212e); }
+.papai-som { position: absolute; left: calc(65.2% - 3.3rem); top: calc(95.4% - 3.3rem); z-index: 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: #101c38cc; color: #fff; font-size: 1.1rem; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px #0005; }
+.papai-som:hover { background: #101c38; }
+.papai-som:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #atracoes .programacao { margin-top: clamp(2.4rem,4vw,3.6rem); }
 @media (max-width: 760px) { .about-video.papai-celular { max-width: 24rem; } }
