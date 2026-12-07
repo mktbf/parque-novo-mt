@@ -18,8 +18,8 @@
   <link rel="icon" href="/natalnoparque/assets/favicon.png">
   <link rel="stylesheet" href="/fonts.css">
   <link rel="preload" as="image" href="/natalnoparque/assets/natal-letreiro.webp">
-  <link rel="stylesheet" href="/natalnoparque/estilo.css?v=14">
-  <script type="module" src="/natalnoparque/interacoes.js?v=6"></script>
+  <link rel="stylesheet" href="/natalnoparque/estilo.css?v=15">
+  <script type="module" src="/natalnoparque/interacoes.js?v=7"></script>
 </head>
 <body id="topo">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
@@ -96,36 +96,69 @@
       </section>
     </div>
 
-    <section class="about section-pad" id="evento" aria-labelledby="titulo-evento">
+    <section class="ev2" id="evento" aria-labelledby="titulo-evento">
+      <svg class="ev2-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="ev-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c1.4 6.8 3.7 9.1 10.5 10.5-6.8 1.4-9.1 3.7-10.5 10.5C10.6 15.7 8.3 13.4 1.5 12 8.3 10.6 10.6 8.3 12 1.5Z"/></symbol>
+        <symbol id="ev-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></g></symbol>
+        <symbol id="ev-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+        <symbol id="ev-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></g></symbol>
+        <symbol id="ev-burst" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.64 5.64 8.5 8.5m7 7 2.86 2.86m0-12.72L15.5 8.5m-7 7-2.86 2.86"/><circle cx="12" cy="12" r="1"/></g></symbol>
+        <symbol id="ev-ticket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a2.5 2.5 0 0 0 0-5Z"/><path d="M15 6v2m0 3v2m0 3v2"/></g></symbol>
+        <symbol id="ev-parking" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h3.5a2.5 2.5 0 0 1 0 5H9"/></g></symbol>
+        <symbol id="ev-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18m13 0V3c-2.8 1-4 4.5-4 7v2h4"/></g></symbol>
+        <symbol id="ev-tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-4.5 6H10l-5 7h14l-5-7h2.5L12 3Zm0 13v5m-2.5 0h5"/></g></symbol>
+        <symbol id="ev-sound-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></g></symbol>
+        <symbol id="ev-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></g></symbol>
+        <symbol id="ev-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l12-7L8 5Z"/></symbol>
+        <symbol id="ev-pause" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M9 6v12m6-12v12"/></symbol>
+      </svg>
       <div class="wrap">
-        <div class="section-heading">
-          <div><p class="kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sparkle"></use></svg>O evento</p><h2 id="titulo-evento">Vem viver <em>essa magia.</em></h2></div>
-        </div>
-        <div class="about-layout">
-          <figure class="about-video papai-celular">
-            <video class="papai-video" autoplay muted loop playsinline preload="metadata" poster="/natalnoparque/assets/chamada-natal-2.webp" title="Vídeo: o Natal no Parque"><source src="/natalnoparque/assets/chamada-natal-2.mp4" type="video/mp4"></video>
-            <img class="papai-moldura" src="/natalnoparque/assets/papai-celular-recorte.webp" alt="Papai Noel mostra o celular com o vídeo do Natal no Parque, ao lado dos personagens." width="1178" height="1359">
-            <button class="papai-som" type="button" aria-pressed="false" aria-label="Ligar o som do vídeo"><span aria-hidden="true">🔇</span></button>
-          </figure>
-          <div class="about-text">
-            <h3>1º Natal no Parque Novo Mato Grosso. Vem viver essa magia!</h3>
-            <p>O Natal no Parque já começou e transformou o Parque Novo Mato Grosso, em Cuiabá, no novo ponto de encontro das famílias neste fim de ano. A abertura reuniu milhares de pessoas, com a chegada do Papai Noel e show de fogos.</p>
-            <p>Até 30 de dezembro, de quarta-feira a domingo, das 18h às 22h, com entrada, estacionamento e atrações gratuitos. Todas as noites, às 20h30, tem a linda queima de fogos. Confira abaixo tudo o que o Parque preparou para você.</p>
+        <div class="ev2-event">
+          <div>
+            <p class="ev2-eyebrow"><svg aria-hidden="true"><use href="#ev-sparkle"></use></svg>1º Natal no Parque Novo Mato Grosso</p>
+            <h2 id="titulo-evento">Vem viver <span>essa magia.</span></h2>
+            <p class="ev2-intro">Traga a família para conhecer a Vila das Nações iluminada, encontrar o Papai Noel e assistir à queima de fogos. A entrada, o estacionamento e as atrações são gratuitos.</p>
+            <div class="ev2-actions">
+              <a class="ev2-button ev2-primary" href="#servico"><svg aria-hidden="true"><use href="#ev-calendar"></use></svg>Informações da visita</a>
+              <a class="ev2-button ev2-secondary" href="#atracoes">Ver atrações</a>
+            </div>
           </div>
+          <figure class="ev2-stage">
+            <svg class="ev2-star ev2-star-left" aria-hidden="true"><use href="#ev-sparkle"></use></svg>
+            <svg class="ev2-star ev2-star-right" aria-hidden="true"><use href="#ev-sparkle"></use></svg>
+            <svg class="ev2-star ev2-star-low" aria-hidden="true"><use href="#ev-sparkle"></use></svg>
+            <div class="ev2-art">
+              <div class="ev2-screen">
+                <video id="video-natal" poster="/natalnoparque/assets/chamada-natal-2.webp" preload="metadata" muted playsinline loop aria-label="Vídeo do Natal no Parque"><source src="/natalnoparque/assets/chamada-natal-2.mp4" type="video/mp4"></video>
+              </div>
+              <img class="ev2-characters" src="/natalnoparque/assets/papai-celular-recorte.webp" width="1178" height="1359" alt="Papai Noel mostra um celular com o vídeo do Natal no Parque, acompanhado dos personagens.">
+              <div class="ev2-media" hidden>
+                <button type="button" class="ev2-media-btn" data-play aria-label="Reproduzir vídeo" title="Reproduzir vídeo"><svg aria-hidden="true"><use href="#ev-play"></use></svg></button>
+                <button type="button" class="ev2-media-btn" data-sound aria-label="Ativar som" title="Ativar som"><svg aria-hidden="true"><use href="#ev-sound-off"></use></svg></button>
+              </div>
+            </div>
+          </figure>
         </div>
-        <div class="service">
-          <h3>Serviço</h3>
-          <dl>
-            <div><dt>Evento</dt><dd>1º Natal no Parque Novo Mato Grosso</dd></div>
-            <div><dt>Período</dt><dd>Até 30 de dezembro de 2026</dd></div>
-            <div><dt>Funcionamento</dt><dd>De quarta-feira a domingo, das 18h às 22h</dd></div>
-            <div><dt>Local</dt><dd>Parque Novo Mato Grosso – Cuiabá/MT</dd></div>
-            <div><dt>Entrada</dt><dd>Gratuita</dd></div>
-            <div><dt>Estacionamento</dt><dd>Gratuito</dd></div>
-            <div><dt>Praça de alimentação</dt><dd>No local</dd></div>
-            <div><dt>Queima de fogos</dt><dd>Todas as noites, às 20h30</dd></div>
+
+        <section class="ev2-service" id="servico" aria-labelledby="titulo-servico" tabindex="-1">
+          <header class="ev2-service-header">
+            <div>
+              <p class="ev2-eyebrow">Serviço</p>
+              <h3 id="titulo-servico">Planeje sua visita</h3>
+            </div>
+            <a class="ev2-button ev2-map" href="https://www.google.com/maps/dir/?api=1&amp;destination=-15.4578,-56.0767" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ev-pin"></use></svg>Como chegar</a>
+          </header>
+          <dl class="ev2-grid">
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-calendar"></use></svg></span>Período</dt><dd>Até 30 de dezembro<small>Temporada 2026</small></dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-clock"></use></svg></span>Funcionamento</dt><dd>18h às 22h<small>De quarta a domingo</small></dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-burst"></use></svg></span>Queima de fogos</dt><dd>20h30<small>Todas as noites do evento</small></dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-pin"></use></svg></span>Local</dt><dd>Parque Novo Mato Grosso<small>Cuiabá, MT</small></dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-ticket"></use></svg></span>Entrada</dt><dd>Gratuita</dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-parking"></use></svg></span>Estacionamento</dt><dd>Gratuito</dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-tree"></use></svg></span>Atrações</dt><dd>Gratuitas</dd></div>
+            <div class="ev2-datum"><dt><span class="ev2-icon" aria-hidden="true"><svg><use href="#ev-food"></use></svg></span>Praça de alimentação</dt><dd>No local</dd></div>
           </dl>
-        </div>
+        </section>
       </div>
     </section>
 

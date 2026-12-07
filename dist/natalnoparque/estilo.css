@@ -407,3 +407,81 @@ h2 em, .invitation em { font-style: normal; }
 .papai-som:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #atracoes .programacao { margin-top: clamp(2.4rem,4vw,3.6rem); }
 @media (max-width: 760px) { .about-video.papai-celular { max-width: 24rem; } }
+
+/* ===== Seção O evento + Serviço (layout Natal 2026) ===== */
+.ev2 { padding-block: clamp(4.5rem,7vw,7rem) clamp(2.5rem,5vw,4.5rem); background: var(--paper); }
+.ev2-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ev2-event { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); align-items: center; gap: clamp(1.5rem,4.1vw,5rem); }
+.ev2-eyebrow { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--wine); font-size: .875rem; font-weight: 700; letter-spacing: .105em; line-height: 1.35; text-transform: uppercase; }
+.ev2-eyebrow svg { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+.ev2 h2 { margin: .5rem 0 1.05rem; font: 600 clamp(4rem,6.6vw,7rem)/.83 var(--serif); letter-spacing: -.022em; text-transform: uppercase; color: var(--night); }
+.ev2 h2 span { display: block; color: var(--wine); }
+.ev2-intro { max-width: 30rem; margin: 1.65rem 0 0; color: #464b56; font-size: clamp(1.125rem,1.45vw,1.375rem); line-height: 1.52; text-wrap: pretty; }
+.ev2-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+.ev2-button { display: inline-flex; justify-content: center; align-items: center; gap: .55rem; min-height: 3.2rem; padding: .7rem 1.05rem; border: 1px solid transparent; border-radius: .7rem; font-size: 1rem; font-weight: 700; line-height: 1.2; text-decoration: none; transition: background-color .18s ease, border-color .18s ease; }
+.ev2-button svg { width: 1.2rem; height: 1.2rem; flex: none; }
+.ev2-primary { background: var(--wine); color: #fffaf0; }
+.ev2-primary:hover { background: #71303c; }
+.ev2-secondary { color: var(--night); border-color: #d9cec0; }
+.ev2-secondary:hover { background: #f1e8db; }
+
+/* Cartão da arte: o Papai Noel sai por cima da borda */
+.ev2-stage { position: relative; display: grid; justify-items: center; align-items: end; margin: clamp(4.5rem,8vw,7.5rem) 0 0; padding: 0 1rem; isolation: isolate; border: 1px solid #e9ddcc; border-radius: 1.85rem; background: radial-gradient(ellipse at 51% 78%, #ecd8bd 0%, #f3e6d4 43%, #f9f1e6 78%); min-height: clamp(22rem,30vw,27rem); }
+.ev2-stage::before { content: ""; position: absolute; top: 8%; left: 12%; width: 76%; aspect-ratio: 1; max-height: 92%; border: 1px solid #ba895444; border-radius: 50%; z-index: -1; }
+.ev2-star { position: absolute; color: #987043; opacity: .7; z-index: 0; }
+.ev2-star-left { top: 20%; left: 6%; width: 1.25rem; height: 1.25rem; }
+.ev2-star-right { top: 10%; right: 7%; width: 1.625rem; height: 1.625rem; }
+.ev2-star-low { top: 62%; right: 5%; width: 1rem; height: 1rem; }
+.ev2-art { position: relative; z-index: 1; width: min(100%, 33rem); aspect-ratio: 1178 / 1359; margin-top: calc(-1 * clamp(4.5rem,8vw,7.5rem)); }
+.ev2-characters { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 18px 26px #6b4a2a33); }
+.ev2-screen { position: absolute; left: 25.9%; top: 35.2%; width: 39.3%; height: 60.3%; overflow: hidden; border-radius: 7.5% / 4.25%; background: #172337; }
+.ev2-screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ev2-media { position: absolute; z-index: 3; left: 28%; bottom: 7%; display: flex; gap: .3rem; }
+.ev2-media-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: #fff; border: 1px solid #ffffff40; border-radius: 50%; background: #131b2eea; cursor: pointer; }
+.ev2-media-btn:hover { background: var(--wine); }
+.ev2-media-btn svg { width: 1.2rem; height: 1.2rem; }
+.ev2-media-btn:focus-visible { outline: 3px solid #fff3d3; outline-offset: 2px; }
+
+/* Serviço */
+.ev2-service { margin-top: clamp(1.35rem,3.25vw,3rem); color: #fff8ee; border-radius: 1.65rem; background: linear-gradient(135deg,#1d2b46,#141e34 68%); overflow: hidden; scroll-margin-top: 6rem; }
+.ev2-service-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: 1.55rem clamp(1.1rem,2.45vw,2.25rem) 1.3rem; }
+.ev2-service .ev2-eyebrow { color: var(--gold); }
+.ev2-service h3 { margin: .15rem 0 0; font: 600 clamp(2.4rem,3.35vw,3.65rem)/.93 var(--serif); color: #fff8ee; text-transform: none; letter-spacing: 0; }
+.ev2-map { color: #fff8ee; border-color: #e5cca26b; }
+.ev2-map:hover { background: #ecd6ae19; }
+.ev2-map svg { color: var(--gold); }
+.ev2-service :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.ev2-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; }
+.ev2-datum { --tile-inset: clamp(.8rem,1.55vw,1.65rem); --icon-size: 2.95rem; --icon-gap: .8rem; position: relative; display: flex; flex-direction: column; justify-content: center; gap: .15rem; min-height: 6.85rem; padding: .95rem var(--tile-inset); padding-inline-start: calc(var(--tile-inset) + var(--icon-size) + var(--icon-gap)); border-top: 1px solid #ffffff24; }
+.ev2-datum:not(:nth-child(4n)) { border-right: 1px solid #ffffff24; }
+.ev2-datum:first-child, .ev2-datum:nth-child(5) { --tile-inset: clamp(1.1rem,2.45vw,2.25rem); }
+.ev2-icon { position: absolute; inset-inline-start: var(--tile-inset); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--icon-size); height: var(--icon-size); color: var(--gold); border: 1px solid #f1d19f38; border-radius: .85rem; background: #eed3a514; }
+.ev2-icon svg { width: 1.55rem; height: 1.55rem; }
+.ev2-datum dt { color: #c5cede; font-size: .93rem; line-height: 1.2; text-transform: none; letter-spacing: 0; }
+.ev2-datum dd { margin: 0; color: #fff8ee; font-size: clamp(1.125rem,1.65vw,1.5rem); font-weight: 700; line-height: 1.07; }
+.ev2-datum dd small { display: block; margin-top: .2rem; color: #c5cede; font-size: .93rem; font-weight: 400; line-height: 1.2; }
+@media (max-width: 74rem) { .ev2-datum { --icon-gap: .55rem; --icon-size: 2.65rem; } }
+@media (max-width: 58rem) {
+  .ev2 h2 { font-size: clamp(3.25rem,8.25vw,5.35rem); }
+  .ev2-event { gap: 1.25rem; }
+  .ev2-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ev2-datum, .ev2-datum:first-child, .ev2-datum:nth-child(5) { --tile-inset: 1.1rem; }
+  .ev2-datum:not(:nth-child(4n)) { border-right: 0; }
+  .ev2-datum:nth-child(odd) { border-right: 1px solid #ffffff24; }
+}
+@media (max-width: 42rem) {
+  .ev2-event { grid-template-columns: 1fr; gap: 1.4rem; }
+  .ev2 h2 { font-size: clamp(3.4rem,12.5vw,5.6rem); }
+  .ev2-intro { margin-top: 1.25rem; }
+  .ev2-actions { margin-top: 1.2rem; gap: .5rem; }
+  .ev2-actions .ev2-button { padding-inline: .75rem; }
+  .ev2-stage { border-radius: 1.3rem; margin-top: 5rem; padding-inline: .4rem; }
+  .ev2-art { margin-top: -5rem; }
+  .ev2-service { border-radius: 1.3rem; }
+  .ev2-service-header { align-items: flex-start; flex-direction: column; }
+  .ev2-service h3 { font-size: 2.55rem; }
+  .ev2-datum { justify-content: flex-start; gap: .35rem; min-height: 9.35rem; padding-inline-start: var(--tile-inset); }
+  .ev2-icon { position: static; translate: none; margin-bottom: .45rem; }
+  .ev2-datum dd { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ev2-button { transition: none; } }

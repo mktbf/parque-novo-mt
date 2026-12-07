@@ -112,18 +112,43 @@ function setupAboutText() {
 }
 
 function setupPapaiVideo() {
-  // Vídeo dentro do celular do Papai Noel: roda sozinho, sem som; o botão liga e desliga o som.
-  const video = document.querySelector(".papai-video");
-  const botao = document.querySelector(".papai-som");
-  if (!video || !botao) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.removeAttribute("autoplay"); video.pause(); }
-  botao.addEventListener("click", () => {
-    video.muted = !video.muted;
-    if (!video.muted) video.play().catch(() => {});
-    botao.setAttribute("aria-pressed", String(!video.muted));
-    botao.setAttribute("aria-label", video.muted ? "Ligar o som do vídeo" : "Desligar o som do vídeo");
-    botao.querySelector("span").textContent = video.muted ? "🔇" : "🔊";
+  // Vídeo dentro do celular do Papai Noel: roda sozinho e sem som quando aparece na tela.
+  // Botões de pausar e de som; para quando sai da tela e respeita quem pediu menos movimento.
+  const video = document.querySelector("#video-natal");
+  const controls = document.querySelector(".ev2-media");
+  if (!video || !controls) return;
+  const playButton = controls.querySelector("[data-play]");
+  const soundButton = controls.querySelector("[data-sound]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let visitorPaused = false;
+  const setControl = (button, label, icon) => {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.querySelector("use").setAttribute("href", icon);
+  };
+  const updatePlayback = () => setControl(playButton, video.paused ? "Reproduzir vídeo" : "Pausar vídeo", video.paused ? "#ev-play" : "#ev-pause");
+  const updateSound = () => setControl(soundButton, video.muted ? "Ativar som" : "Silenciar vídeo", video.muted ? "#ev-sound-off" : "#ev-sound");
+  const startVideo = () => video.play().catch(updatePlayback);
+  controls.hidden = false;
+  video.addEventListener("play", updatePlayback);
+  video.addEventListener("pause", updatePlayback);
+  video.addEventListener("volumechange", updateSound);
+  playButton.addEventListener("click", () => {
+    visitorPaused = !video.paused;
+    if (visitorPaused) video.pause(); else startVideo();
   });
+  soundButton.addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (!video.muted && video.paused) { visitorPaused = false; startVideo(); }
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+      else if (!visitorPaused && !reduceMotion.matches) startVideo();
+    }, { threshold: .35 }).observe(video);
+  } else if (!reduceMotion.matches) {
+    startVideo();
+  }
 }
 
 setupMotion();
