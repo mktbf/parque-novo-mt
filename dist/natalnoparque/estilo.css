@@ -502,3 +502,6 @@ h2 em, .invitation em { font-style: normal; }
   .ev2-stage { margin-top: 1rem; }
   .ev2-art { width: min(100%, 26rem); margin-top: 0; margin-bottom: -1.1rem; }
 }
+
+/* iPhone: ao puxar a página além do fim, o "elástico" mostra o azul do rodapé (e não um fundo creme sem fim) */
+html { background: #101c38; overscroll-behavior-y: none; }
