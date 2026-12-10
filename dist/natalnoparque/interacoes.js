@@ -151,7 +151,23 @@ function setupPapaiVideo() {
   }
 }
 
+function setupProgramacao() {
+  // Programação da semana: esconde os dias que já passaram e marca o dia de hoje (horário de Cuiabá).
+  const dias = document.querySelectorAll(".prog-dia[data-dia]");
+  if (!dias.length) return;
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Cuiaba" }).format(new Date());
+  let algumVisivel = false;
+  dias.forEach(dia => {
+    const d = dia.dataset.dia;
+    if (d < hoje) { dia.hidden = true; return; }
+    algumVisivel = true;
+    if (d === hoje) { dia.classList.add("is-hoje"); dia.querySelector(".prog-hoje").hidden = false; }
+  });
+  if (!algumVisivel) dias.forEach(dia => { dia.hidden = false; });
+}
+
 setupMotion();
+setupProgramacao();
 setupPapaiVideo();
 setupIntroVideo();
 setupNavigation();
