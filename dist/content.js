@@ -2870,189 +2870,171 @@ window.PNMT_CONTENT.carrossel = [
   "id": "autodromo",
   "image": "espacos/ft/autodromo-noite.jpg",
   "pos": "",
-  "category": "Esportes",
+  "category": "Esporte",
   "label": "Autódromo",
-  "copy": "Velocidade em escala internacional.",
+  "copy": "Velocidade em padrão internacional.",
   "visivel": true
  },
  {
   "id": "arena-show",
   "image": "espacos/ft/home-arena-show.jpg",
   "pos": "",
-  "category": "Eventos",
+  "category": "Cultura e Eventos",
   "label": "Arena Show",
-  "copy": "Onde os maiores espetáculos encontram o maior público.",
-  "visivel": true
- },
- {
-  "id": "skate-park",
-  "image": "espacos/ft/card-skate.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Complexo de Skate",
-  "copy": "O maior da América Latina.",
-  "visivel": true
- },
- {
-  "id": "circo-do-futuro",
-  "image": "espacos/ft/home-circo-do-futuro.jpg",
-  "pos": "",
-  "category": "Cultura",
-  "label": "Circo do Futuro",
-  "copy": "A tecnologia transformada em espetáculo.",
-  "visivel": true
- },
- {
-  "id": "roda-gigante",
-  "image": "espacos/ft/card-roda.jpg",
-  "pos": "",
-  "category": "Experiências",
-  "label": "Roda-gigante",
-  "copy": "Uma nova forma de ver Mato Grosso.",
-  "visivel": true
- },
- {
-  "id": "centro-de-eventos",
-  "image": "espacos/ft/card-eventos.jpg",
-  "pos": "",
-  "category": "Eventos",
-  "label": "Centro de Eventos",
-  "copy": "A experiência de receber o mundo.",
-  "visivel": true
- },
- {
-  "id": "portico-de-entrada",
-  "image": "espacos/ft/card-portico.jpg",
-  "pos": "",
-  "category": "Experiências",
-  "label": "Pórtico de Entrada",
-  "copy": "O voo do tuiuiú recebe o mundo.",
-  "visivel": true
- },
- {
-  "id": "kartodromo",
-  "image": "espacos/ft/v-kartodromo-2.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Kartódromo",
-  "copy": "Velocidade que forma campeões.",
-  "visivel": true
- },
- {
-  "id": "motocross",
-  "image": "espacos/ft/card-motocross.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Motocross",
-  "copy": "Palco de marcos históricos do esporte.",
-  "visivel": true
- },
- {
-  "id": "bmx",
-  "image": "espacos/ft/card-bmx.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Pista de BMX",
-  "copy": "Onde novos atletas ganham o mundo.",
-  "visivel": true
- },
- {
-  "id": "wake-park",
-  "image": "espacos/ft/v-wake.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Wake Park",
-  "copy": "Adrenalina pura sobre as águas de Mato Grosso.",
-  "visivel": true
- },
- {
-  "id": "arenas-beach",
-  "image": "espacos/ft/card-quadras.jpg",
-  "pos": "",
-  "category": "Esportes",
-  "label": "Quadras de Areia",
-  "copy": "Areia, lago e competição de alto nível.",
-  "visivel": true
- },
- {
-  "id": "arvore-da-vida",
-  "image": "espacos/ft/card-arvore.jpg",
-  "pos": "",
-  "category": "Experiências",
-  "label": "Árvore da Vida",
-  "copy": "A maior escultura de vida verde do mundo.",
-  "visivel": true
- },
- {
-  "id": "splash-parque",
-  "image": "espacos/ft/card-splash.jpg",
-  "pos": "",
-  "category": "Família",
-  "label": "Splash Parque",
-  "copy": "Alegria e frescor em escala monumental.",
-  "visivel": true
- },
- {
-  "id": "parque-da-familia",
-  "image": "espacos/ft/card-familia.jpg",
-  "pos": "",
-  "category": "Família",
-  "label": "Parque da Família",
-  "copy": "Convivência e memória em família.",
-  "visivel": true
- },
- {
-  "id": "agroplace",
-  "image": "espacos/ft/card-agroplace.jpg",
-  "pos": "",
-  "category": "Cultura",
-  "label": "AgroPlace",
-  "copy": "O pulsar do agronegócio que abastece o planeta.",
-  "visivel": true
- },
- {
-  "id": "museus",
-  "image": "espacos/ft/v-museus.jpg",
-  "pos": "",
-  "category": "Cultura",
-  "label": "Museus",
-  "copy": "Memória e futuro, lado a lado.",
-  "visivel": true
- },
- {
-  "id": "casa-cuiabana",
-  "image": "espacos/ft/card-casa.jpg",
-  "pos": "",
-  "category": "Cultura",
-  "label": "Casa Cuiabana",
-  "copy": "A união entre tradição e modernidade.",
+  "copy": "O palco coberto dos grandes espetáculos.",
   "visivel": true
  },
  {
   "id": "vila-das-nacoes",
   "image": "assets/fotos/vila-noite-3.jpg",
   "pos": "",
-  "category": "Cultura",
+  "category": "Lazer",
   "label": "Vila das Nações",
   "copy": "O mundo às margens do lago.",
+  "visivel": true
+ },
+ {
+  "id": "skate-park",
+  "image": "espacos/ft/card-skate.jpg",
+  "pos": "",
+  "category": "Esporte",
+  "label": "Skate Park",
+  "copy": "Street e bowl em escala de competição.",
+  "visivel": true
+ },
+ {
+  "id": "parque-da-familia",
+  "image": "espacos/ft/card-familia.jpg",
+  "pos": "",
+  "category": "Lazer",
+  "label": "Parque da Família",
+  "copy": "Brinquedos para todas as idades, em um só lugar.",
+  "visivel": true
+ },
+ {
+  "id": "circo-do-futuro",
+  "image": "espacos/ft/home-circo-do-futuro.jpg",
+  "pos": "",
+  "category": "Cultura e Eventos",
+  "label": "Circo do Futuro",
+  "copy": "Arte e tecnologia sob o mesmo domo.",
+  "visivel": true
+ },
+ {
+  "id": "motocross",
+  "image": "espacos/ft/card-motocross.jpg",
+  "pos": "",
+  "category": "Esporte",
+  "label": "Pista de Motocross",
+  "copy": "Terra, luz e provas noturnas.",
+  "visivel": true
+ },
+ {
+  "id": "casa-cuiabana",
+  "image": "espacos/ft/card-casa.jpg",
+  "pos": "",
+  "category": "Cultura e Eventos",
+  "label": "Casa Cuiabana",
+  "copy": "Tradição por fora, inovação por dentro.",
+  "visivel": true
+ },
+ {
+  "id": "bmx",
+  "image": "espacos/ft/card-bmx.jpg",
+  "pos": "",
+  "category": "Esporte",
+  "label": "Pista de BMX",
+  "copy": "BMX Racing no Complexo Xtreme.",
+  "visivel": true
+ },
+ {
+  "id": "arvore-da-vida",
+  "image": "espacos/ft/card-arvore.jpg",
+  "pos": "",
+  "category": "Lazer",
+  "label": "Árvore da Vida",
+  "copy": "O novo símbolo do parque, à beira do lago.",
+  "visivel": true
+ },
+ {
+  "id": "centro-de-eventos",
+  "image": "espacos/ft/card-eventos.jpg",
+  "pos": "",
+  "category": "Cultura e Eventos",
+  "label": "Centro de Eventos",
+  "copy": "Pavilhões para feiras, congressos e grandes encontros.",
+  "visivel": true
+ },
+ {
+  "id": "roda-gigante",
+  "image": "espacos/ft/card-roda.jpg",
+  "pos": "",
+  "category": "Lazer",
+  "label": "Roda-Gigante",
+  "copy": "Mato Grosso visto do alto.",
+  "visivel": true
+ },
+ {
+  "id": "kartodromo",
+  "image": "espacos/ft/v-kartodromo-2.jpg",
+  "pos": "",
+  "category": "Esporte",
+  "label": "Kartódromo",
+  "copy": "Traçado nas normas da FIA Kart.",
   "visivel": true
  },
  {
   "id": "praca-de-alimentacao",
   "image": "espacos/ft/home-praca-de-alimentacao.jpg",
   "pos": "",
-  "category": "Convivência",
+  "category": "Lazer",
   "label": "Praça de Alimentação",
-  "copy": "Gastronomia e bem-estar no coração do parque.",
+  "copy": "Sabores no coração do parque.",
   "visivel": true
  },
  {
-  "id": "estrutura-e-acesso",
-  "image": "espacos/ft/card-estrutura.jpg",
+  "id": "wake-park",
+  "image": "espacos/ft/v-wake.jpg",
   "pos": "",
-  "category": "Convivência",
-  "label": "Excelência em Infraestrutura e Acessos",
-  "copy": "Preparado para receber grandes públicos.",
+  "category": "Esporte",
+  "label": "Wake Park",
+  "copy": "Wakeboard sobre as águas do lago.",
+  "visivel": true
+ },
+ {
+  "id": "agroplace",
+  "image": "espacos/ft/card-agroplace.jpg",
+  "pos": "",
+  "category": "Cultura e Eventos",
+  "label": "AgroPlace",
+  "copy": "O agro que alimenta o mundo, contado de perto.",
+  "visivel": true
+ },
+ {
+  "id": "arenas-beach",
+  "image": "espacos/ft/card-quadras.jpg",
+  "pos": "",
+  "category": "Esporte",
+  "label": "Quadras de Areia",
+  "copy": "Esporte de areia à beira do lago.",
+  "visivel": true
+ },
+ {
+  "id": "splash-parque",
+  "image": "espacos/ft/card-splash.jpg",
+  "pos": "",
+  "category": "Lazer",
+  "label": "Splash Parque",
+  "copy": "Água, cor e diversão para a família.",
+  "visivel": true
+ },
+ {
+  "id": "museus",
+  "image": "espacos/ft/v-museus.jpg",
+  "pos": "",
+  "category": "Cultura e Eventos",
+  "label": "Museus",
+  "copy": "Amazônia, Cerrado e Pantanal em um só lugar.",
   "visivel": true
  }
 ];
