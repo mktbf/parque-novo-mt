@@ -5,6 +5,7 @@ const VBASE = new URL('../pnmt-mapa/real/videos/', import.meta.url).href;
 const u = p => BASE + p;
 const V = n => VBASE + n + '.mp4';
 // Capa em video: com capaMobile, tela em pe (celular) usa a versao vertical <capa>-mobile.mp4/.jpg.
+// Sem versao vertical, capaPos ('x% y%') diz que parte do video fica no quadro quando a tela e em pe.
 const capaNome = x => x.capaMobile && matchMedia('(max-aspect-ratio: 1/1)').matches ? x.capa + '-mobile' : x.capa;
 const SITE = {autodromo:'autodromo',motocross:'motocross',kartodromo:'kartodromo',bmx:'bmx',skate:'skate-park',wake:'wake-park',familia:'parque-da-familia',vila:'vila-das-nacoes',roda:'roda-gigante',arvore:'arvore-da-vida',splash:'splash-parque',praca:'praca-de-alimentacao',arena:'arena-show',eventos:'centro-de-eventos',casa:'casa-cuiabana',agroplace:'agroplace',museus:'museus',circo:'circo-do-futuro',quadras:'arenas-beach'};
 const BY = Object.fromEntries(Object.entries(SITE).map(([k,v]) => [v,k]));
@@ -71,20 +72,20 @@ class PnmtEspacos extends HTMLElement {
  // Foto da apresentacao (ap) e foto de transicao (trans) escolhidas do album da Imprensa de cada espaco.
  casa:{capa:'casa-capa', ap:['ft/casa-fachada.jpg',''], trans:['ft/casa-arquibancada.jpg','']},
  familia:{capa:'familia-capa', ap:['ft/familia-brinquedos.jpg',''], trans:['ft/sel-familia-capa.jpg','O Parque da Família visto do alto']},
- motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa'},
+ motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa', capaPos:'55% 50%'},
  kartodromo:{ap:['../assets/gallery/kartodromo-04.jpg','']},
- bmx:{ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
- skate:{ap:['ft/sel-skate.jpg','Street e bowl lado a lado'], trans:['../assets/gallery/skate-park-03.jpg','']},
+ bmx:{capa:'bmx-capa', capaMobile:true, ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
+ skate:{capa:'skate-capa', capaMobile:true, ap:['ft/sel-skate.jpg','Street e bowl lado a lado'], trans:['../assets/gallery/skate-park-03.jpg','']},
  wake:{ap:['../assets/gallery/wake-park-03.jpg',''], trans:['../assets/gallery/wake-park-02.jpg','']},
  arena:{ap:['ft/arena-sol-1.jpg',''], trans:['ft/arena-noite.jpg',''], cover:'ft/arena-sol-2.jpg', capa:'arena-capa', capaMobile:true},
  roda:{ap:['../assets/gallery/roda-gigante-03.jpg','Imagem ilustrativa do projeto']},
  splash:{ap:['../assets/gallery/splash-parque-03.jpg','Imagem ilustrativa do projeto']},
  museus:{ap:['../assets/gallery/museus-03.jpg','Imagem ilustrativa do projeto']},
- arvore:{capa:'arvore-capa'},
- circo:{capa:'circo-capa'},
+ arvore:{capa:'arvore-capa', capaPos:'15% 50%'},
+ circo:{capa:'circo-capa', capaPos:'70% 50%'},
  praca:{capa:'praca-capa', ap:['ft/praca-fachada.jpg',''], trans:['ft/praca-lateral.jpg','']},
  autodromo:{ap:['ft/autodromo-entardecer.jpg',''], trans:['ft/autodromo-noite2.jpg',''], capa:'autodromo-capa'},
- vila:{capa:'vila-noite-capa', ap:['ft/vila-fachadas.jpg',''], trans:['ft/vila-noite.jpg',''], cover:'vila/vila-818.jpg', ed:['vila/vila-809.jpg','Detalhes de arquitetura clássica, iluminados à noite.'],
+ vila:{capa:'vila-noite-capa', capaPos:'70% 50%', ap:['ft/vila-fachadas.jpg',''], trans:['ft/vila-noite.jpg',''], cover:'vila/vila-818.jpg', ed:['vila/vila-809.jpg','Detalhes de arquitetura clássica, iluminados à noite.'],
   fotos:[['ft/sel-quadriga.jpg','A quadriga no alto do portal'],['ft/sel-arco-capa.jpg','O arco e a estátua equestre'],['ft/sel-vila-lago-1-capa.jpg','A Vila vista do lago, de dia'],['ft/sel-buda.jpg','Oriente e Europa no mesmo passeio'],['ft/sel-touros.jpg','Detalhes em bronze pela praça'],['vila/vila-818.jpg','As fachadas acesas no começo da noite'],['ft/v-vila-2.jpg','Arquitetura clássica e enxaimel, lado a lado'],['vila/vila-803.jpg','A praça ao entardecer'],['ft/v-vila-1.jpg','A Vila vista do alto, de frente para o canal'],['vila/vila-812.jpg','Iluminação que destaca cada detalhe'],['vila/vila-800.jpg','Caminhos entre as fachadas'],['vila/vila-795.jpg','A praça aberta, pronta para o passeio'],['vila/vila-819.jpg','O fim do dia na Vila']],
   mom:{t:'Três momentos<br>para aproveitar.',p:'Do passeio à tarde às fotos de noite, a Vila muda de cara conforme a luz.',i:[['ft/v-vila-1.jpg','O passeio','Atravesse a praça e percorra as fachadas, uma a uma, de frente para o canal.'],['vila/vila-813.jpg','O entardecer','Quando o sol baixa, a iluminação acende e a vila ganha outro clima.'],['vila/vila-806.jpg','A foto','Cada fachada é um cenário. Um bom lugar para guardar a visita.']]},
   vt:['As fachadas à noite','A orla e o canal'], hora:['Fim de tarde','Quando as fachadas acendem']}
@@ -439,7 +440,7 @@ function pagina(s, inline){
   const ey = (id, nome) => `<div class="eyebrow pe" style="--c:${g.cor}">${nome}</div>`;
   (inline ? $('#dwc') : app).innerHTML = `
   ${inline ? '' : `<section class="cover" style="--c:${g.cor}">
-    ${s.capaVideo ? `<video src="${s.capaVideo}" poster="${cover}" autoplay muted loop playsinline></video>` : s.capaFoto ? `<img src="${cover}" alt="${s.nome}">` : x.capa ? `<video src="${V(capaNome(x))}" poster="${VBASE + capaNome(x) + '.jpg'}" autoplay muted loop playsinline></video>${x.capaIa ? `<span class="ilu cvi">${ILU}</span>` : ''}` : vids.length ? `<video src="${V(vids[0])}" poster="${cover}" autoplay muted loop playsinline></video>` : `<img src="${cover}" alt="${s.nome}">`}
+    ${s.capaVideo ? `<video src="${s.capaVideo}" poster="${cover}" autoplay muted loop playsinline></video>` : s.capaFoto ? `<img src="${cover}" alt="${s.nome}">` : x.capa ? `<video src="${V(capaNome(x))}" poster="${VBASE + capaNome(x) + '.jpg'}"${x.capaPos && !x.capaMobile ? ` style="object-position:${x.capaPos}"` : ''} autoplay muted loop playsinline></video>${x.capaIa ? `<span class="ilu cvi">${ILU}</span>` : ''}` : vids.length ? `<video src="${V(vids[0])}" poster="${cover}" autoplay muted loop playsinline></video>` : `<img src="${cover}" alt="${s.nome}">`}
     <div class="wrap"><button class="back" id="bk">${BACK}Voltar ao mapa</button>
       <div><div class="trail"><i></i>${g.nome}</div><h1>${s.nome}</h1>
         <div class="sub"><p>${s.lead}</p><div class="snd"><span class="ln"></span>Role para conhecer</div></div></div></div>
