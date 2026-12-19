@@ -102,7 +102,9 @@
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
       v.poster = VB + nome + '.jpg'; v.src = VB + nome + '.mp4';
-      v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+      // O vídeo só assume depois que a foto já cresceu boa parte do caminho (continuidade do morph).
+      const t0 = performance.now();
+      v.addEventListener('playing', () => setTimeout(() => v.classList.add('on'), Math.max(0, 480 - (performance.now() - t0))), { once: true });
       ov.appendChild(v);
       v.play().catch(() => {});
     }

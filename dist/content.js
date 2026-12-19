@@ -2877,7 +2877,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "arena-show",
-  "image": "espacos/ft/card-arena.jpg",
+  "image": "espacos/ft/home-arena-show.jpg",
   "pos": "",
   "category": "Eventos",
   "label": "Arena Show",
