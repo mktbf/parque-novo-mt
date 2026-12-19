@@ -70,8 +70,8 @@ class PnmtEspacos extends HTMLElement {
     const app = $('#app');
     const X = { // extras por espaco (fotos em alta, legendas, momentos)
  // Foto da apresentacao (ap) e foto de transicao (trans) escolhidas do album da Imprensa de cada espaco.
- casa:{capa:'casa-capa', ap:['ft/casa-fachada.jpg',''], trans:['ft/casa-arquibancada.jpg','']},
- familia:{capa:'familia-capa', ap:['ft/familia-brinquedos.jpg',''], trans:['ft/sel-familia-capa.jpg','O Parque da Família visto do alto']},
+ casa:{capa:'casa-capa', capaMobile:true, ap:['ft/casa-fachada.jpg',''], trans:['ft/casa-arquibancada.jpg','']},
+ familia:{capa:'familia-capa', capaMobile:true, ap:['ft/familia-brinquedos.jpg',''], trans:['ft/sel-familia-capa.jpg','O Parque da Família visto do alto']},
  motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa', capaMobile:true},
  kartodromo:{ap:['../assets/gallery/kartodromo-04.jpg','']},
  bmx:{capa:'bmx-capa', capaMobile:true, ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
