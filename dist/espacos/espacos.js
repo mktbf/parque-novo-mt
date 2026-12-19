@@ -72,7 +72,7 @@ class PnmtEspacos extends HTMLElement {
  // Foto da apresentacao (ap) e foto de transicao (trans) escolhidas do album da Imprensa de cada espaco.
  casa:{capa:'casa-capa', ap:['ft/casa-fachada.jpg',''], trans:['ft/casa-arquibancada.jpg','']},
  familia:{capa:'familia-capa', ap:['ft/familia-brinquedos.jpg',''], trans:['ft/sel-familia-capa.jpg','O Parque da Família visto do alto']},
- motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa', capaPos:'55% 50%'},
+ motocross:{ap:['ft/motocross-noite-1.jpg',''], trans:['ft/motocross-noite-2.jpg',''], capa:'motocross-capa', capaMobile:true},
  kartodromo:{ap:['../assets/gallery/kartodromo-04.jpg','']},
  bmx:{capa:'bmx-capa', capaMobile:true, ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
  skate:{capa:'skate-capa', capaMobile:true, ap:['ft/sel-skate.jpg','Street e bowl lado a lado'], trans:['../assets/gallery/skate-park-03.jpg','']},
@@ -85,7 +85,7 @@ class PnmtEspacos extends HTMLElement {
  circo:{capa:'circo-capa', capaPos:'70% 50%'},
  praca:{capa:'praca-capa', ap:['ft/praca-fachada.jpg',''], trans:['ft/praca-lateral.jpg','']},
  autodromo:{ap:['ft/autodromo-entardecer.jpg',''], trans:['ft/autodromo-noite2.jpg',''], capa:'autodromo-capa'},
- vila:{capa:'vila-noite-capa', capaPos:'70% 50%', ap:['ft/vila-fachadas.jpg',''], trans:['ft/vila-noite.jpg',''], cover:'vila/vila-818.jpg', ed:['vila/vila-809.jpg','Detalhes de arquitetura clássica, iluminados à noite.'],
+ vila:{capa:'vila-noite-capa', capaMobile:true, ap:['ft/vila-fachadas.jpg',''], trans:['ft/vila-noite.jpg',''], cover:'vila/vila-818.jpg', ed:['vila/vila-809.jpg','Detalhes de arquitetura clássica, iluminados à noite.'],
   fotos:[['ft/sel-quadriga.jpg','A quadriga no alto do portal'],['ft/sel-arco-capa.jpg','O arco e a estátua equestre'],['ft/sel-vila-lago-1-capa.jpg','A Vila vista do lago, de dia'],['ft/sel-buda.jpg','Oriente e Europa no mesmo passeio'],['ft/sel-touros.jpg','Detalhes em bronze pela praça'],['vila/vila-818.jpg','As fachadas acesas no começo da noite'],['ft/v-vila-2.jpg','Arquitetura clássica e enxaimel, lado a lado'],['vila/vila-803.jpg','A praça ao entardecer'],['ft/v-vila-1.jpg','A Vila vista do alto, de frente para o canal'],['vila/vila-812.jpg','Iluminação que destaca cada detalhe'],['vila/vila-800.jpg','Caminhos entre as fachadas'],['vila/vila-795.jpg','A praça aberta, pronta para o passeio'],['vila/vila-819.jpg','O fim do dia na Vila']],
   mom:{t:'Três momentos<br>para aproveitar.',p:'Do passeio à tarde às fotos de noite, a Vila muda de cara conforme a luz.',i:[['ft/v-vila-1.jpg','O passeio','Atravesse a praça e percorra as fachadas, uma a uma, de frente para o canal.'],['vila/vila-813.jpg','O entardecer','Quando o sol baixa, a iluminação acende e a vila ganha outro clima.'],['vila/vila-806.jpg','A foto','Cada fachada é um cenário. Um bom lugar para guardar a visita.']]},
   vt:['As fachadas à noite','A orla e o canal'], hora:['Fim de tarde','Quando as fachadas acendem']}
