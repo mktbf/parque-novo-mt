@@ -305,7 +305,15 @@ function mapa(){
     const p = document.createElement('button'); p.className = 'xpin'; p.dataset.id = s.id;
     p.style.cssText = `left:${s.px}%;top:${s.py}%;--c:${G[s.g].cor};--h:${s.ph||30}px;--dl:${(.25 + i*0.07).toFixed(2)}s`; p.setAttribute('aria-label', s.nome);
     p.innerHTML = `<span class="stem"></span><span class="dot"></span><span class="pl">${s.nome}<small>${G[s.g].nome}</small></span>`;
-    p.onclick = e => { e.stopPropagation(); abrirX(s); }; $('#xl').appendChild(p);
+    p.onclick = e => { e.stopPropagation();
+      // Morph: a foto aerea aproxima no ponto e o take do topo da pagina do espaco abre a partir dele.
+      if(window.pnmtMorph && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const d = p.querySelector('.dot').getBoundingClientRect(), xl = $('#xl');
+        $$('.xpin').forEach(o => o.classList.toggle('on', o===p));
+        xl.style.transformOrigin = `${s.px}% ${s.py}%`; xl.style.transform = 'scale(1.8)'; xl.style.setProperty('--s', 1.8); $('#xh').classList.add('focus');
+        window.pnmtMorph(SITE[s.id], {x: d.left + d.width/2, y: d.top + d.height/2});
+      } else abrirX(s);
+    }; $('#xl').appendChild(p);
   });
   $$('.xf button').forEach(b => b.onclick = () => abrirX(S.find(o => o.id===b.dataset.x)));
   $('#xn').onclick = e => { e.stopPropagation(); $('#xh').classList.toggle('names'); e.currentTarget.classList.toggle('on'); };
