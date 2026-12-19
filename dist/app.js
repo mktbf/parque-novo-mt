@@ -216,7 +216,7 @@
     if (n.includes('motocross')) return 'assets/fotos/motocross-aerea.jpg';
     if (n.includes('arena show')) return 'assets/gallery/arena-show-01.jpg';
     if (n.includes('complexo de skate')) return 'assets/gallery/skate-park-01.jpg';
-    return 'assets/aerial-sunset.jpg';
+    return 'espacos/ft/aerial-por-do-sol.jpg';
   }
 
   function formatEventDateParts(isoDate) {
@@ -291,7 +291,7 @@
     const address = (g.address || 'AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT').replace(/^ESTRADA PARQUE/i, 'AVENIDA PARQUE');
     const statement = g.statement || 'O LUGAR ONDE MATO GROSSO<br>SE APRESENTA PARA O MUNDO';
     const signoff = (g.signoff || 'EM OBRAS. JÁ EM MOVIMENTO.').replace(/^AINDA EM OBRAS\.\s*/i, 'EM OBRAS. ');
-    const sunsetPhoto = g.sunsetPhoto || 'assets/aerial-sunset.jpg';
+    const sunsetPhoto = g.sunsetPhoto || 'espacos/ft/aerial-por-do-sol.jpg';
 
     return `<section class="reference-home">
   <section class="reference-hero" aria-label="Apresentação do parque">
@@ -490,7 +490,7 @@ async function updateAgenda() {
   const confirmedDec = events.filter(e => e.status === 'confirmado' && !e.isPast).length;
 
   const proximoTopo = events.filter((e) => !e.isPast).sort((a, b) => a.parsedStart - b.parsedStart)[0];
-  const FOTO_TOPO_ESPACO = { autodromo: 'espacos/ft/autodromo-noite.jpg', kartodromo: 'espacos/ft/v-kartodromo-1.jpg', motocross: 'espacos/ft/v-motocross-1.jpg', 'arena-show': 'espacos/ft/v-arena-1.jpg', 'complexo-de-skate': 'espacos/ft/v-skate.jpg', 'pista-de-bmx': 'espacos/ft/v-bmx.jpg', 'centro-de-eventos': 'espacos/ft/v-eventos.jpg' };
+  const FOTO_TOPO_ESPACO = { autodromo: 'espacos/ft/autodromo-noite.jpg', kartodromo: 'espacos/ft/v-kartodromo-1.jpg', motocross: 'espacos/ft/topo-motocross.jpg', 'arena-show': 'espacos/ft/topo-arena-azul.jpg', 'complexo-de-skate': 'espacos/ft/topo-skate.jpg', 'pista-de-bmx': 'espacos/ft/topo-bmx.jpg', 'centro-de-eventos': 'espacos/ft/v-eventos.jpg' };
   const fotoTopo = T('agenda.foto') || (proximoTopo && FOTO_TOPO_ESPACO[proximoTopo.slugEspaco]) || 'espacos/ft/autodromo-noite.jpg';
   const headerHtml = `
     <section class="agenda-hero has-photo" style="--hero-img:url('${esc(asset(fotoTopo))}')">

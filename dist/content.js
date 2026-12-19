@@ -2877,7 +2877,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "arena-show",
-  "image": "espacos/ft/home-arena-show.jpg",
+  "image": "espacos/ft/card-arena.jpg",
   "pos": "",
   "category": "Eventos",
   "label": "Arena Show",
@@ -2886,7 +2886,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "skate-park",
-  "image": "espacos/ft/home-skate.jpg",
+  "image": "espacos/ft/card-skate.jpg",
   "pos": "",
   "category": "Esportes",
   "label": "Complexo de Skate",
@@ -2904,7 +2904,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "roda-gigante",
-  "image": "wheel",
+  "image": "espacos/ft/card-roda.jpg",
   "pos": "",
   "category": "Experiências",
   "label": "Roda-gigante",
@@ -2913,7 +2913,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "centro-de-eventos",
-  "image": "espacos/ft/v-eventos.jpg",
+  "image": "espacos/ft/card-eventos.jpg",
   "pos": "",
   "category": "Eventos",
   "label": "Centro de Eventos",
@@ -2922,7 +2922,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "portico-de-entrada",
-  "image": "assets/gallery/portico-de-entrada-01.jpg",
+  "image": "espacos/ft/card-portico.jpg",
   "pos": "",
   "category": "Experiências",
   "label": "Pórtico de Entrada",
@@ -2940,7 +2940,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "motocross",
-  "image": "espacos/ft/v-motocross-1.jpg",
+  "image": "espacos/ft/card-motocross.jpg",
   "pos": "",
   "category": "Esportes",
   "label": "Motocross",
@@ -2949,7 +2949,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "bmx",
-  "image": "espacos/ft/sel-bmx-capa.jpg",
+  "image": "espacos/ft/card-bmx.jpg",
   "pos": "",
   "category": "Esportes",
   "label": "Pista de BMX",
@@ -2967,7 +2967,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "arenas-beach",
-  "image": "assets/gallery/arenas-beach-01.jpg",
+  "image": "espacos/ft/card-quadras.jpg",
   "pos": "",
   "category": "Esportes",
   "label": "Quadras de Areia",
@@ -2976,7 +2976,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "arvore-da-vida",
-  "image": "espacos/ft/v-arvore.jpg",
+  "image": "espacos/ft/card-arvore.jpg",
   "pos": "",
   "category": "Experiências",
   "label": "Árvore da Vida",
@@ -2985,7 +2985,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "splash-parque",
-  "image": "assets/gallery/splash-parque-01.jpg",
+  "image": "espacos/ft/card-splash.jpg",
   "pos": "",
   "category": "Família",
   "label": "Splash Parque",
@@ -2994,7 +2994,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "parque-da-familia",
-  "image": "espacos/ft/sel-familia-capa.jpg",
+  "image": "espacos/ft/card-familia.jpg",
   "pos": "",
   "category": "Família",
   "label": "Parque da Família",
@@ -3003,7 +3003,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "agroplace",
-  "image": "espacos/ft/v-agroplace.jpg",
+  "image": "espacos/ft/card-agroplace.jpg",
   "pos": "",
   "category": "Cultura",
   "label": "AgroPlace",
@@ -3021,7 +3021,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "casa-cuiabana",
-  "image": "espacos/ft/v-casa.jpg",
+  "image": "espacos/ft/card-casa.jpg",
   "pos": "",
   "category": "Cultura",
   "label": "Casa Cuiabana",
@@ -3048,7 +3048,7 @@ window.PNMT_CONTENT.carrossel = [
  },
  {
   "id": "estrutura-e-acesso",
-  "image": "aerial",
+  "image": "espacos/ft/card-estrutura.jpg",
   "pos": "",
   "category": "Convivência",
   "label": "Excelência em Infraestrutura e Acessos",
@@ -3098,7 +3098,7 @@ window.PNMT_CONTENT.textosPadrao = {
  "galeria.foto": {
   "pagina": "Galeria",
   "rotulo": "Foto do topo",
-  "valor": "assets/aerial-sunset.jpg",
+  "valor": "espacos/ft/aerial-por-do-sol.jpg",
   "tipo": "foto"
  },
  "imprensa.titulo": {
@@ -3181,7 +3181,7 @@ window.PNMT_CONTENT.textosPadrao = {
  "contato.foto": {
   "pagina": "Contato",
   "rotulo": "Foto do topo",
-  "valor": "espacos/ft/v-arena-1.jpg",
+  "valor": "espacos/ft/topo-arena-azul.jpg",
   "tipo": "foto"
  },
  "trabalhe.titulo": {
