@@ -16,7 +16,7 @@
     chamada: 'Vem viver essa magia',
     periodo: 'Até 30 de dezembro',
     abertura: 'Queima de fogos todas as noites, às 20h30',
-    dias: 'Quarta a domingo, das 18h às 22h',
+    dias: 'Todos os dias de 23 a 30/12, das 18h às 22h',
     gratuito: 'Entrada e estacionamento gratuitos',
     local: 'Parque Novo Mato Grosso – Cuiabá/MT',
     img: {

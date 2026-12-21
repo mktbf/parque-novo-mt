@@ -546,3 +546,5 @@ html { background: #101c38; overscroll-behavior-y: none; }
 .prog-dia li.fogos span, .prog-dia li.fogos p { color: #f4d796; font-weight: 700; }
 .prog-dia li.fogos p::before { content: "✦ "; }
 .programacao .programacao-nota { text-align: center; color: #c5cede; margin-top: 1.3rem; }
+
+.prog-tag { flex-basis: 100%; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--wine, #823a43); }
