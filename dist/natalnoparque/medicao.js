@@ -1,7 +1,11 @@
-// Contador do hotsite do Natal (Vercel Web Analytics, sem cookies e sem dados pessoais).
+// Contador do hotsite do Natal: envia os mesmos cliques para o Vercel Web Analytics e para o Google Analytics 4.
 // Registra os cliques que importam para a campanha. Cada evento tem no máximo 2 informações.
 (function () {
-  const registra = (nome, dados) => { try { window.va && window.va("event", { name: nome, data: dados || {} }); } catch (e) {} };
+  const nomeGA = { "Como chegar": "como_chegar", "Rede social": "rede_social", "Ver atrações": "ver_atracoes", "Informações da visita": "informacoes_visita", "Vídeo com som": "video_com_som", "Atração aberta": "atracao_aberta", "Pergunta aberta": "pergunta_aberta" };
+  const registra = (nome, dados) => {
+    try { window.va && window.va("event", { name: nome, data: dados || {} }); } catch (e) {}
+    try { typeof window.gtag === "function" && window.gtag("event", nomeGA[nome] || nome, dados || {}); } catch (e) {}
+  };
   const onde = (el) => el.closest("header") ? "topo" : el.closest("#servico") ? "servico" : el.closest("#visita") ? "sua visita" : el.closest("footer") ? "rodape" : el.closest(".mobile-menu") ? "menu" : "pagina";
 
   document.addEventListener("click", (ev) => {
