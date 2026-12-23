@@ -6,6 +6,7 @@
 (function () {
   var D = {
     ativo: true,
+    popup: false, // false: não abre o popup na home (o card e a agenda continuam)
     exclusivoAgenda: true,
     id: 'natal-no-parque-2026',
     url: '/natalnoparque',
@@ -85,7 +86,7 @@
   };
 
   D.abrirPopup = function () {
-    if (!D.ativo || document.getElementById('ed-popup')) return;
+    if (!D.ativo || D.popup === false || document.getElementById('ed-popup')) return;
     if (popupJaAbriu) return;
     popupJaAbriu = true;
     var wrap = document.createElement('div');
