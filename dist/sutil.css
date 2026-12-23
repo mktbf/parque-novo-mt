@@ -1,0 +1,25 @@
+/* Ajustes sutis de uso (dez/2026). Não muda cores nem o topo. */
+
+/* 1. Cards dos espaços: zoom leve na foto ao passar o mouse */
+.reference-space-card-media img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.reference-space-card:hover .reference-space-card-media img,
+.reference-space-card:focus-visible .reference-space-card-media img { transform: scale(1.07); }
+
+/* 3. Agenda: botão "Adicionar ao calendário" no card do evento */
+.sutil-cal { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid currentColor; font-weight: 700; font-size: 14px; color: inherit; text-decoration: none; opacity: .92; }
+.sutil-cal:hover { opacity: 1; background: rgba(255,255,255,.12); }
+.sutil-cal svg { width: 18px; height: 18px; }
+
+/* 2. Celular: botão "Como chegar" fixo embaixo */
+.sutil-chegar { display: none; }
+@media (max-width: 760px) {
+  .sutil-chegar { display: flex; position: fixed; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 90; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 999px; background: #58B947; color: #0D2B4D; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 24px rgba(13,43,77,.28); transition: transform .3s ease, opacity .3s ease; }
+  .sutil-chegar.is-escondido { transform: translateY(140%); opacity: 0; pointer-events: none; }
+  .sutil-chegar svg { width: 20px; height: 20px; }
+  body.sutil-com-chegar .back-to-top { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.sutil-com-chegar footer, body.sutil-com-chegar .site-footer { padding-bottom: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-space-card-media img, .sutil-chegar { transition: none; }
+  .reference-space-card:hover .reference-space-card-media img { transform: none; }
+}
