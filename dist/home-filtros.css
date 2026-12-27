@@ -1,0 +1,59 @@
+/* Home: filtros do carrossel "Cada espaço nasce com um propósito." (dez/2026).
+   Categorias do guia Conheça os Espaços. Ativo: azul-marinho com texto branco; demais: fundo branco e contorno suave. */
+.reference-space-filters {
+  display: flex;
+  gap: 10px;
+  margin: 26px auto 0;
+  padding: 2px 4px 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.reference-space-filters::-webkit-scrollbar { display: none; }
+/* centraliza quando cabe e desliza quando não cabe */
+.reference-space-filter:first-child { margin-left: auto; }
+.reference-space-filter:last-child { margin-right: auto; }
+.reference-space-filter {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(13, 43, 77, .18);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.reference-space-filter-count { font-weight: 500; opacity: .6; }
+.reference-space-filter:hover { border-color: rgba(13, 43, 77, .45); }
+.reference-space-filter:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.reference-space-filter[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.reference-space-filter[aria-pressed="true"] .reference-space-filter-count { opacity: .75; }
+.reference-spaces .reference-space-filters + .sr-only + .reference-carousel { margin-top: 28px; }
+/* troca de filtro: os cards entram com um fade (o skew dos cards é !important, então só a opacidade anima) */
+@keyframes pnmt-filtro-entra { from { opacity: 0; } to { opacity: 1; } }
+.reference-space-track.is-filtering > * { animation: pnmt-filtro-entra .45s cubic-bezier(.22, 1, .36, 1) both; }
+.reference-space-track.is-filtering > *:nth-child(2) { animation-delay: .05s; }
+.reference-space-track.is-filtering > *:nth-child(3) { animation-delay: .1s; }
+.reference-space-track.is-filtering > *:nth-child(4) { animation-delay: .15s; }
+.reference-space-track.is-filtering > *:nth-child(5) { animation-delay: .2s; }
+.reference-space-track.is-filtering > *:nth-child(n+6) { animation-delay: .25s; }
+@media (max-width: 900px) {
+  .reference-space-filters { gap: 8px; margin: 20px -12px 0; padding: 2px 16px 4px; max-width: none; }
+  .reference-space-filter { min-height: 38px; padding: 0 14px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-space-filter { transition: none; }
+  .reference-space-track.is-filtering > * { animation: none; }
+}

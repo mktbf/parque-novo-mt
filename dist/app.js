@@ -145,6 +145,7 @@
     route: 'inicio',
     spaceFilter: 'Todos',
     spaceQuery: '',
+    homeSpaceGroup: 'todos',
     galleryFilter: 'Todos',
     agendaFilter: 'Todos',
     agendaPeriod: 'upcoming',
@@ -186,15 +187,67 @@
   const visitStrip = () =>
     `<section class="visit-strip"><div><h2>${esc(T('inicio.faixaTitulo'))}</h2><p>${esc(T('inicio.faixaTexto'))}</p></div><a class="button light" href="#visitar">Planeje sua visita <span>↗</span></a></section>`;
 
-  function referenceCards() {
+  // Filtros do carrossel da home: usam a classificação do guia "Conheça os Espaços"
+  // (campo g de espacos/dados.js + endereços de menu-espacos.js). Não há lista de categorias própria.
+  function homeSpaceGroupOf(cardId) {
+    const M = window.PNMT_MENU_ESPACOS;
+    const base = window.PNMT_ESPACOS_BASE;
+    if (!M || !M.slug || !Array.isArray(base)) return '';
+    const e = base.find((x) => (M.slug[x.id] || x.id) === cardId);
+    return e ? e.g : '';
+  }
+
+  function homeCarouselList() {
+    return (data.carrossel || []).filter((c) => c && c.visivel !== false && c.id);
+  }
+
+  function referenceCards(group = 'todos') {
     // Cards do carrossel: padrão em content.js (carrossel), editável no painel.
-    const list = (data.carrossel || []).filter((c) => c && c.visivel !== false && c.id);
+    const all = homeCarouselList();
+    const list = group && group !== 'todos' ? all.filter((c) => homeSpaceGroupOf(c.id) === group) : all;
     return list
       .map(
         (s, i) =>
           `<a class="reference-space-card reference-card-${i % 6} ${s.image ? '' : 'reference-card-type'}" href="#espaco/${esc(s.id)}" aria-label="Conhecer ${esc(s.label)}">${s.image ? `<div class="reference-space-card-media"><img src="${esc(asset(s.image))}" alt="" loading="lazy"${s.pos ? ` style="object-position:${esc(s.pos)}"` : ''}></div>` : ''}<div class="reference-space-card-copy"><span class="reference-space-card-cat">${esc(s.category)}</span><h3>${esc(s.label)}</h3><p>${esc(s.copy)}</p></div></a>`
       )
       .join('');
+  }
+
+  function homeSpaceFilterOptions() {
+    const M = window.PNMT_MENU_ESPACOS;
+    if (!M || !Array.isArray(M.grupos)) return [];
+    const all = homeCarouselList();
+    const groups = M.grupos
+      .map(([k, nome]) => ({ k, nome, n: all.filter((c) => homeSpaceGroupOf(c.id) === k).length }))
+      .filter((o) => o.n > 0);
+    if (!groups.length) return [];
+    return [{ k: 'todos', nome: 'Todos os espaços', n: all.length }].concat(groups);
+  }
+
+  function referenceFilters() {
+    const opts = homeSpaceFilterOptions();
+    if (!opts.length) { state.homeSpaceGroup = 'todos'; return ''; }
+    if (!opts.some((o) => o.k === state.homeSpaceGroup)) state.homeSpaceGroup = 'todos';
+    return `<div class="reference-space-filters" role="group" aria-label="Filtrar espaços por categoria">${opts
+      .map((o) => `<button type="button" class="reference-space-filter" data-space-group="${esc(o.k)}" aria-pressed="${o.k === state.homeSpaceGroup}" aria-controls="reference-space-window">${esc(o.nome)} <span class="reference-space-filter-count">(${o.n})</span></button>`)
+      .join('')}</div><span class="sr-only" id="reference-space-status" aria-live="polite"></span>`;
+  }
+
+  function setHomeSpaceGroup(group) {
+    const opt = homeSpaceFilterOptions().find((o) => o.k === group);
+    if (!opt || group === state.homeSpaceGroup) return;
+    state.homeSpaceGroup = group;
+    document.querySelectorAll('[data-space-group]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spaceGroup === group)));
+    const track = document.querySelector('.reference-space-track');
+    if (!track) return;
+    track.innerHTML = referenceCards(group);
+    const win = document.getElementById('reference-space-window');
+    if (win) win.scrollLeft = 0;
+    track.classList.remove('is-filtering');
+    void track.offsetWidth;
+    track.classList.add('is-filtering');
+    const status = document.getElementById('reference-space-status');
+    if (status) status.textContent = `${opt.n} ${opt.n === 1 ? 'espaço' : 'espaços'}${group === 'todos' ? '' : ': ' + opt.nome}`;
   }
 
   function getTodayCuiabaISO() {
@@ -318,7 +371,7 @@
     </p>
   </section>
   <section class="reference-facts" aria-label="Área e localização"><div class="reference-area"><span>ÁREA TOTAL:</span><strong>${esc(areaTotal)}</strong><small>${esc(areaUnit)}</small></div><p class="reference-area-text">${areaText}</p><div class="reference-address"><svg viewBox="0 0 30 38" width="34" height="43" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 35S3 21 3 13a12 12 0 0 1 24 0c0 8-12 22-12 22Z"/><circle cx="15" cy="13" r="4"/></svg><p>${address}</p></div></section>
-  <section class="reference-spaces" aria-label="Espaços do parque"><h2><strong>Cada espaço</strong> nasce com <strong>um propósito.</strong></h2><p>Conheça os espaços do parque</p><div class="reference-carousel" role="region" aria-roledescription="carousel" aria-label="Carrossel de espaços do complexo"><button class="reference-carousel-arrow" data-action="spaces-previous" aria-label="Espaços anteriores">‹</button><div class="reference-carousel-window" id="reference-space-window" tabindex="0" aria-label="Navegue pelos espaços com as setas do teclado ou deslizando"><div class="reference-space-track">${referenceCards()}</div></div><button class="reference-carousel-arrow" data-action="spaces-next" aria-label="Próximos espaços">›</button></div></section>
+  <section class="reference-spaces" aria-label="Espaços do parque"><h2><strong>Cada espaço</strong> nasce com <strong>um propósito.</strong></h2><p>Conheça os espaços do parque</p>${referenceFilters()}<div class="reference-carousel" role="region" aria-roledescription="carousel" aria-label="Carrossel de espaços do complexo"><button class="reference-carousel-arrow" data-action="spaces-previous" aria-label="Espaços anteriores">‹</button><div class="reference-carousel-window" id="reference-space-window" tabindex="0" aria-label="Navegue pelos espaços com as setas do teclado ou deslizando"><div class="reference-space-track">${referenceCards(state.homeSpaceGroup)}</div></div><button class="reference-carousel-arrow" data-action="spaces-next" aria-label="Próximos espaços">›</button></div></section>
   ${homeUpcomingEvents()}
   ${brandWheelBlock()}
   <div class="reference-statement"><p>${String(statement).replace(/\s*<br\s*\/?>\s*/gi, ' <br>')}</p></div>
@@ -2298,6 +2351,11 @@ function credits() {
     if (b) {
       if (b.dataset.filter) {
         setFilter(b.dataset.filter, b.dataset.value);
+        return;
+      }
+
+      if (b.dataset.spaceGroup) {
+        setHomeSpaceGroup(b.dataset.spaceGroup);
         return;
       }
 
