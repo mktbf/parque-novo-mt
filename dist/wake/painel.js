@@ -38,7 +38,7 @@ function addDays(iso, n) {
 function initPainel() {
   const root = document.getElementById('wake-painel');
   if (!root) return;
-  const store = criarStore(WAKE.modo);
+  const store = criarStore(root.dataset.modo === 'demo' ? 'demo' : WAKE.modo);
   const hoje = agoraCuiaba().dataISO;
   let filtro = { de: hoje, ate: addDays(hoje, 30), status: 'todos' };
   let revelados = new Set();

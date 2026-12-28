@@ -485,7 +485,7 @@ function pagina(s, inline){
   
   if($('#bk')) $('#bk').onclick = () => { location.hash = 'espacos'; };
   if(s.id==='wake'&&!inline){
-    import(new URL('../wake/reserva.js?v=wake-20261228-1', import.meta.url).href).catch(()=>{});
+    import(new URL('../wake/reserva.js?v=wake-20261228-2', import.meta.url).href).catch(()=>{});
     const wb = $('.wkr'); if(wb) wb.onclick = () => { const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
   }
   $$('[data-go]').forEach(b => b.onclick = () => inline ? abrirX(S.find(o => o.id===b.dataset.go)) : (location.hash = 'espaco/' + SITE[b.dataset.go]));

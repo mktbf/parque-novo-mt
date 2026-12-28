@@ -7,6 +7,7 @@
     { "source": "/pnmt-mapa/:match*", "destination": "/pnmt-mapa/:match*" },
     { "source": "/natalnoparque", "destination": "/natalnoparque/index.html" },
     { "source": "/natalnoparque/", "destination": "/natalnoparque/index.html" },
+    { "source": "/wake-teste", "destination": "/wake/teste.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

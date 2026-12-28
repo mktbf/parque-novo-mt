@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Teste · Reservas Wake Park 2D | Parque Novo Mato Grosso</title>
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../admin.css?v=painel-20261123-4">
+  <link rel="stylesheet" href="./painel.css?v=20261228-2">
+  <style>
+    :root {
+      --ink: #0D2B4D;
+      --esporte: #3E9E36;
+      --green: #58B947;
+      --line: #D6DBE1;
+      --mut: #6B7A8C;
+      --d: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --t: 'Barlow', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #F5F3EE;
+      color: var(--ink);
+      font-family: var(--t);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .tt-top {
+      background: var(--ink);
+      color: #fff;
+      border-bottom: 4px solid var(--green);
+      padding: 14px 24px;
+    }
+    .tt-top-in {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+    .tt-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .tt-brand img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+    .tt-brand span {
+      font-family: var(--d);
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .tt-selo {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #FFF3CD;
+      color: #6E4700;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .tt-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .tt-intro {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    .tt-intro h1 {
+      margin: 0 0 8px;
+      font-family: var(--d);
+      font-weight: 700;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .tt-intro p {
+      margin: 0 0 12px;
+      color: #33475E;
+      font-size: 15.5px;
+    }
+    .tt-intro ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #33475E;
+      font-size: 14.5px;
+      display: grid;
+      gap: 4px;
+    }
+    .tt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tt-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tt-tab {
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--d);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .tt-tab.on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .tt-reset {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #33475E;
+      font-family: var(--t);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tt-reset:hover { border-color: var(--ink); color: var(--ink); }
+    /* Ajusta o espaçamento superior do componente nesta página dedicada */
+    pnmt-wake-reserva { display: block; }
+    #aba-equipe .pane-header { margin-top: 8px; }
+    @media (max-width: 700px) {
+      .tt-top { padding: 12px 16px; }
+      .tt-brand img { height: 32px; }
+      .tt-brand span { font-size: 16px; }
+      .tt-wrap { padding: 16px; }
+      .tt-intro { padding: 18px 16px; }
+      .tt-tabs { width: 100%; }
+      .tt-tab { flex: 1 1 auto; padding: 0 14px; font-size: 15px; }
+      .tt-reset { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="tt-top">
+    <div class="tt-top-in">
+      <div class="tt-brand">
+        <img src="../assets/footer-wordmark.png" alt="Parque Novo Mato Grosso">
+        <span>Wake Park 2D · Fluxo de Reservas</span>
+      </div>
+      <span class="tt-selo">Ambiente de teste</span>
+    </div>
+  </header>
+
+  <main class="tt-wrap">
+    <section class="tt-intro">
+      <h1>Teste de reserva — Wake Park 2D</h1>
+      <p>Teste o fluxo de reserva do Wake Park 2D como visitante e veja como a equipe acompanha as reservas. Tudo aqui é fictício e fica salvo só no seu navegador; nenhuma reserva é real e nada é cobrado. O texto do termo é provisório e será substituído pelo texto validado pelo jurídico.</p>
+      <ul>
+        <li><strong>O que observar:</strong> escolha de dia e horário (sábados e domingos, 20 min, Full Cable como próxima fase);</li>
+        <li>pré-cadastro sem senha — experimente informar uma data de nascimento de menor de idade para ver os campos do responsável;</li>
+        <li>termo de ciência de risco e aviso de privacidade em blocos separados; emissão do voucher;</li>
+        <li>na aba <strong>Equipe (painel)</strong>: confirmar/cancelar reservas, bloquear horários, mudar preço, dias e horários.</li>
+      </ul>
+    </section>
+
+    <div class="tt-bar">
+      <div class="tt-tabs" role="tablist" aria-label="Modo de visualização">
+        <button type="button" class="tt-tab on" data-aba="visitante" role="tab" aria-selected="true">Visitante</button>
+        <button type="button" class="tt-tab" data-tab="tab-wake" data-aba="equipe" role="tab" aria-selected="false">Equipe (painel)</button>
+      </div>
+      <button type="button" class="tt-reset" id="tt-reset">Recomeçar teste</button>
+    </div>
+
+    <section id="aba-visitante">
+      <pnmt-wake-reserva teste></pnmt-wake-reserva>
+    </section>
+
+    <section id="aba-equipe" hidden>
+      <div id="wake-painel" data-modo="demo"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./reserva.js?v=wake-20261228-2"></script>
+  <script type="module" src="./painel.js?v=20261228-2"></script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.tt-tab');
+      var secVis = document.getElementById('aba-visitante');
+      var secEq = document.getElementById('aba-equipe');
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var aba = btn.dataset.aba;
+          tabs.forEach(function (b) {
+            var ativo = b === btn;
+            b.classList.toggle('on', ativo);
+            b.setAttribute('aria-selected', String(ativo));
+          });
+          if (aba === 'equipe') {
+            secVis.hidden = true;
+            secEq.hidden = false;
+          } else {
+            secEq.hidden = true;
+            secVis.hidden = false;
+            // Recria o componente para recarregar disponibilidade/configuração alterada no painel
+            var old = secVis.querySelector('pnmt-wake-reserva');
+            if (old) old.remove();
+            var novo = document.createElement('pnmt-wake-reserva');
+            novo.setAttribute('teste', '');
+            secVis.appendChild(novo);
+          }
+        });
+      });
+
+      document.getElementById('tt-reset').addEventListener('click', function () {
+        if (confirm('Apagar os dados fictícios salvos neste navegador e recomeçar o teste?')) {
+          localStorage.removeItem('pnmt_wake_demo_v1');
+          location.reload();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

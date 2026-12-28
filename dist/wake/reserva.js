@@ -190,7 +190,8 @@ class PnmtWakeReserva extends HTMLElement {
   constructor() {
     super();
     this.root = this.attachShadow({ mode: 'open' });
-    this.store = criarStore(WAKE.modo);
+    this.store = null;
+    this.teste = false;
     this.state = {
       loading: true,
       config: null,
@@ -219,11 +220,13 @@ class PnmtWakeReserva extends HTMLElement {
   }
 
   connectedCallback() {
+    this.teste = this.hasAttribute('teste');
+    this.store = criarStore(this.teste ? 'demo' : WAKE.modo);
     this.carregar();
   }
 
   async carregar() {
-    if (bloqueadoEmProducao(location.hostname, WAKE)) {
+    if (!this.teste && bloqueadoEmProducao(location.hostname, WAKE)) {
       this.state.loading = false;
       this.render();
       return;
@@ -578,7 +581,7 @@ class PnmtWakeReserva extends HTMLElement {
       <div class="wk-voucher">
         <div class="wk-v-top">
           <span class="wk-ey">Pré-reserva recebida</span>
-          ${WAKE.ambiente === 'homologacao' ? '<span class="wk-v-selo">DEMONSTRAÇÃO</span>' : ''}
+          ${WAKE.ambiente === 'homologacao' || this.teste ? '<span class="wk-v-selo">DEMONSTRAÇÃO</span>' : ''}
         </div>
         <p style="margin:0;color:var(--mut,#6B7A8C);font-size:15px">A equipe confirma pelo WhatsApp. Guarde seu código:</p>
         <div class="wk-v-code">
@@ -605,7 +608,7 @@ class PnmtWakeReserva extends HTMLElement {
   }
 
   render() {
-    if (bloqueadoEmProducao(location.hostname, WAKE)) {
+    if (!this.teste && bloqueadoEmProducao(location.hostname, WAKE)) {
       this.root.innerHTML = `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park 2D</span><h3>Reservas em breve</h3><p>O agendamento on-line do Wake Park 2D será aberto assim que a operação for liberada.</p></div></div>`;
       return;
     }
@@ -633,7 +636,11 @@ class PnmtWakeReserva extends HTMLElement {
             ${cfg ? `<p class="wk-sub">Vai e vem · <strong>${esc(cfg.duracaoMin)} min</strong> · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
           </div>
         </div>
-        ${WAKE.ambiente === 'homologacao' ? '<div class="wk-demo" role="note"><b>Homologação:</b><span>Ambiente de homologação: dados fictícios. Nenhuma reserva é real e nada é cobrado.</span></div>' : ''}
+        ${this.teste
+          ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
+          : WAKE.ambiente === 'homologacao'
+            ? '<div class="wk-demo" role="note"><b>Homologação:</b><span>Ambiente de homologação: dados fictícios. Nenhuma reserva é real e nada é cobrado.</span></div>'
+            : ''}
         ${body}
       </div>
     `;
