@@ -1,5 +1,5 @@
-import { WAKE } from './config.js';
-import { agoraCuiaba, criarStore, formatarBRL, gerarHorarios, mascararCPF } from './store.js';
+import { WAKE } from './config.js?v=20261228-3';
+import { agoraCuiaba, criarStore, formatarBRL, gerarHorarios, mascararCPF } from './store.js?v=20261228-3';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +28,19 @@ function fmtAceite(iso) {
   }
 }
 
+// Link do WhatsApp com a mensagem pronta; quem envia é a equipe
+function linkWhats(r) {
+  const num = String(r.whatsapp || '').replace(/\D/g, '');
+  const primeiro = String((r.menor ? r.resp_nome : r.nome) || '').split(' ')[0];
+  const quando = `${fmtData(r.data)} às ${r.hora.slice(0, 5)}`;
+  const txt = r.status === 'cancelada'
+    ? `Olá, ${primeiro}! Aqui é da equipe do Parque Novo Mato Grosso. Sua reserva ${r.codigo} no Wake Park, em ${quando}, foi cancelada. Se quiser escolher outro horário, é só responder aqui.`
+    : r.status === 'confirmada'
+      ? `Olá, ${primeiro}! Aqui é da equipe do Parque Novo Mato Grosso. Sua reserva ${r.codigo} no Wake Park está confirmada para ${quando}. Chegue 20 minutos antes, com documento com foto.`
+      : `Olá, ${primeiro}! Aqui é da equipe do Parque Novo Mato Grosso. Recebemos sua reserva ${r.codigo} no Wake Park para ${quando}. Podemos confirmar?`;
+  return `https://wa.me/55${num}?text=${encodeURIComponent(txt)}`;
+}
+
 function addDays(iso, n) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + n, 12, 0, 0));
@@ -46,12 +59,22 @@ function initPainel() {
   let loaded = false;
 
   async function render(msg = '', isErr = false) {
+    try {
+      await desenhar(msg, isErr);
+    } catch (e) {
+      console.error('[Wake] painel:', e);
+      root.innerHTML = '<div class="pane-header"><div><h2>Wake Park · Reservas</h2><p class="wk-adm-msg err" role="alert">Não foi possível carregar as reservas agora. Confira a internet, atualize a página e entre de novo no painel.</p></div></div>';
+    }
+  }
+
+  async function desenhar(msg, isErr) {
     const pub = await store.publico();
     const cfg = pub.config;
     const termo = pub.termo;
     const reservas = await store.listarReservas(filtro);
     const bloqueios = await store.listarBloqueios();
     const todas = await store.listarReservas({});
+    const testes = store.modo === 'demo' ? 0 : todas.filter((r) => r.ambiente === 'homologacao').length;
     const cont = { pendente: 0, confirmada: 0, cancelada: 0 };
     todas.forEach((r) => { if (cont[r.status] !== undefined) cont[r.status]++; });
 
@@ -62,13 +85,24 @@ function initPainel() {
     root.innerHTML = `
       <div class="pane-header">
         <div>
-          <h2>Wake Park 2D · Reservas</h2>
+          <h2>Wake Park · Reservas</h2>
           <p>Gerencie reservas, situação do termo, bloqueios, horários, tarifário e versões do termo.</p>
         </div>
       </div>
 
       ${store.modo === 'demo' ? '<div class="wk-adm-banner"><strong>Homologação:</strong> dados fictícios salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</div>' : ''}
       ${msg ? `<p class="wk-adm-msg${isErr ? ' err' : ''}" role="status">${esc(msg)}</p>` : ''}
+
+      <div class="wk-adm-estado ${pub.aberto ? 'on' : 'off'}">
+        <div>
+          <strong>${pub.aberto ? 'Reservas ABERTAS ao público' : 'Reservas FECHADAS ao público'}</strong>
+          <span>${pub.aberto ? 'Qualquer pessoa pode reservar pelo site.' : 'O site mostra "Reservas em breve". Logado aqui, você vê o formulário na página do Wake Park e pode testar.'}</span>
+        </div>
+        <div>
+          ${testes ? `<button type="button" class="wk-adm-btn danger" id="wk-limpar">Apagar ${testes} de teste</button>` : ''}
+          <button type="button" class="wk-adm-btn ${pub.aberto ? 'danger' : 'ok'}" id="wk-abrir">${pub.aberto ? 'Fechar reservas' : 'Abrir reservas ao público'}</button>
+        </div>
+      </div>
 
       <div class="wk-adm-stats">
         <div class="wk-adm-stat"><span>Pendentes</span><strong>${cont.pendente}</strong></div>
@@ -109,7 +143,7 @@ function initPainel() {
                 ${reservas.length ? reservas.map((r) => `
                   <tr data-sel="${esc(r.id)}">
                     <td><strong>${esc(fmtData(r.data))}</strong><br>${esc(r.hora.slice(0, 5))}</td>
-                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}</small></td>
+                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}</small>${store.modo !== 'demo' && r.ambiente === 'homologacao' ? '<br><span class="wk-badge teste">teste</span>' : ''}</td>
                     <td>
                       <strong>${esc(r.nome)}</strong><br>
                       <small>CPF: ${revelados.has(r.id) ? esc(r.cpf) : esc(mascararCPF(r.cpf))}
@@ -127,6 +161,7 @@ function initPainel() {
                     <td>
                       ${r.status !== 'confirmada' ? `<button type="button" class="wk-adm-btn ok" data-st="confirmada" data-id="${esc(r.id)}">Confirmar</button>` : ''}
                       ${r.status !== 'cancelada' ? `<button type="button" class="wk-adm-btn danger" data-st="cancelada" data-id="${esc(r.id)}">Cancelar</button>` : ''}
+                      <a class="wk-adm-btn" href="${esc(linkWhats(r))}" target="_blank" rel="noopener">WhatsApp</a>
                     </td>
                   </tr>
                 `).join('') : '<tr><td colspan="6" style="color:#64748b">Nenhuma reserva neste período.</td></tr>'}
@@ -163,7 +198,7 @@ function initPainel() {
         <div class="admin-card">
           <div class="card-header"><h3>Google Agenda (operação)</h3></div>
           <div class="card-body">
-            <p><strong>Status:</strong> ${WAKE.agendaGoogle ? 'Ativa' : 'Desativada em homologação'}</p>
+            <p><strong>Status:</strong> ${WAKE.agendaGoogle ? 'Ativa' : 'Desativada'}</p>
             <p style="font-size:13.5px;color:#475569">Sincroniza <strong>somente horário e código da reserva</strong>. CPF, data de nascimento, nome, WhatsApp e e-mail nunca são enviados ao calendário.</p>
             ${selecionada ? `
               <div class="wk-adm-pre"><strong>Prévia do evento (${esc(selecionada.codigo)}):</strong>\nTítulo: Wake 2D · ${esc(selecionada.codigo)}\nDescrição: Reserva ${esc(selecionada.codigo)}\nHorário: ${esc(fmtData(selecionada.data))} às ${esc(selecionada.hora.slice(0, 5))} (${esc(cfg.duracaoMin)} min, Cuiabá)</div>
@@ -191,8 +226,9 @@ function initPainel() {
               <div class="form-group"><label for="wk-c-preco">Preço por pessoa (R$)</label><input type="number" id="wk-c-preco" min="0" step="0.01" value="${esc((Number(cfg.precoCentavos) / 100).toFixed(2))}" required></div>
               <div class="form-group"><label for="wk-c-ant">Antecedência mínima (h)</label><input type="number" id="wk-c-ant" min="0" max="72" value="${esc(cfg.antecedenciaMinHoras)}" required></div>
               <div class="form-group"><label for="wk-c-jan">Janela à frente (dias)</label><input type="number" id="wk-c-jan" min="1" max="90" value="${esc(cfg.diasAFrente)}" required></div>
-              <div class="form-group"><label for="wk-c-fc">Texto da pista Full Cable</label><textarea id="wk-c-fc" rows="2">${esc(cfg.fullCable?.texto || '')}</textarea></div>
+              <div class="form-group"><label for="wk-c-fc">Texto da pista circular</label><textarea id="wk-c-fc" rows="2">${esc(cfg.fullCable?.texto || '')}</textarea></div>
               <div class="form-group"><label for="wk-c-inst">Instruções de chegada</label><textarea id="wk-c-inst" rows="3">${esc(cfg.instrucoes || '')}</textarea></div>
+              <div class="form-group"><label for="wk-c-priv">Aviso de privacidade (LGPD)</label><textarea id="wk-c-priv" rows="6">${esc(cfg.privacidade || '')}</textarea></div>
               <button type="submit" class="wk-adm-btn pri" id="wk-save-cfg">Salvar configuração</button>
             </form>
           </div>
@@ -213,10 +249,21 @@ function initPainel() {
       </div>
     `;
 
-    bind(cfg);
+    bind(cfg, pub.aberto);
   }
 
-  function bind(cfg) {
+  function bind(cfg, aberto) {
+    root.querySelector('#wk-abrir')?.addEventListener('click', async () => {
+      if (!confirm(aberto ? 'Fechar as reservas? O site volta a mostrar "Reservas em breve". As reservas já feitas continuam valendo.' : 'Abrir as reservas para o público agora?')) return;
+      const res = await store.abrir(!aberto);
+      render(res.ok ? (aberto ? 'Reservas fechadas.' : 'Reservas abertas ao público.') : res.mensagem, !res.ok);
+    });
+    root.querySelector('#wk-limpar')?.addEventListener('click', async () => {
+      if (!confirm('Apagar as reservas de teste? As reservas do público não são afetadas.')) return;
+      const res = await store.apagarTestes();
+      render(res.ok ? 'Reservas de teste apagadas.' : res.mensagem, !res.ok);
+    });
+
     root.querySelector('#wk-f-go')?.addEventListener('click', () => {
       filtro = {
         de: root.querySelector('#wk-f-de').value,
@@ -297,6 +344,7 @@ function initPainel() {
         diasAFrente: Math.max(1, Number(root.querySelector('#wk-c-jan').value)),
         fullCable: { status: 'proxima-fase', texto: root.querySelector('#wk-c-fc').value.trim() },
         instrucoes: root.querySelector('#wk-c-inst').value.trim(),
+        privacidade: root.querySelector('#wk-c-priv').value.trim(),
       };
       const res = await store.salvarConfig(novo);
       render(res.ok ? 'Configuração salva.' : res.mensagem, !res.ok);

@@ -10,6 +10,10 @@
 --       - wake_publico(): configuração e versão vigente do termo (sem PII)
 --       - wake_disponibilidade(de, ate): contagens e bloqueios (sem PII)
 --       - wake_reservar(jsonb): cria pré-reserva com lock transacional
+--   * As reservas nascem FECHADAS. Quem abre e fecha é a equipe, pelo painel
+--     (wake_admin_abrir). Fechado, o banco recusa reserva do público mesmo que
+--     alguém chame a API direto; só a equipe logada consegue testar.
+--   * Não dá para abrir com termo ou aviso de privacidade provisórios.
 --   * Somente usuários logados em public.site_admins leem/alteram reservas,
 --     configuração, bloqueios e versões do termo.
 -- ==============================================================================
@@ -79,7 +83,10 @@ $$;
 CREATE TABLE IF NOT EXISTS public.wake_config (
   id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   dados JSONB NOT NULL,
-  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  aberto BOOLEAN NOT NULL DEFAULT FALSE,
+  aberto_alterado_em TIMESTAMPTZ,
+  aberto_alterado_por TEXT
 );
 
 INSERT INTO public.wake_config (id, dados)
@@ -97,9 +104,15 @@ VALUES (
     'diasAFrente', 45,
     'fullCable', jsonb_build_object(
       'status', 'proxima-fase',
-      'texto', 'A pista circular (Full Cable), com rampas e obstáculos, entra na próxima fase de operação.'
+      'texto', 'A pista circular, com rampas e obstáculos, entra na próxima fase de operação.'
     ),
-    'instrucoes', 'Chegue 20 minutos antes ao Wake Park (Complexo Sunset) com documento oficial com foto e roupa de banho. Menores de 18 anos devem estar acompanhados do responsável legal que assinou o termo. Apresente o código da reserva na recepção. Pagamento: a definir (nenhuma cobrança é feita neste momento).'
+    'instrucoes', 'Chegue 20 minutos antes ao Wake Park (Complexo Sunset) com documento oficial com foto e roupa de banho. Menores de 18 anos devem estar acompanhados do responsável legal que assinou o termo. Apresente o código da reserva na recepção. Pagamento: a definir (nenhuma cobrança é feita neste momento).',
+    'privacidade', E'[TEXTO PROVISÓRIO PARA HOMOLOGAÇÃO: sujeito à validação jurídica.]\n\n'
+      || E'• Quais dados coletamos: nome completo, CPF, data de nascimento, WhatsApp, e-mail e registro do aceite do termo (versão, data, hora e nome de quem assina). Para menores de 18 anos, também coletamos nome, CPF e parentesco do responsável legal.\n'
+      || E'• Para que usamos: identificação no check-in, contato operacional sobre a reserva e comprovação do termo de ciência de risco.\n'
+      || E'• Controlador e contato: Parque Novo Mato Grosso, comunicacao@parquenovomt.com.\n'
+      || E'• Prazo de guarda: a ser definido pelo jurídico antes da abertura ao público.\n'
+      || E'• Seus direitos (LGPD): você pode solicitar confirmação, acesso, correção ou eliminação dos seus dados pelo e-mail acima.'
   )
 )
 ON CONFLICT (id) DO NOTHING;
@@ -168,7 +181,8 @@ CREATE TABLE IF NOT EXISTS public.wake_reservas (
   gcal_event_id TEXT,
   ambiente TEXT NOT NULL DEFAULT 'homologacao',
   criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  atualizado_por TEXT
 );
 
 CREATE INDEX IF NOT EXISTS wake_reservas_ativas_idx
@@ -190,10 +204,14 @@ REVOKE ALL ON public.wake_termos FROM anon, authenticated;
 REVOKE ALL ON public.wake_bloqueios FROM anon, authenticated;
 REVOKE ALL ON public.wake_reservas FROM anon, authenticated;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.wake_config TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.wake_termos TO authenticated;
+-- A coluna "aberto" fica de fora: só muda por wake_admin_abrir().
+GRANT SELECT ON public.wake_config TO authenticated;
+GRANT INSERT (id, dados, atualizado_em), UPDATE (id, dados, atualizado_em)
+  ON public.wake_config TO authenticated;
+-- Termo já assinado não pode ser editado nem apagado: só leitura e nova versão por RPC.
+GRANT SELECT ON public.wake_termos TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.wake_bloqueios TO authenticated;
-GRANT SELECT, UPDATE ON public.wake_reservas TO authenticated;
+GRANT SELECT ON public.wake_reservas TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.wake_bloqueios_id_seq TO authenticated;
 
 DROP POLICY IF EXISTS "Admin wake_config all" ON public.wake_config;
@@ -223,13 +241,6 @@ CREATE POLICY "Admin wake_reservas select"
   TO authenticated
   USING (public.is_site_admin());
 
-DROP POLICY IF EXISTS "Admin wake_reservas update" ON public.wake_reservas;
-CREATE POLICY "Admin wake_reservas update"
-  ON public.wake_reservas FOR UPDATE
-  TO authenticated
-  USING (public.is_site_admin())
-  WITH CHECK (public.is_site_admin());
-
 -- 6. RPCs públicas (SECURITY DEFINER, sem exposição de dados pessoais) -----------
 CREATE OR REPLACE FUNCTION public.wake_publico()
 RETURNS JSONB
@@ -239,15 +250,21 @@ SET search_path = public
 AS $$
 DECLARE
   v_cfg JSONB;
+  v_aberto BOOLEAN;
   v_termo JSONB;
 BEGIN
-  SELECT dados INTO v_cfg FROM public.wake_config WHERE id = 1;
+  SELECT c.dados, c.aberto INTO v_cfg, v_aberto FROM public.wake_config c WHERE c.id = 1;
   SELECT jsonb_build_object('versao', versao, 'texto', texto)
     INTO v_termo
     FROM public.wake_termos
     WHERE vigente = TRUE
     LIMIT 1;
-  RETURN jsonb_build_object('config', v_cfg, 'termo', v_termo);
+  RETURN jsonb_build_object(
+    'config', v_cfg,
+    'termo', v_termo,
+    'aberto', COALESCE(v_aberto, FALSE),
+    'equipe', public.is_site_admin()
+  );
 END;
 $$;
 
@@ -273,6 +290,8 @@ DECLARE
   v_limite_hora INT;
   v_d DATE;
   v_t TIME;
+  v_min INT;
+  v_min_fim INT;
   v_oc INT;
   v_oc_hora INT;
   v_bloq BOOLEAN;
@@ -286,15 +305,19 @@ BEGIN
   SELECT array_agg(x::INT) INTO v_dias FROM jsonb_array_elements_text(v_cfg->'dias') x;
   v_ini := (v_cfg->>'inicio')::TIME;
   v_fim := (v_cfg->>'fim')::TIME;
-  v_dur := COALESCE((v_cfg->>'duracaoMin')::INT, 20);
+  v_dur := GREATEST(5, COALESCE((v_cfg->>'duracaoMin')::INT, 20));
   v_vagas := COALESCE((v_cfg->>'vagasPorHorario')::INT, 1);
   v_limite_hora := COALESCE((v_cfg->>'limitePorHora')::INT, 3);
+
+  -- Conta em minutos: TIME dá a volta à meia-noite e prenderia o laço
+  v_min_fim := EXTRACT(HOUR FROM v_fim)::INT * 60 + EXTRACT(MINUTE FROM v_fim)::INT;
 
   v_d := p_de;
   WHILE v_d <= p_ate LOOP
     IF EXTRACT(DOW FROM v_d)::INT = ANY(COALESCE(v_dias, ARRAY[]::INT[])) THEN
-      v_t := v_ini;
-      WHILE (v_t + make_interval(mins => v_dur)) <= v_fim LOOP
+      v_min := EXTRACT(HOUR FROM v_ini)::INT * 60 + EXTRACT(MINUTE FROM v_ini)::INT;
+      WHILE (v_min + v_dur) <= v_min_fim LOOP
+        v_t := make_time(v_min / 60, v_min % 60, 0);
         SELECT COUNT(*)::INT INTO v_oc
           FROM public.wake_reservas r
           WHERE r.data = v_d AND r.hora = v_t AND r.status <> 'cancelada';
@@ -323,7 +346,7 @@ BEGIN
         bloqueado := v_bloq;
         RETURN NEXT;
 
-        v_t := v_t + make_interval(mins => v_dur);
+        v_min := v_min + v_dur;
       END LOOP;
     END IF;
     v_d := v_d + 1;
@@ -380,6 +403,8 @@ DECLARE
   v_oc INT;
   v_oc_hora INT;
   v_cpf_dup INT;
+  v_whats_dia INT;
+  v_aberto BOOLEAN;
 
   v_codigo TEXT;
   v_tentativa INT := 0;
@@ -389,11 +414,14 @@ BEGIN
     RAISE EXCEPTION 'WAKE_DADOS_INVALIDOS: payload';
   END IF;
 
-  SELECT dados INTO v_cfg FROM public.wake_config WHERE id = 1;
+  SELECT c.dados, c.aberto INTO v_cfg, v_aberto FROM public.wake_config c WHERE c.id = 1;
+  IF NOT COALESCE(v_aberto, FALSE) AND NOT public.is_site_admin() THEN
+    RAISE EXCEPTION 'WAKE_FECHADO';
+  END IF;
   SELECT array_agg(x::INT) INTO v_dias FROM jsonb_array_elements_text(v_cfg->'dias') x;
   v_ini := (v_cfg->>'inicio')::TIME;
   v_fim := (v_cfg->>'fim')::TIME;
-  v_dur := COALESCE((v_cfg->>'duracaoMin')::INT, 20);
+  v_dur := GREATEST(5, COALESCE((v_cfg->>'duracaoMin')::INT, 20));
   v_vagas := COALESCE((v_cfg->>'vagasPorHorario')::INT, 1);
   v_limite_hora := COALESCE((v_cfg->>'limitePorHora')::INT, 3);
   v_preco := COALESCE((v_cfg->>'precoCentavos')::INT, 6000);
@@ -428,7 +456,9 @@ BEGIN
 
   v_mins_ini := EXTRACT(HOUR FROM v_ini)::INT * 60 + EXTRACT(MINUTE FROM v_ini)::INT;
   v_mins_hora := EXTRACT(HOUR FROM v_hora)::INT * 60 + EXTRACT(MINUTE FROM v_hora)::INT;
-  IF v_hora < v_ini OR (v_hora + make_interval(mins => v_dur)) > v_fim
+  IF v_mins_hora < v_mins_ini
+     OR (v_mins_hora + v_dur) > (EXTRACT(HOUR FROM v_fim)::INT * 60 + EXTRACT(MINUTE FROM v_fim)::INT)
+     OR EXTRACT(SECOND FROM v_hora) <> 0
      OR ((v_mins_hora - v_mins_ini) % v_dur) <> 0 THEN
     RAISE EXCEPTION 'WAKE_DIA_INDISPONIVEL';
   END IF;
@@ -541,6 +571,14 @@ BEGIN
     RAISE EXCEPTION 'WAKE_CPF_DUPLICADO';
   END IF;
 
+  -- Freio contra uso indevido: até 6 participantes por WhatsApp no mesmo dia
+  SELECT COUNT(*)::INT INTO v_whats_dia
+    FROM public.wake_reservas r
+    WHERE r.whatsapp = v_whats AND r.data = v_data AND r.status <> 'cancelada';
+  IF v_whats_dia >= 6 THEN
+    RAISE EXCEPTION 'WAKE_LIMITE';
+  END IF;
+
   -- Inserção com código único
   LOOP
     v_tentativa := v_tentativa + 1;
@@ -557,7 +595,7 @@ BEGIN
         v_nome, v_cpf, v_nasc, v_whats, v_email, v_menor,
         v_resp_nome, v_resp_cpf, v_resp_parent,
         v_termo_versao, now(), v_termo_assinante,
-        now(), coalesce(nullif(trim(p->>'ambiente'), ''), 'homologacao')
+        now(), CASE WHEN v_aberto THEN 'producao' ELSE 'homologacao' END
       )
       RETURNING id INTO v_id;
       EXIT;
@@ -575,7 +613,9 @@ BEGIN
     'data', to_char(v_data, 'YYYY-MM-DD'),
     'hora', to_char(v_hora, 'HH24:MI'),
     'status', 'pendente',
-    'valor_centavos', v_preco
+    'valor_centavos', v_preco,
+    'termo_versao', v_termo_versao,
+    'teste', NOT v_aberto
   );
 END;
 $$;
@@ -587,20 +627,126 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  v_r public.wake_reservas%ROWTYPE;
+  v_cfg JSONB;
+  v_oc INT;
+  v_oc_hora INT;
 BEGIN
   IF NOT public.is_site_admin() THEN
     RAISE EXCEPTION 'sem permissão';
   END IF;
-  IF p_status NOT IN ('pendente', 'confirmada', 'cancelada') THEN
+  IF p_status IS NULL OR p_status NOT IN ('pendente', 'confirmada', 'cancelada') THEN
     RAISE EXCEPTION 'WAKE_DADOS_INVALIDOS: status';
   END IF;
-  UPDATE public.wake_reservas
-     SET status = p_status, atualizado_em = now()
-   WHERE id = p_id;
+  SELECT * INTO v_r FROM public.wake_reservas r WHERE r.id = p_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'WAKE_DADOS_INVALIDOS: reserva';
   END IF;
+
+  -- Mesmo lock da reserva; relê o status depois de obter a vez
+  PERFORM pg_advisory_xact_lock(hashtext('wake:' || v_r.data::TEXT));
+  SELECT * INTO v_r FROM public.wake_reservas r WHERE r.id = p_id;
+
+  -- Reativar uma cancelada só se o horário ainda estiver livre
+  IF v_r.status = 'cancelada' AND p_status <> 'cancelada' THEN
+    SELECT c.dados INTO v_cfg FROM public.wake_config c WHERE c.id = 1;
+    SELECT COUNT(*) FILTER (WHERE r.hora = v_r.hora),
+           COUNT(*) FILTER (WHERE EXTRACT(HOUR FROM r.hora) = EXTRACT(HOUR FROM v_r.hora))
+      INTO v_oc, v_oc_hora
+      FROM public.wake_reservas r
+      WHERE r.data = v_r.data AND r.status <> 'cancelada';
+    IF v_oc >= COALESCE((v_cfg->>'vagasPorHorario')::INT, 1)
+       OR v_oc_hora >= COALESCE((v_cfg->>'limitePorHora')::INT, 3) THEN
+      RAISE EXCEPTION 'WAKE_ESGOTADO';
+    END IF;
+  END IF;
+
+  UPDATE public.wake_reservas
+     SET status = p_status, atualizado_em = now(), atualizado_por = auth.jwt() ->> 'email'
+   WHERE id = p_id;
   RETURN jsonb_build_object('ok', TRUE, 'id', p_id, 'status', p_status);
+END;
+$$;
+
+-- Abre ou fecha as reservas para o público
+CREATE OR REPLACE FUNCTION public.wake_admin_abrir(p_aberto BOOLEAN)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_priv TEXT;
+  v_versao TEXT;
+  v_texto TEXT;
+BEGIN
+  IF NOT public.is_site_admin() THEN
+    RAISE EXCEPTION 'sem permissão';
+  END IF;
+  IF p_aberto IS NULL THEN
+    RAISE EXCEPTION 'WAKE_DADOS_INVALIDOS: aberto';
+  END IF;
+  IF p_aberto THEN
+    SELECT t.versao, t.texto INTO v_versao, v_texto
+      FROM public.wake_termos t WHERE t.vigente = TRUE LIMIT 1;
+    IF v_versao IS NULL OR v_versao ILIKE 'MINUTA%' OR v_texto ILIKE '%TEXTO PROVISÓRIO%' THEN
+      RAISE EXCEPTION 'WAKE_TERMO_PROVISORIO';
+    END IF;
+    SELECT c.dados->>'privacidade' INTO v_priv FROM public.wake_config c WHERE c.id = 1;
+    IF coalesce(trim(v_priv), '') = '' OR v_priv ILIKE '%TEXTO PROVISÓRIO%' THEN
+      RAISE EXCEPTION 'WAKE_PRIVACIDADE_PROVISORIA';
+    END IF;
+  END IF;
+  UPDATE public.wake_config
+     SET aberto = p_aberto, aberto_alterado_em = now(), aberto_alterado_por = auth.jwt() ->> 'email'
+   WHERE id = 1;
+  RETURN jsonb_build_object('ok', TRUE, 'aberto', p_aberto);
+END;
+$$;
+
+-- Publica nova versão do termo numa transação só (nunca fica sem termo vigente)
+CREATE OR REPLACE FUNCTION public.wake_admin_publicar_termo(p_versao TEXT, p_texto TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_v TEXT := trim(coalesce(p_versao, ''));
+  v_t TEXT := trim(coalesce(p_texto, ''));
+BEGIN
+  IF NOT public.is_site_admin() THEN
+    RAISE EXCEPTION 'sem permissão';
+  END IF;
+  IF v_v = '' OR v_t = '' THEN
+    RAISE EXCEPTION 'WAKE_DADOS_INVALIDOS: termo';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.wake_termos t WHERE t.versao = v_v) THEN
+    RAISE EXCEPTION 'WAKE_VERSAO_EXISTE';
+  END IF;
+  UPDATE public.wake_termos SET vigente = FALSE WHERE vigente = TRUE;
+  INSERT INTO public.wake_termos (versao, texto, vigente) VALUES (v_v, v_t, TRUE);
+  RETURN jsonb_build_object('ok', TRUE, 'versao', v_v);
+END;
+$$;
+
+-- Apaga só as reservas de teste (feitas pela equipe com o sistema fechado)
+CREATE OR REPLACE FUNCTION public.wake_admin_apagar_testes()
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_n INT;
+BEGIN
+  IF NOT public.is_site_admin() THEN
+    RAISE EXCEPTION 'sem permissão';
+  END IF;
+  DELETE FROM public.wake_reservas WHERE ambiente = 'homologacao';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN jsonb_build_object('ok', TRUE, 'apagadas', v_n);
 END;
 $$;
 
@@ -628,11 +774,19 @@ $$;
 REVOKE ALL ON FUNCTION public.wake_publico() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.wake_disponibilidade(DATE, DATE) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.wake_reservar(JSONB) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.wake_admin_status(UUID, TEXT) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.wake_admin_evento(UUID, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.wake_admin_status(UUID, TEXT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.wake_admin_abrir(BOOLEAN) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.wake_admin_publicar_termo(TEXT, TEXT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.wake_admin_apagar_testes() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.wake_admin_evento(UUID, TEXT) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.wake_publico() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.wake_disponibilidade(DATE, DATE) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.wake_reservar(JSONB) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.wake_admin_status(UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wake_admin_abrir(BOOLEAN) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wake_admin_publicar_termo(TEXT, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wake_admin_apagar_testes() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.wake_admin_evento(UUID, TEXT) TO authenticated;
+
+NOTIFY pgrst, 'reload schema';

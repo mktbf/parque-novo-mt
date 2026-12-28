@@ -1,4 +1,4 @@
-import { WAKE } from './config.js';
+import { WAKE } from './config.js?v=20261228-3';
 
 export const STORAGE_KEY = 'pnmt_wake_demo_v1';
 
@@ -15,7 +15,7 @@ export const PADROES = {
     diasAFrente: 45,
     fullCable: {
       status: 'proxima-fase',
-      texto: 'A pista circular (Full Cable), com rampas e obstáculos, entra na próxima fase de operação.',
+      texto: 'A pista circular, com rampas e obstáculos, entra na próxima fase de operação.',
     },
     instrucoes: 'Chegue 20 minutos antes ao Wake Park (Complexo Sunset) com documento oficial com foto e roupa de banho. Menores de 18 anos devem estar acompanhados do responsável legal que assinou o termo. Apresente o código da reserva na recepção. Pagamento: a definir (nenhuma cobrança é feita neste momento).',
   },
@@ -42,11 +42,6 @@ export const AVISO_PRIVACIDADE =
   '• Seus direitos (LGPD): você pode solicitar confirmação, acesso, correção ou eliminação dos seus dados pelo e-mail acima.';
 
 // === FUNÇÕES PURAS ===
-export function bloqueadoEmProducao(hostname, cfg = WAKE) {
-  const hosts = cfg?.hostsProducao || [];
-  return !cfg?.liberadoProducao && hosts.includes(String(hostname || '').toLowerCase());
-}
-
 export function soDigitos(s) {
   return String(s || '').replace(/\D/g, '');
 }
@@ -183,6 +178,12 @@ export function formatarDataCurta(iso) {
 
 export function traduzirErro(code) {
   const s = String(code || '');
+  if (s.includes('WAKE_FECHADO')) return 'As reservas estão fechadas no momento.';
+  if (s.includes('WAKE_LIMITE')) return 'Este WhatsApp já tem 6 reservas nesta data. Fale com a equipe para reservar mais.';
+  if (s.includes('WAKE_TERMO_PROVISORIO')) return 'Para abrir, publique antes o termo definitivo, aprovado pelo jurídico.';
+  if (s.includes('WAKE_PRIVACIDADE_PROVISORIA')) return 'Para abrir, troque antes o aviso de privacidade provisório pelo definitivo.';
+  if (s.includes('WAKE_VERSAO_EXISTE')) return 'Essa versão já existe. Escolha um novo código.';
+  if (s.includes('sem permissão') || s.includes('permission denied')) return 'Sua sessão não tem permissão. Entre de novo no painel.';
   if (s.includes('WAKE_ESGOTADO')) return 'Esse horário acabou de ser reservado. Escolha outro horário disponível.';
   if (s.includes('WAKE_BLOQUEADO')) return 'Este horário está bloqueado pela operação.';
   if (s.includes('WAKE_DIA_INDISPONIVEL')) return 'Esta data ou horário não está disponível para reserva.';
@@ -394,7 +395,7 @@ function criarStoreDemo() {
     async publico() {
       const db = readDemo();
       const t = termoVigente(db);
-      return { config: JSON.parse(JSON.stringify(db.config)), termo: { versao: t.versao, texto: t.texto } };
+      return { config: JSON.parse(JSON.stringify(db.config)), termo: { versao: t.versao, texto: t.texto }, aberto: db.aberto !== false, equipe: true };
     },
     async disponibilidade(deISO, ateISO) {
       const db = readDemo();
@@ -560,6 +561,14 @@ function criarStoreDemo() {
         return { ok: true };
       });
     },
+    async abrir(aberto) {
+      return withDemoLock(async () => {
+        const db = readDemo();
+        db.aberto = Boolean(aberto);
+        writeDemo(db);
+        return { ok: true, aberto: db.aberto };
+      });
+    },
     async salvarConfig(cfg) {
       return withDemoLock(async () => {
         const db = readDemo();
@@ -643,7 +652,7 @@ function criarStoreSupabase() {
     async alterarStatus(id, status) {
       const client = getClient();
       const { data, error } = await client.rpc('wake_admin_status', { p_id: id, p_status: status });
-      if (error) return { ok: false, mensagem: error.message };
+      if (error) return { ok: false, mensagem: traduzirErro(error.message) };
       await syncAgenda(id, status);
       return data;
     },
@@ -670,6 +679,18 @@ function criarStoreSupabase() {
       if (error) return { ok: false, mensagem: error.message };
       return { ok: true };
     },
+    async abrir(aberto) {
+      const client = getClient();
+      const { data, error } = await client.rpc('wake_admin_abrir', { p_aberto: Boolean(aberto) });
+      if (error) return { ok: false, mensagem: traduzirErro(error.message) };
+      return data;
+    },
+    async apagarTestes() {
+      const client = getClient();
+      const { data, error } = await client.rpc('wake_admin_apagar_testes');
+      if (error) return { ok: false, mensagem: traduzirErro(error.message) };
+      return data;
+    },
     async salvarConfig(cfg) {
       const client = getClient();
       const { error } = await client.from('wake_config').upsert({ id: 1, dados: cfg, atualizado_em: new Date().toISOString() });
@@ -681,10 +702,8 @@ function criarStoreSupabase() {
       const v = String(versao || '').trim();
       const tx = String(texto || '').trim();
       if (!v || !tx) return { ok: false, mensagem: 'Informe a versão e o texto do termo.' };
-      const { error: e1 } = await client.from('wake_termos').update({ vigente: false }).eq('vigente', true);
-      if (e1) return { ok: false, mensagem: e1.message };
-      const { error: e2 } = await client.from('wake_termos').insert({ versao: v, texto: tx, vigente: true });
-      if (e2) return { ok: false, mensagem: e2.message };
+      const { error } = await client.rpc('wake_admin_publicar_termo', { p_versao: v, p_texto: tx });
+      if (error) return { ok: false, mensagem: traduzirErro(error.message) };
       return { ok: true };
     },
   };

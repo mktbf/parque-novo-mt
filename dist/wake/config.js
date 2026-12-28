@@ -1,10 +1,8 @@
-// Configuração de ambiente do módulo de reservas do Wake Park 2D.
-// Enquanto estiver em homologação, usa dados fictícios locais e nunca exibe
-// o formulário nos hosts de produção.
+// Configuração do módulo de reservas do Wake Park.
+// Abrir e fechar as reservas para o público NÃO é aqui: é no painel
+// (/admin.html > Wake Park · Reservas). Quem garante a trava é o banco.
 export const WAKE = {
-  modo: 'demo',               // 'demo' (localStorage, dados fictícios) | 'supabase'
-  ambiente: 'homologacao',
-  liberadoProducao: false,
-  hostsProducao: ['parque-novo-mt.vercel.app', 'parquenovomt.com', 'www.parquenovomt.com'],
+  modo: 'supabase',      // 'supabase' (banco do parque) | 'demo' (dados fictícios no navegador)
+  ambiente: 'homologacao', // usado só pelo modo demo
   agendaGoogle: false,
 };

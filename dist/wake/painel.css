@@ -44,3 +44,9 @@
 .wk-adm-msg.err { color: #b91c1c; }
 .wk-adm-pre { white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12.5px; max-height: 180px; overflow-y: auto; }
 .wk-adm-scroll { overflow-x: auto; }
+.wk-adm-estado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; padding: 14px 18px; border-radius: 12px; border: 1px solid #e2e8f0; border-left: 5px solid #C98A0B; background: #fff; }
+.wk-adm-estado.on { border-left-color: #166534; }
+.wk-adm-estado strong { display: block; color: #0d2b4d; font-size: 16px; }
+.wk-adm-estado span { font-size: 13.5px; color: #475569; }
+.wk-badge.teste { background: #e0e7ff; color: #3730a3; }
+a.wk-adm-btn { display: inline-block; text-decoration: none; }

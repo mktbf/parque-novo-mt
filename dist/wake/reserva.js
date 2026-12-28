@@ -1,8 +1,7 @@
-import { WAKE } from './config.js';
+import { WAKE } from './config.js?v=20261228-3';
 import {
   AVISO_PRIVACIDADE,
   agoraCuiaba,
-  bloqueadoEmProducao,
   cpfValido,
   criarStore,
   formatarBRL,
@@ -14,9 +13,7 @@ import {
   normalizaNome,
   proximasDatas,
   soDigitos,
-} from './store.js';
-
-export { bloqueadoEmProducao };
+} from './store.js?v=20261228-3';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -171,8 +168,8 @@ function criarICS(v, duracaoMin) {
     `UID:${v.codigo}@parquenovomt.com`,
     `DTSTART;TZID=America/Cuiaba:${start}`,
     `DTEND;TZID=America/Cuiaba:${end}`,
-    `SUMMARY:Wake Park 2D · ${v.codigo}`,
-    `DESCRIPTION:Reserva ${v.codigo} — Chegue 20 min antes no Complexo Sunset.`,
+    `SUMMARY:Wake Park · ${v.codigo}`,
+    `DESCRIPTION:Reserva ${v.codigo}. Chegue 20 min antes no Complexo Sunset.`,
     'LOCATION:Wake Park - Parque Novo Mato Grosso, Cuiabá-MT',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -194,6 +191,9 @@ class PnmtWakeReserva extends HTMLElement {
     this.teste = false;
     this.state = {
       loading: true,
+      fechado: false,
+      falhou: false,
+      aberto: false,
       config: null,
       termo: null,
       disp: [],
@@ -226,13 +226,19 @@ class PnmtWakeReserva extends HTMLElement {
   }
 
   async carregar() {
-    if (!this.teste && bloqueadoEmProducao(location.hostname, WAKE)) {
-      this.state.loading = false;
-      this.render();
-      return;
-    }
     try {
       const pub = await this.store.publico();
+      this.state.aberto = pub.aberto === true;
+      if (!this.teste) {
+        // Avisa a página (botão do topo) se o público já pode reservar
+        this.dispatchEvent(new CustomEvent('pnmt-wake-estado', { bubbles: true, composed: true, detail: { aberto: this.state.aberto } }));
+        if (!pub.aberto && !pub.equipe) {
+          this.state.fechado = true;
+          this.state.loading = false;
+          this.render();
+          return;
+        }
+      }
       this.state.config = pub.config;
       this.state.termo = pub.termo;
       const datas = proximasDatas(pub.config, agoraCuiaba().dataISO);
@@ -245,7 +251,7 @@ class PnmtWakeReserva extends HTMLElement {
       this.state.loading = false;
     } catch (e) {
       this.state.loading = false;
-      this.state.erroGeral = 'Não foi possível carregar os horários agora.';
+      this.state.falhou = true;
     }
     this.render();
   }
@@ -353,6 +359,14 @@ class PnmtWakeReserva extends HTMLElement {
           this.state.hora = '';
           this.state.passo = 1;
           this.state.erroGeral = res.mensagem;
+        } else if (res.erro === 'WAKE_FECHADO') {
+          this.state.fechado = true;
+        } else if (res.erro === 'WAKE_TERMO') {
+          // O termo mudou no meio do caminho: mostra a versão nova e pede o aceite de novo
+          this.state.termo = (await this.store.publico()).termo;
+          this.state.termo_aceito = false;
+          this.state.passo = 3;
+          this.state.erroGeral = res.mensagem;
         } else {
           this.state.erroGeral = res.mensagem;
         }
@@ -405,7 +419,7 @@ class PnmtWakeReserva extends HTMLElement {
     if (this.state.passo === 1 || !this.state.data || !this.state.hora) return '';
     const dt = formatarDataCurta(this.state.data);
     const val = formatarBRL(this.state.config.precoCentavos);
-    return `<div class="wk-resumo"><span><strong>Wake 2D</strong> · ${esc(dt.label)} · <strong>${esc(this.state.hora)}</strong> · ${esc(val)}</span><button type="button" data-alterar-hora>Alterar horário</button></div>`;
+    return `<div class="wk-resumo"><span><strong>Pista vai e vem</strong> · ${esc(dt.label)} · <strong>${esc(this.state.hora)}</strong> · ${esc(val)}</span><button type="button" data-alterar-hora>Alterar horário</button></div>`;
   }
 
   renderPasso1() {
@@ -424,11 +438,11 @@ class PnmtWakeReserva extends HTMLElement {
       <p class="wk-help">Cada sessão tem ${esc(cfg.duracaoMin)} minutos para 1 participante (até ${esc(cfg.limitePorHora)} por hora).</p>
       <div class="wk-pistas" role="group" aria-label="Pistas do Wake Park">
         <div class="wk-pista sel">
-          <div class="wk-pista-top"><b>Wake 2D (vai e vem)</b><span class="wk-tag">Disponível</span></div>
+          <div class="wk-pista-top"><b>Pista vai e vem</b><span class="wk-tag">Disponível</span></div>
           <small>Ideal para iniciantes e treinos individuais. ${esc(cfg.duracaoMin)} min · ${esc(formatarBRL(cfg.precoCentavos))}</small>
         </div>
         <div class="wk-pista off" aria-disabled="true">
-          <div class="wk-pista-top"><b>Pista Full Cable</b><span class="wk-tag fase">Próxima fase</span></div>
+          <div class="wk-pista-top"><b>Pista circular</b><span class="wk-tag fase">Próxima fase</span></div>
           <small>${esc(cfg.fullCable?.texto || 'Reserva ainda não disponível.')}</small>
         </div>
       </div>
@@ -536,7 +550,7 @@ class PnmtWakeReserva extends HTMLElement {
 
       <details class="wk-priv">
         <summary>Aviso de privacidade (LGPD)</summary>
-        <div>${esc(AVISO_PRIVACIDADE)}</div>
+        <div>${esc(s.config.privacidade || AVISO_PRIVACIDADE)}</div>
       </details>
       <label class="wk-check" style="margin-top:10px">
         <input type="checkbox" id="wk-priv-ok"${s.privacidade_ciente ? ' checked' : ''}>
@@ -560,8 +574,8 @@ class PnmtWakeReserva extends HTMLElement {
       <h3 class="wk-step-t" tabindex="-1">4. Revise e confirme</h3>
       <p class="wk-help">Confira as informações abaixo antes de emitir o voucher.</p>
       <dl class="wk-rev">
-        <div class="wk-rev-box"><dt>Pista e horário</dt><dd>Wake 2D (vai e vem) · ${esc(dt.label)} às ${esc(s.hora)}</dd><small>Sessão de ${esc(s.config.duracaoMin)} min</small></div>
-        <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(val)} por pessoa</dd><small>Pagamento: a definir — nada é cobrado agora</small></div>
+        <div class="wk-rev-box"><dt>Pista e horário</dt><dd>Pista vai e vem · ${esc(dt.label)} às ${esc(s.hora)}</dd><small>Sessão de ${esc(s.config.duracaoMin)} min</small></div>
+        <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(val)} por pessoa</dd><small>Pagamento: a definir. Nada é cobrado agora</small></div>
         <div class="wk-rev-box"><dt>Participante</dt><dd>${esc(s.nome)}</dd><small>CPF ${esc(mascararCPF(s.cpf))} · ${esc(s.whatsapp)} · ${esc(s.email)}</small></div>
         <div class="wk-rev-box"><dt>Termo de ciência</dt><dd>Versão ${esc(s.termo.versao)}</dd><small>Assinado por ${esc(s.termo_assinante)} (${esc(agoraLabel)})</small></div>
         ${this.isMenor() ? `<div class="wk-rev-box" style="grid-column:1/-1"><dt>Responsável legal</dt><dd>${esc(s.resp_nome)} (${esc(s.resp_parentesco)})</dd><small>CPF ${esc(mascararCPF(s.resp_cpf))}</small></div>` : ''}
@@ -581,7 +595,7 @@ class PnmtWakeReserva extends HTMLElement {
       <div class="wk-voucher">
         <div class="wk-v-top">
           <span class="wk-ey">Pré-reserva recebida</span>
-          ${WAKE.ambiente === 'homologacao' || this.teste ? '<span class="wk-v-selo">DEMONSTRAÇÃO</span>' : ''}
+          ${this.teste || !this.state.aberto ? '<span class="wk-v-selo">TESTE</span>' : ''}
         </div>
         <p style="margin:0;color:var(--mut,#6B7A8C);font-size:15px">A equipe confirma pelo WhatsApp. Guarde seu código:</p>
         <div class="wk-v-code">
@@ -589,7 +603,7 @@ class PnmtWakeReserva extends HTMLElement {
           <button type="button" class="wk-v-copy" id="wk-copy">${this.state.copiado ? 'Copiado ✓' : 'Copiar código'}</button>
         </div>
         <dl class="wk-rev" style="margin-top:16px">
-          <div class="wk-rev-box"><dt>Data e horário</dt><dd>${esc(dt.label)} às ${esc(v.hora)}</dd><small>Wake 2D (vai e vem) · ${esc(this.state.config.duracaoMin)} min</small></div>
+          <div class="wk-rev-box"><dt>Data e horário</dt><dd>${esc(dt.label)} às ${esc(v.hora)}</dd><small>Pista vai e vem · ${esc(this.state.config.duracaoMin)} min</small></div>
           <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(formatarBRL(v.valor_centavos))}</dd><small>Pagamento: a definir (sem cobrança agora)</small></div>
           <div class="wk-rev-box"><dt>Participante</dt><dd>${esc(v.nome)}</dd>${v.menor ? `<small>Responsável: ${esc(v.resp_nome)}</small>` : ''}</div>
           <div class="wk-rev-box"><dt>Termo registrado</dt><dd>Versão ${esc(v.termo_versao)}</dd><small>Assinado por ${esc(v.termo_assinante)}</small></div>
@@ -608,8 +622,11 @@ class PnmtWakeReserva extends HTMLElement {
   }
 
   render() {
-    if (!this.teste && bloqueadoEmProducao(location.hostname, WAKE)) {
-      this.root.innerHTML = `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park 2D</span><h3>Reservas em breve</h3><p>O agendamento on-line do Wake Park 2D será aberto assim que a operação for liberada.</p></div></div>`;
+    if (this.state.fechado || this.state.falhou) {
+      const [t, p] = this.state.fechado
+        ? ['Reservas em breve', 'O agendamento on-line da pista vai e vem será aberto assim que a operação for liberada.']
+        : ['Reservas indisponíveis no momento', 'Não foi possível carregar os horários. Atualize a página em alguns instantes.'];
+      this.root.innerHTML = `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park</span><h3>${t}</h3><p>${p}</p></div></div>`;
       return;
     }
 
@@ -632,14 +649,14 @@ class PnmtWakeReserva extends HTMLElement {
         <div class="wk-hd">
           <div>
             <span class="wk-ey">Reserva</span>
-            <h2>Reserve seu horário no Wake 2D.</h2>
-            ${cfg ? `<p class="wk-sub">Vai e vem · <strong>${esc(cfg.duracaoMin)} min</strong> · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
+            <h2>Reserve seu horário no Wake Park.</h2>
+            ${cfg ? `<p class="wk-sub">Pista vai e vem · <strong>${esc(cfg.duracaoMin)} min</strong> · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
           </div>
         </div>
         ${this.teste
           ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
-          : WAKE.ambiente === 'homologacao'
-            ? '<div class="wk-demo" role="note"><b>Homologação:</b><span>Ambiente de homologação: dados fictícios. Nenhuma reserva é real e nada é cobrado.</span></div>'
+          : !s.aberto
+            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. O que você reservar aqui entra no painel marcado como teste.</span></div>'
             : ''}
         ${body}
       </div>

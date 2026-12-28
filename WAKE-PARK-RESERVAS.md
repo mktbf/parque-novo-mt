@@ -9,22 +9,18 @@ Este documento resume a implementação em homologação e o que falta fazer par
 - **Banco (`supabase-wake-park.sql`):** migração idempotente com tabelas protegidas por RLS, sem leitura pública de dados pessoais, e RPCs `SECURITY DEFINER` com lock transacional (`pg_advisory_xact_lock`) contra duplicidade de vagas.
 - **Google Agenda (`api/wake-agenda.js`):** sincroniza **somente horário e código** (`Wake 2D · WK-XXXXXX`). Nunca envia nome, CPF, nascimento, WhatsApp ou e-mail. Vem **desligada** por padrão.
 
-## Segurança de homologação
+## Abrir e fechar as reservas
 
-Enquanto estiver em homologação:
-- `dist/wake/config.js` mantém `modo: 'demo'` (dados fictícios em `localStorage`), `ambiente: 'homologacao'`, `liberadoProducao: false` e `agendaGoogle: false`.
-- Mesmo que o código chegue à `main` antes da liberação, nos hosts de produção (`parque-novo-mt.vercel.app`, `parquenovomt.com`, `www.parquenovomt.com`) a página exibe apenas **"Reservas em breve"**.
-- Nenhuma cobrança é ativada.
+- As reservas nascem **fechadas**. Quem abre e fecha é a equipe, em `/admin.html` > **Wake Park · Reservas** > **Abrir reservas ao público**.
+- A trava é do banco (`wake_config.aberto`), não da tela: fechado, `wake_reservar` recusa qualquer pessoa que não seja da equipe (`WAKE_FECHADO`).
+- Fechado, o público vê "Reservas em breve". Quem está logado no painel vê o formulário em `#espaco/wake-park` e pode testar; essas reservas ficam marcadas como **teste** e saem pelo botão "Apagar de teste".
+- O banco não deixa abrir enquanto o termo vigente ou o aviso de privacidade forem provisórios.
+- `/wake-teste` continua sendo só demonstração, com dados fictícios no navegador.
 
-## Como ativar no Supabase (após aprovação)
+## Banco
 
-1. Abra o **SQL Editor** do projeto Supabase do parque (`ogsgkwskdrunpnjzcsqz`).
-2. Execute o conteúdo de `supabase-wake-park.sql` (pode rodar mais de uma vez com segurança).
-3. Cadastre os usuários da equipe na tabela `public.site_admins` (se ainda não estiverem lá).
-4. Em `dist/wake/config.js`, mude:
-   - `modo: 'supabase'`
-   - `ambiente: 'producao'`
-   - `liberadoProducao: true` (somente quando estiver pronto para receber reservas reais).
+1. Rodar `supabase-wake-park.sql` no SQL Editor do projeto `ogsgkwskdrunpnjzcsqz` (pode rodar mais de uma vez).
+2. Usuários da equipe ficam em `public.site_admins`.
 
 ## Como ativar o Google Agenda (opcional)
 
@@ -39,10 +35,10 @@ Enquanto estiver em homologação:
    - `SUPABASE_ANON_KEY=<chave publishable do projeto>`
 4. Em `dist/wake/config.js`, mude `agendaGoogle: true`.
 
-## Pendências antes de ir para produção
+## Pendências antes de abrir ao público
 
-- **Jurídico / Operação:** fornecer o texto definitivo do Termo de Ciência de Risco e publicar como nova versão no painel (substituindo `MINUTA-HOMOLOG-01`).
-- **LGPD:** validar o aviso de privacidade definitivo e definir o prazo de retenção dos dados pessoais.
-- **Pagamento:** definir o meio de cobrança (PIX, cartão, pagamento presencial no check-in etc.).
-- **Google Agenda:** criar o calendário exclusivo e a service account.
-- **Liberação:** rodar `supabase-wake-park.sql`, conferir o fluxo no ambiente real e só então ativar `liberadoProducao: true`.
+- **Jurídico:** termo definitivo e aviso de privacidade definitivo, com prazo de guarda. Os dois se trocam pelo painel.
+- **Operação:** quem confirma as reservas e por qual WhatsApp. O painel tem o botão WhatsApp com a mensagem pronta; o envio é manual.
+- **Pagamento:** definir se cobra antes ou na chegada.
+- **Supabase:** no plano grátis o projeto pausa por pouco uso. Resolver antes de abrir.
+- **Google Agenda (opcional):** calendário exclusivo e service account.
