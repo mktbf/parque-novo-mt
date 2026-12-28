@@ -106,6 +106,7 @@
     .ws-cart .tot dd { font-family: var(--d); font-weight: 700; font-size: 36px; line-height: 1; }
     .ws-dl.sem { border: 0; padding: 0; }
     .ws-dl dd { flex: 0 1 auto; }
+    .ws-precos + .ws-p, .ws-obs { font-size: 15px; }
     .ws-res { background: #fff; border: 1px solid #D6DBE1; border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px; }
     .ws-res > strong { font-size: 20px; }
     .ws-regras { padding-left: 20px; display: grid; gap: 8px; color: #223447; }
@@ -118,7 +119,7 @@
     .ws-fim > .ws-p { color: #DCE6F1; margin-top: -10px; }
     .ws-fim .ws-card { color: var(--ink); position: relative; }
     .ws-fim > .ws-b.sec { background: none; border-color: #fff; color: #fff; }
-    .ws-selo { position: absolute; top: 20px; right: 20px; background: #FFF3D6; color: #5E3D00; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+    .ws-selo { align-self: center; background: #FFF3D6; color: #5E3D00; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
     .ws-cod { display: block; font-family: var(--d); font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: 2px; }
     .ws-dl { display: grid; gap: 11px; border-top: 2px dashed var(--line); padding-top: 16px; }
     .ws-dl dt { color: #4C5A6A; }
@@ -135,7 +136,24 @@
     .ws-mini { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
     .ws-mini.ok { background: var(--ink); border-color: var(--ink); color: #fff; }
     .ws-st { display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: #DDF1D8; color: #1F5A1A; }
-    .ws-st.aguardando { background: #FFF3D6; color: #5E3D00; }
+    .ws-st.ck-nao { background: #E9ECEF; color: #33475E; }
+    .ws-st.ck-chegou { background: #FFF3D6; color: #5E3D00; }
+    .ws-st.ck-agua { background: #D8E9FB; color: #0D3E73; }
+    .ws-st.ck-faltou { background: #FDECEA; color: #8E1E1E; }
+    .ws-aviso.ok { background: #DDF1D8; color: #1F5A1A; }
+    .ws-qr { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 24px; text-align: center; }
+    .ws-qr svg { width: 220px; max-width: 100%; height: auto; display: block; }
+    .ws-qr p { font-size: 15px; margin-top: 8px; max-width: 24ch; }
+    @media (min-width: 560px) { .ws-selo { align-self: flex-start; } .ws-qr { justify-content: flex-start; flex-wrap: nowrap; text-align: left; } }
+    .ws-minhas > div, .ws-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ws-busca { display: flex; gap: 8px; }
+    .ws-busca input { flex: 1; text-transform: uppercase; }
+    .ws-busca input::placeholder { text-transform: none; }
+    .ws-busca button { min-height: 52px; padding: 0 22px; font-size: 16px; }
+    .ws-ficha { border: 2px solid var(--ink); scroll-margin-top: 16px; }
+    .ws-ficha h3:focus { outline: none; }
+    .ws-ftop { display: flex; justify-content: space-between; align-items: center; margin-bottom: -10px; }
+    .ws-etapa { font-weight: 600; }
     @media (max-width: 420px) { .ws-2 { grid-template-columns: 1fr; } .tt { padding-inline: 16px; } }
   </style>
 </head>
@@ -146,29 +164,41 @@
     <div class="tt-bar">
       <button type="button" class="on" data-aba="publico" aria-pressed="true">Público</button>
       <button type="button" data-aba="equipe" aria-pressed="false">Equipe</button>
+      <button type="button" data-aba="instrutor" aria-pressed="false">Instrutor</button>
       <button type="button" id="tt-reset">Recomeçar teste</button>
     </div>
     <section id="aba-publico"><wake-sessao-teste></wake-sessao-teste></section>
     <section id="aba-equipe" hidden></section>
+    <section id="aba-instrutor" hidden></section>
     <noscript>Para testar a reserva, ative o JavaScript do navegador.</noscript>
   </main>
-  <script type="module" src="/wake/teste-sessao.js?v=20261228-1"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261228-3"></script>
   <script>
     (function () {
-      var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico'), eq = document.getElementById('aba-equipe');
+      var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');
+      var outras = { equipe: 'wake-equipe-teste', instrutor: 'wake-instrutor-teste' };
+      function abrir(aba) {
+        bts.forEach(function (x) { var on = x.dataset.aba === aba; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+        pub.hidden = aba !== 'publico';
+        Object.keys(outras).forEach(function (k) {
+          var s = document.getElementById('aba-' + k);
+          s.hidden = k !== aba; s.innerHTML = k === aba ? '<' + outras[k] + '></' + outras[k] + '>' : '';
+        });
+        if (aba === 'publico') { var w = pub.querySelector('wake-sessao-teste'); if (w && w.pintar) w.pintar(false); }
+      }
+      function peloLink() { if (/^#(instrutor|checkin=)/.test(location.hash)) abrir('instrutor'); }
       bts.forEach(function (b) {
         b.addEventListener('click', function () {
-          var equipe = b.dataset.aba === 'equipe';
-          bts.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-          pub.hidden = equipe; eq.hidden = !equipe;
-          if (equipe) eq.innerHTML = '<wake-equipe-teste></wake-equipe-teste>';
-          else { var w = pub.querySelector('wake-sessao-teste'); if (w && w.pintar) w.pintar(false); }
+          history.replaceState(null, '', b.dataset.aba === 'instrutor' ? '#instrutor' : location.pathname);
+          abrir(b.dataset.aba);
         });
       });
+      window.addEventListener('hashchange', peloLink);
+      peloLink();
       document.getElementById('tt-reset').addEventListener('click', function () {
         if (!confirm('Apagar os dados de teste deste aparelho e recomeçar?')) return;
-        try { localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
-        location.reload();
+        try { localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
+        history.replaceState(null, '', location.pathname); location.reload();
       });
     })();
   </script>

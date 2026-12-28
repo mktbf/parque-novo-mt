@@ -49,6 +49,10 @@ const CSS = `
 
 .wk-step-t{margin:0 0 6px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:28px;line-height:1.05;text-transform:uppercase;color:var(--ink,#0D2B4D)}
 .wk-step-t:focus{outline:none}
+.wk-horas.cheia{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.wk-horas.cheia .wk-hora-row{display:block}
+.wk-horas.cheia .wk-hora-lab{display:none}
+.wk-horas.cheia .wk-slot{width:100%}
 .wk-help{margin:0 0 18px;font-size:15px;color:var(--mut,#6B7A8C)}
 
 .wk-pistas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
@@ -152,6 +156,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   .wk-voucher{border:2px solid #000}
 }
 `;
+
+const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
+const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);
+const textoSessao = (cfg) => (Number(cfg.vagasPorHorario) > 1
+  ? `Sessão de ${textoDuracao(cfg.duracaoMin)} compartilhada (com até ${cfg.vagasPorHorario} pessoas)`
+  : `Sessão de ${textoDuracao(cfg.duracaoMin)} para 1 pessoa`);
 
 function criarICS(v, duracaoMin) {
   const [y, m, d] = v.data.split('-').map(Number);
@@ -419,7 +429,7 @@ class PnmtWakeReserva extends HTMLElement {
     if (this.state.passo === 1 || !this.state.data || !this.state.hora) return '';
     const dt = formatarDataCurta(this.state.data);
     const val = formatarBRL(this.state.config.precoCentavos);
-    return `<div class="wk-resumo"><span><strong>Pista vai e vem</strong> · ${esc(dt.label)} · <strong>${esc(this.state.hora)}</strong> · ${esc(val)}</span><button type="button" data-alterar-hora>Alterar horário</button></div>`;
+    return `<div class="wk-resumo"><span><strong>Lago 2D</strong> · ${esc(dt.label)} · <strong>${esc(this.state.hora)}</strong> · ${esc(val)}</span><button type="button" data-alterar-hora>Alterar horário</button></div>`;
   }
 
   renderPasso1() {
@@ -433,13 +443,16 @@ class PnmtWakeReserva extends HTMLElement {
       porHora.get(h).push(s);
     }
 
+    const umPorHora = Number(cfg.duracaoMin) === 60;
+
     return `
       <h3 class="wk-step-t" tabindex="-1">1. Escolha a pista, o dia e o horário</h3>
-      <p class="wk-help">Cada sessão tem ${esc(cfg.duracaoMin)} minutos para 1 participante (até ${esc(cfg.limitePorHora)} por hora).</p>
+      <p class="wk-help">${esc(textoSessao(cfg))}.</p>
       <div class="wk-pistas" role="group" aria-label="Pistas do Wake Park">
         <div class="wk-pista sel">
-          <div class="wk-pista-top"><b>Pista vai e vem</b><span class="wk-tag">Disponível</span></div>
-          <small>Ideal para iniciantes e treinos individuais. ${esc(cfg.duracaoMin)} min · ${esc(formatarBRL(cfg.precoCentavos))}</small>
+          <div class="wk-pista-top"><b>Lago 2D</b><span class="wk-tag">Disponível</span></div>
+          <small>${esc(textoSessao(cfg))} · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong></small>
+          <small style="margin-top:6px"><strong>Obs.:</strong> ${OBS_VALOR}</small>
         </div>
         <div class="wk-pista off" aria-disabled="true">
           <div class="wk-pista-top"><b>Pista circular</b><span class="wk-tag fase">Próxima fase</span></div>
@@ -457,16 +470,16 @@ class PnmtWakeReserva extends HTMLElement {
       </div>
 
       <p class="wk-lbl">Escolha o horário (${esc(formatarDataCurta(this.state.data).label)})</p>
-      <div class="wk-horas" role="group" aria-label="Horários disponíveis">
+      <div class="wk-horas${umPorHora ? ' cheia' : ''}" role="group" aria-label="Horários disponíveis">
         ${[...porHora.entries()].map(([hLab, lista]) => `
           <div class="wk-hora-row">
             <span class="wk-hora-lab">${esc(hLab)}</span>
             ${lista.map((sl) => {
               const past = this.slotPassado(sl.data, sl.hora);
               const off = sl.bloqueado || sl.ocupadas >= sl.vagas || past;
-              const motivo = sl.bloqueado ? 'Bloqueado' : sl.ocupadas >= sl.vagas ? 'Esgotado' : past ? 'Indisp.' : 'Livre';
+              const motivo = sl.bloqueado ? 'Bloqueado' : sl.ocupadas >= sl.vagas ? 'Esgotado' : past ? 'Indisp.' : sl.vagas > 1 ? (sl.vagas - sl.ocupadas === 1 ? '1 vaga' : `${sl.vagas - sl.ocupadas} vagas`) : 'Livre';
               const on = this.state.hora === sl.hora && !off;
-              return `<button type="button" class="wk-slot${on ? ' on' : ''}" data-hora="${esc(sl.hora)}"${off ? ' disabled' : ''} aria-label="${esc(sl.hora)} — ${motivo}">${esc(sl.hora)}<small>${motivo}</small></button>`;
+              return `<button type="button" class="wk-slot${on ? ' on' : ''}" data-hora="${esc(sl.hora)}"${off ? ' disabled' : ''} aria-label="${esc(sl.hora)} — ${motivo}">${umPorHora ? `${parseInt(sl.hora, 10)}h às ${parseInt(sl.hora, 10) + 1}h` : esc(sl.hora)}<small>${motivo}</small></button>`;
             }).join('')}
           </div>
         `).join('')}
@@ -574,8 +587,8 @@ class PnmtWakeReserva extends HTMLElement {
       <h3 class="wk-step-t" tabindex="-1">4. Revise e confirme</h3>
       <p class="wk-help">Confira as informações abaixo antes de emitir o voucher.</p>
       <dl class="wk-rev">
-        <div class="wk-rev-box"><dt>Pista e horário</dt><dd>Pista vai e vem · ${esc(dt.label)} às ${esc(s.hora)}</dd><small>Sessão de ${esc(s.config.duracaoMin)} min</small></div>
-        <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(val)} por pessoa</dd><small>Pagamento: a definir. Nada é cobrado agora</small></div>
+        <div class="wk-rev-box"><dt>Pista e horário</dt><dd>Lago 2D · ${esc(dt.label)} às ${esc(s.hora)}</dd><small>${esc(textoSessao(s.config))}</small></div>
+        <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(val)} por pessoa</dd><small>${OBS_VALOR} Nada é cobrado agora.</small></div>
         <div class="wk-rev-box"><dt>Participante</dt><dd>${esc(s.nome)}</dd><small>CPF ${esc(mascararCPF(s.cpf))} · ${esc(s.whatsapp)} · ${esc(s.email)}</small></div>
         <div class="wk-rev-box"><dt>Termo de ciência</dt><dd>Versão ${esc(s.termo.versao)}</dd><small>Assinado por ${esc(s.termo_assinante)} (${esc(agoraLabel)})</small></div>
         ${this.isMenor() ? `<div class="wk-rev-box" style="grid-column:1/-1"><dt>Responsável legal</dt><dd>${esc(s.resp_nome)} (${esc(s.resp_parentesco)})</dd><small>CPF ${esc(mascararCPF(s.resp_cpf))}</small></div>` : ''}
@@ -603,7 +616,7 @@ class PnmtWakeReserva extends HTMLElement {
           <button type="button" class="wk-v-copy" id="wk-copy">${this.state.copiado ? 'Copiado ✓' : 'Copiar código'}</button>
         </div>
         <dl class="wk-rev" style="margin-top:16px">
-          <div class="wk-rev-box"><dt>Data e horário</dt><dd>${esc(dt.label)} às ${esc(v.hora)}</dd><small>Pista vai e vem · ${esc(this.state.config.duracaoMin)} min</small></div>
+          <div class="wk-rev-box"><dt>Data e horário</dt><dd>${esc(dt.label)} às ${esc(v.hora)}</dd><small>Lago 2D · ${esc(textoDuracao(this.state.config.duracaoMin))}</small></div>
           <div class="wk-rev-box"><dt>Valor preliminar</dt><dd>${esc(formatarBRL(v.valor_centavos))}</dd><small>Pagamento: a definir (sem cobrança agora)</small></div>
           <div class="wk-rev-box"><dt>Participante</dt><dd>${esc(v.nome)}</dd>${v.menor ? `<small>Responsável: ${esc(v.resp_nome)}</small>` : ''}</div>
           <div class="wk-rev-box"><dt>Termo registrado</dt><dd>Versão ${esc(v.termo_versao)}</dd><small>Assinado por ${esc(v.termo_assinante)}</small></div>
@@ -624,7 +637,7 @@ class PnmtWakeReserva extends HTMLElement {
   render() {
     if (this.state.fechado || this.state.falhou) {
       const [t, p] = this.state.fechado
-        ? ['Reservas em breve', 'O agendamento on-line da pista vai e vem será aberto assim que a operação for liberada.']
+        ? ['Reservas em breve', 'O agendamento on-line do Lago 2D será aberto assim que a operação for liberada.']
         : ['Reservas indisponíveis no momento', 'Não foi possível carregar os horários. Atualize a página em alguns instantes.'];
       this.root.innerHTML = `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park</span><h3>${t}</h3><p>${p}</p></div></div>`;
       return;
@@ -650,7 +663,7 @@ class PnmtWakeReserva extends HTMLElement {
           <div>
             <span class="wk-ey">Reserva</span>
             <h2>Reserve seu horário no Wake Park.</h2>
-            ${cfg ? `<p class="wk-sub">Pista vai e vem · <strong>${esc(cfg.duracaoMin)} min</strong> · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
+            ${cfg ? `<p class="wk-sub">Lago 2D · ${esc(textoSessao(cfg))} · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
           </div>
         </div>
         ${this.teste
