@@ -435,7 +435,7 @@ function pagina(s, inline){
   const sem = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const chave = ({autodromo:'autodromo',motocross:'motocross',kartodromo:'kartodromo',bmx:'bmx',skate:'skate',wake:'wake',familia:'parque da familia',vila:'vila das nacoes',roda:'roda-gigante',arvore:'arvore da vida',splash:'splash',praca:'praca de alimentacao',arena:'arena show',eventos:'centro de eventos',casa:'casa cuiabana',agroplace:'agroplace',museus:'museu',circo:'circo do futuro',quadras:'quadras de areia'})[s.id] || sem(s.nome);
   const ytv = ((window.PNMT_CONFIG && window.PNMT_CONFIG.videos) || []).filter(v => v && /^[\w-]{11}$/.test(v.id) && sem(v.titulo).includes(chave));
-  const secoes = [['apresentacao','Apresentação'], ['dados','Dados técnicos'], fotosG.length&&['galeria','Fotos'], ytv.length&&['videos','Vídeos'], ['onde','Onde fica'], evs.length&&['agenda','Agenda'], s.n&&['midia','Na mídia']].filter(Boolean);
+  const secoes = [['apresentacao','Apresentação'], ['dados','Dados técnicos'], (s.id==='wake'&&!inline)&&['reserva','Reservar'], fotosG.length&&['galeria','Fotos'], ytv.length&&['videos','Vídeos'], ['onde','Onde fica'], evs.length&&['agenda','Agenda'], s.n&&['midia','Na mídia']].filter(Boolean);
   const num = id => String(secoes.findIndex(q => q[0]===id) + 1).padStart(2,'0');
   // Cada noticia do espaco abre a mesma noticia na aba Imprensa: acha pela fonte + data, ou pelo titulo; sem par, vai para a Imprensa.
   const linkNoticia = n => {
@@ -451,7 +451,7 @@ function pagina(s, inline){
     ${s.capaVideo ? `<video src="${s.capaVideo}" poster="${cover}" autoplay muted loop playsinline></video>` : s.capaFoto ? `<img src="${cover}" alt="${s.nome}">` : x.capa ? `<video src="${V(capaNome(x))}" poster="${VBASE + capaNome(x) + '.jpg'}"${x.capaPos && !x.capaMobile ? ` style="object-position:${x.capaPos}"` : ''} autoplay muted loop playsinline></video>${x.capaIa ? `<span class="ilu cvi">${ILU}</span>` : ''}` : vids.length ? `<video src="${V(vids[0])}" poster="${cover}" autoplay muted loop playsinline></video>` : `<img src="${cover}" alt="${s.nome}">`}
     <div class="wrap"><button class="back" id="bk">${BACK}Voltar ao mapa</button>
       <div><div class="trail"><i></i>${g.nome}</div><h1>${s.nome}</h1>
-        <div class="sub"><p>${s.lead}</p><div class="snd"><span class="ln"></span>Role para conhecer</div></div></div></div>
+        <div class="sub"><p>${s.lead}</p>${s.id==='wake'&&!inline ? '<button class="cta wkr" type="button" style="background:var(--green,#58B947);color:#0D2B4D;border:0;cursor:pointer">Reservar horário</button>' : ''}<div class="snd"><span class="ln"></span>Role para conhecer</div></div></div></div>
   </section>`}
   <div class="pnav-s"></div><nav class="pnav" aria-label="Nesta página" style="--c:${g.cor}"><div class="wrap">${secoes.map((q,k)=>`<button data-sec="${q[0]}" class="${k?'':'on'}">${q[1]}</button>`).join('')}</div></nav>
   ${stats.length ? `<dl class="qf wrap" style="--c:${g.cor}">${stats.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>` : ''}
@@ -462,6 +462,7 @@ function pagina(s, inline){
     <dl class="dst rv">${stats.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}${f[2]?`<small>${f[2]}</small>`:''}</dd></div>`).join('')}</dl>
     ${s.sec ? `<div class="dsec rv">${s.sec.map(b=>`<div><h3>${b[0]}</h3><p>${b[1]}</p></div>`).join('')}</div>` : ''}
   </div></section>
+  ${s.id==='wake'&&!inline ? `<section class="wrap pg" id="s-reserva" style="--c:${g.cor};scroll-margin-top:132px"><pnmt-wake-reserva></pnmt-wake-reserva></section>` : ''}
   ${x.mom ? `<section class="wrap mom" style="--c:${g.cor}"><div class="mom-h rv"><div><div class="eyebrow">Como viver</div><h2>${x.mom.t}</h2></div><p>${x.mom.p}</p></div>
     <div class="mg">${x.mom.i.map((m,k)=>`<article class="rv"><img src="${u(m[0])}" alt="" loading="lazy"><div class="tm"><span>0${k+1}</span><h3>${m[1]}</h3></div><p>${m[2]}</p></article>`).join('')}</div></section>` : ''}
   ${fotosG.length ? `<section class="wrap fv pg" id="s-galeria"><div class="fvh rv"><div>${ey('galeria','Galeria')}<h2>Fotos.</h2></div></div>
@@ -483,6 +484,10 @@ function pagina(s, inline){
 `;
   
   if($('#bk')) $('#bk').onclick = () => { location.hash = 'espacos'; };
+  if(s.id==='wake'&&!inline){
+    import(new URL('../wake/reserva.js?v=wake-20261228-1', import.meta.url).href).catch(()=>{});
+    const wb = $('.wkr'); if(wb) wb.onclick = () => { const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
+  }
   $$('[data-go]').forEach(b => b.onclick = () => inline ? abrirX(S.find(o => o.id===b.dataset.go)) : (location.hash = 'espaco/' + SITE[b.dataset.go]));
   $$('[data-ag]').forEach(b => b.onclick = () => location.hash = 'agenda');
   $$('.ytb').forEach(b => b.onclick = () => { const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0'; f.title = b.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'ytf'; b.replaceWith(f); });
