@@ -4,244 +4,171 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Teste · Reservas Wake Park 2D | Parque Novo Mato Grosso</title>
+  <title>Teste da reserva do Wake Park | Parque Novo Mato Grosso</title>
   <link rel="stylesheet" href="/fonts.css">
-  <link rel="stylesheet" href="/admin.css?v=painel-20261123-4">
-  <link rel="stylesheet" href="/wake/painel.css?v=20261228-3">
   <style>
-    :root {
-      --ink: #0D2B4D;
-      --esporte: #3E9E36;
-      --green: #58B947;
-      --line: #D6DBE1;
-      --mut: #6B7A8C;
-      --d: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      --t: 'Barlow', Arial, sans-serif;
-    }
+    :root { --ink: #0D2B4D; --green: #58B947; --verde: #276B22; --line: #C3CAD3; --txt: #33475E; --d: 'Barlow Condensed', 'Arial Narrow', sans-serif; --t: 'Barlow', Arial, sans-serif; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #F5F3EE;
-      color: var(--ink);
-      font-family: var(--t);
-      font-size: 16px;
-      line-height: 1.5;
-    }
-    .tt-top {
-      background: var(--ink);
-      color: #fff;
-      border-bottom: 4px solid var(--green);
-      padding: 14px 24px;
-    }
-    .tt-top-in {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 20px;
-    }
-    .tt-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .tt-brand img {
-      height: 40px;
-      width: auto;
-      display: block;
-    }
-    .tt-brand span {
-      font-family: var(--d);
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-    }
-    .tt-selo {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #FFF3CD;
-      color: #6E4700;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-    .tt-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-    .tt-intro {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-    }
-    .tt-intro h1 {
-      margin: 0 0 8px;
-      font-family: var(--d);
-      font-weight: 700;
-      font-size: clamp(28px, 4vw, 40px);
-      line-height: 1;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-    .tt-intro p {
-      margin: 0 0 12px;
-      color: #33475E;
-      font-size: 15.5px;
-    }
-    .tt-intro ul {
-      margin: 0;
-      padding-left: 20px;
-      color: #33475E;
-      font-size: 14.5px;
-      display: grid;
-      gap: 4px;
-    }
-    .tt-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .tt-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .tt-tab {
-      min-height: 46px;
-      padding: 0 22px;
-      border-radius: 999px;
-      border: 1.5px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      font-family: var(--d);
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .tt-tab.on {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-    .tt-reset {
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      color: #33475E;
-      font-family: var(--t);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .tt-reset:hover { border-color: var(--ink); color: var(--ink); }
-    /* Ajusta o espaçamento superior do componente nesta página dedicada */
-    pnmt-wake-reserva { display: block; }
-    #aba-equipe .pane-header { margin-top: 8px; }
-    @media (max-width: 700px) {
-      .tt-top { padding: 12px 16px; }
-      .tt-brand img { height: 32px; }
-      .tt-brand span { font-size: 16px; }
-      .tt-wrap { padding: 16px; }
-      .tt-intro { padding: 18px 16px; }
-      .tt-tabs { width: 100%; }
-      .tt-tab { flex: 1 1 auto; padding: 0 14px; font-size: 15px; }
-      .tt-reset { width: 100%; }
-    }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #F5F3EE; color: var(--ink); font-family: var(--t); font-size: 16px; line-height: 1.45; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    h2:focus { outline: none; }
+    .tt-top { background: var(--ink); color: #fff; border-bottom: 4px solid var(--green); padding: 14px 20px; }
+    .tt-top div { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tt-top img { height: 34px; width: auto; display: block; }
+    .tt-top span { padding: 6px 12px; border-radius: 999px; background: #FFF3D6; color: #5E3D00; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .tt { max-width: 680px; margin: 0 auto; padding: 18px 20px 64px; }
+    .tt-nota { margin: 0 0 14px; font-size: 15px; color: var(--txt); }
+    .tt-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .tt-bar button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; }
+    .tt-bar button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tt-bar #tt-reset { margin-left: auto; border-color: transparent; background: none; font-weight: 600; text-decoration: underline; padding: 0 6px; }
+
+    wake-sessao-teste, wake-equipe-teste { display: block; scroll-margin-top: 16px; }
+    .ws { display: flex; flex-direction: column; gap: 18px; }
+    .ws h2, .ws h3, .ws p, .ws dl, .ws dd, .ws ul { margin: 0; }
+    .ws h2 { font-family: var(--d); font-weight: 800; font-size: clamp(36px, 8vw, 48px); line-height: 1; text-transform: uppercase; text-wrap: balance; }
+    .ws h2.ws-t1 { font-size: clamp(46px, 11vw, 68px); line-height: .96; }
+    .ws h3 { font-size: 18px; font-weight: 700; }
+    .ws-card h3 { font-family: var(--d); font-size: 28px; line-height: 1.05; text-transform: uppercase; }
+    .ws-p { color: var(--txt); }
+    .ws .ws-ey { font-family: var(--d); font-weight: 700; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--verde); margin-bottom: -10px; }
+    .ws-card { background: #fff; border: 1px solid #D6DBE1; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .ws-card hr { width: 100%; border: 0; border-top: 1px solid #D6DBE1; margin: 4px 0 0; }
+    .ws-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 14px; font-weight: 600; color: #4C5A6A; }
+    .ws-passos li { border-top: 4px solid #CDD3DA; padding-top: 8px; }
+    .ws-passos li span { display: none; }
+    .ws-passos li.ok { border-color: var(--green); }
+    .ws-passos li.on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+    .ws-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ws-f label { font-size: 15px; font-weight: 700; }
+    .ws-f input, .ws-f select { width: 100%; min-width: 0; height: 52px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #8D99A6; background: #fff; font-size: 17px; }
+    .ws-f [aria-invalid="true"] { border-color: #B3261E; background: #FFF7F6; }
+    .ws-e { color: #B3261E; font-size: 14px; font-weight: 600; }
+    .ws-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+    .ws-2:has(.ws-e) { align-items: start; }
+    .ws-b { min-height: 54px; padding: 0 24px; border-radius: 999px; border: 1.5px solid var(--green); background: var(--green); color: var(--ink); display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; font-family: var(--d); font-weight: 700; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
+    .ws-b:hover { background: #6BCB59; border-color: #6BCB59; }
+    .ws-b.sec { background: #fff; border-color: var(--ink); }
+    .ws-link { min-height: 44px; border: 0; background: none; text-decoration: underline; font-weight: 600; }
+    .ws-link.in { min-height: 32px; padding: 0 4px; }
+    .ws-ola { margin-bottom: -10px !important; color: var(--txt); }
+    .ws-aviso { background: #FFF3D6; color: #5E3D00; border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+    .ws-aviso.err { background: #FDECEA; color: #8E1E1E; }
+    .ws-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--txt); }
+    .ws-ex button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px dashed #6B7A8C; background: none; font-weight: 600; }
+    .ws-resp { border: 0; margin: 0; min-width: 0; background: #E4F1E1; border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .ws-resp legend { float: left; width: 100%; padding: 0; font-family: var(--d); font-weight: 700; font-size: 25px; line-height: 1.05; text-transform: uppercase; }
+    .ws details { border: 1px solid #D6DBE1; border-radius: 12px; }
+    .ws summary { padding: 12px 14px; font-weight: 600; cursor: pointer; }
+    .ws details div { padding: 0 14px 14px; font-size: 14px; white-space: pre-wrap; color: var(--txt); }
+    .ws-precos { display: grid; }
+    .ws-precos div, .ws-dl div, .ws-total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .ws-precos div { padding: 12px 0; border-bottom: 1px solid #CDD3DA; }
+    .ws-precos dd { font-family: var(--d); font-weight: 700; font-size: 26px; text-align: right; line-height: 1.1; white-space: nowrap; }
+    .ws-precos small { font-family: var(--t); font-size: 14px; font-weight: 500; color: #4C5A6A; }
+    .ws-ops { display: grid; gap: 10px; }
+    .ws-op { text-align: left; padding: 16px; border-radius: 16px; border: 2px solid var(--line); background: #fff; display: flex; flex-direction: column; gap: 5px; }
+    .ws-op span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .ws-op strong { font-family: var(--d); font-size: 25px; line-height: 1.05; text-transform: uppercase; }
+    .ws-op b { font-size: 18px; white-space: nowrap; }
+    .ws-op small { font-size: 15px; color: var(--txt); }
+    .ws-op.on { border-color: var(--ink); background: #E4F1E1; }
+    .ws-op:hover:not(:disabled):not(.on), .ws-dias button:hover:not(:disabled):not(.on), .ws-horas button:hover:not(:disabled):not(.on) { border-color: var(--ink); }
+    .ws button:disabled { background: #E9ECEF; border-color: #E1E5EA; color: #5B6875; cursor: not-allowed; }
+    .ws button:disabled small { color: inherit; }
+    .ws-dias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ws-dias button, .ws-horas button { min-height: 64px; padding: 8px 4px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; }
+    .ws-dias strong { font-family: var(--d); font-size: 24px; line-height: 1; }
+    .ws-horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ws-horas strong { font-size: 17px; }
+    .ws .on:is(.ws-dias button, .ws-horas button) { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ws .ws-cola { margin-top: -10px; }
+    .ws-cart { background: var(--ink); color: #fff; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .ws-cart h3 { font-family: var(--d); font-size: 28px; line-height: 1.05; text-transform: uppercase; }
+    .ws-cart p { color: #DCE6F1; font-size: 15px; }
+    .ws-cart .c { text-align: center; }
+    .ws-cart ul { list-style: none; padding: 0; }
+    .ws-cart li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #35506F; }
+    .ws-cart li small { display: block; font-size: 14px; color: #DCE6F1; }
+    .ws-cart li button { min-height: 44px; border: 0; background: none; color: #fff; text-decoration: underline; padding: 0 4px; }
+    .ws-cupom label { font-weight: 700; font-size: 15px; }
+    .ws-cupom div { display: flex; gap: 8px; margin: 6px 0; }
+    .ws-cupom input { flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 12px; padding: 0 14px; background: #fff; color: var(--ink); font-size: 17px; text-transform: uppercase; }
+    .ws-cupom input::placeholder { text-transform: none; color: #5B6875; }
+    .ws-cupom input:disabled { background: #DDE2E8; }
+    .ws-cupom button { border: 1.5px solid #fff; border-radius: 12px; background: none; color: #fff; padding: 0 18px; font-weight: 700; }
+    .ws .ws-cart button:disabled { background: #35506F; border-color: #35506F; color: #C9D5E2; }
+    .ws-cart dl { display: grid; gap: 6px; }
+    .ws-cart dl div { display: flex; justify-content: space-between; align-items: baseline; }
+    .ws-cart .tot dd { font-family: var(--d); font-weight: 700; font-size: 36px; line-height: 1; }
+    .ws-dl.sem { border: 0; padding: 0; }
+    .ws-dl dd { flex: 0 1 auto; }
+    .ws-res { background: #fff; border: 1px solid #D6DBE1; border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px; }
+    .ws-res > strong { font-size: 20px; }
+    .ws-regras { padding-left: 20px; display: grid; gap: 8px; color: #223447; }
+    .ws-ck { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+    .ws-ck input { width: 24px; height: 24px; margin: 0; flex: 0 0 auto; accent-color: var(--ink); }
+    .ws-total { border-top: 1px solid #D6DBE1; padding-top: 12px; }
+    .ws-total strong { font-family: var(--d); font-size: 36px; line-height: 1; }
+    .ws-fim { background: var(--ink); color: #fff; border-radius: 22px; padding: 30px 20px; }
+    .ws-fim .ws-ey { color: #8FDB80; }
+    .ws-fim > .ws-p { color: #DCE6F1; margin-top: -10px; }
+    .ws-fim .ws-card { color: var(--ink); position: relative; }
+    .ws-fim > .ws-b.sec { background: none; border-color: #fff; color: #fff; }
+    .ws-selo { position: absolute; top: 20px; right: 20px; background: #FFF3D6; color: #5E3D00; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+    .ws-cod { display: block; font-family: var(--d); font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: 2px; }
+    .ws-dl { display: grid; gap: 11px; border-top: 2px dashed var(--line); padding-top: 16px; }
+    .ws-dl dt { color: #4C5A6A; }
+    .ws-dl dd { font-weight: 700; text-align: right; }
+    .ws-ag { display: grid; gap: 10px; }
+    .ws-ag section { background: #fff; border: 1px solid #D6DBE1; border-radius: 14px; padding: 12px 16px; }
+    .ws-ag header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; }
+    .ws-ag header strong { font-family: var(--d); font-size: 23px; }
+    .ws-ag header span { color: #4C5A6A; font-size: 15px; }
+    .ws-ag header button { margin-left: auto; }
+    .ws-ag article { border-top: 1px solid #E1E5EA; padding: 12px 0 4px; margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+    .ws-ag small { font-size: 14px; color: #4C5A6A; }
+    .ws-ag article > div:last-child { display: flex; gap: 8px; align-items: center; }
+    .ws-mini { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
+    .ws-mini.ok { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ws-st { display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: #DDF1D8; color: #1F5A1A; }
+    .ws-st.aguardando { background: #FFF3D6; color: #5E3D00; }
+    @media (max-width: 420px) { .ws-2 { grid-template-columns: 1fr; } .tt { padding-inline: 16px; } }
   </style>
 </head>
 <body>
-  <header class="tt-top">
-    <div class="tt-top-in">
-      <div class="tt-brand">
-        <img src="/assets/footer-wordmark.png" alt="Parque Novo Mato Grosso">
-        <span>Wake Park 2D · Fluxo de Reservas</span>
-      </div>
-      <span class="tt-selo">Ambiente de teste</span>
-    </div>
-  </header>
-
-  <main class="tt-wrap">
-    <section class="tt-intro">
-      <h1>Teste de reserva — Wake Park 2D</h1>
-      <p>Teste o fluxo de reserva do Wake Park 2D como visitante e veja como a equipe acompanha as reservas. Tudo aqui é fictício e fica salvo só no seu navegador; nenhuma reserva é real e nada é cobrado. O texto do termo é provisório e será substituído pelo texto validado pelo jurídico.</p>
-      <ul>
-        <li><strong>O que observar:</strong> escolha de dia e horário (sábados e domingos, 20 min, Full Cable como próxima fase);</li>
-        <li>pré-cadastro sem senha — experimente informar uma data de nascimento de menor de idade para ver os campos do responsável;</li>
-        <li>termo de ciência de risco e aviso de privacidade em blocos separados; emissão do voucher;</li>
-        <li>na aba <strong>Equipe (painel)</strong>: confirmar/cancelar reservas, bloquear horários, mudar preço, dias e horários.</li>
-      </ul>
-    </section>
-
+  <header class="tt-top"><div><img src="/assets/footer-wordmark.png" alt="Parque Novo Mato Grosso"><span>Ambiente de teste</span></div></header>
+  <main class="tt">
+    <p class="tt-nota">Pode mexer à vontade. Nada é cobrado, nenhuma reserva é real e os dados ficam só neste aparelho.</p>
     <div class="tt-bar">
-      <div class="tt-tabs" role="tablist" aria-label="Modo de visualização">
-        <button type="button" class="tt-tab on" data-aba="visitante" role="tab" aria-selected="true">Visitante</button>
-        <button type="button" class="tt-tab" data-tab="tab-wake" data-aba="equipe" role="tab" aria-selected="false">Equipe (painel)</button>
-      </div>
-      <button type="button" class="tt-reset" id="tt-reset">Recomeçar teste</button>
+      <button type="button" class="on" data-aba="publico" aria-pressed="true">Público</button>
+      <button type="button" data-aba="equipe" aria-pressed="false">Equipe</button>
+      <button type="button" id="tt-reset">Recomeçar teste</button>
     </div>
-
-    <section id="aba-visitante">
-      <pnmt-wake-reserva teste></pnmt-wake-reserva>
-    </section>
-
-    <section id="aba-equipe" hidden>
-      <div id="wake-painel" data-modo="demo"></div>
-    </section>
+    <section id="aba-publico"><wake-sessao-teste></wake-sessao-teste></section>
+    <section id="aba-equipe" hidden></section>
+    <noscript>Para testar a reserva, ative o JavaScript do navegador.</noscript>
   </main>
-
-  <script type="module" src="/wake/reserva.js?v=wake-20261228-3"></script>
-  <script type="module" src="/wake/painel.js?v=20261228-3"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261228-1"></script>
   <script>
     (function () {
-      var tabs = document.querySelectorAll('.tt-tab');
-      var secVis = document.getElementById('aba-visitante');
-      var secEq = document.getElementById('aba-equipe');
-
-      tabs.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var aba = btn.dataset.aba;
-          tabs.forEach(function (b) {
-            var ativo = b === btn;
-            b.classList.toggle('on', ativo);
-            b.setAttribute('aria-selected', String(ativo));
-          });
-          if (aba === 'equipe') {
-            secVis.hidden = true;
-            secEq.hidden = false;
-          } else {
-            secEq.hidden = true;
-            secVis.hidden = false;
-            // Recria o componente para recarregar disponibilidade/configuração alterada no painel
-            var old = secVis.querySelector('pnmt-wake-reserva');
-            if (old) old.remove();
-            var novo = document.createElement('pnmt-wake-reserva');
-            novo.setAttribute('teste', '');
-            secVis.appendChild(novo);
-          }
+      var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico'), eq = document.getElementById('aba-equipe');
+      bts.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var equipe = b.dataset.aba === 'equipe';
+          bts.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+          pub.hidden = equipe; eq.hidden = !equipe;
+          if (equipe) eq.innerHTML = '<wake-equipe-teste></wake-equipe-teste>';
+          else { var w = pub.querySelector('wake-sessao-teste'); if (w && w.pintar) w.pintar(false); }
         });
       });
-
       document.getElementById('tt-reset').addEventListener('click', function () {
-        if (confirm('Apagar os dados fictícios salvos neste navegador e recomeçar o teste?')) {
-          localStorage.removeItem('pnmt_wake_demo_v1');
-          location.reload();
-        }
+        if (!confirm('Apagar os dados de teste deste aparelho e recomeçar?')) return;
+        try { localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
+        location.reload();
       });
     })();
   </script>
