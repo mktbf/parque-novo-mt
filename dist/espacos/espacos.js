@@ -76,7 +76,7 @@ class PnmtEspacos extends HTMLElement {
  kartodromo:{ap:['../assets/gallery/kartodromo-04.jpg','']},
  bmx:{capa:'bmx-capa', capaMobile:true, ap:['ft/sel-bmx.jpg','A pista em azul e amarelo, vista do alto'], trans:['../assets/gallery/bmx-04.jpg','']},
  skate:{capa:'skate-capa', capaMobile:true, ap:['ft/sel-skate.jpg','Street e bowl lado a lado'], trans:['../assets/gallery/skate-park-03.jpg','']},
- wake:{capa:'wake-capa', capaMobile:true, ap:['ft/wake-torres.jpg',''], trans:['ft/wake-cabo.jpg','']},
+ wake:{capa:'wake-voo-capa', capaMobile:true, ap:['ft/wake-torres.jpg',''], trans:['ft/wake-cabo.jpg','']},
  arena:{ap:['ft/arena-sol-1.jpg',''], trans:['ft/arena-noite.jpg',''], cover:'ft/arena-sol-2.jpg', capa:'arena-capa', capaMobile:true},
  roda:{ap:['../assets/gallery/roda-gigante-03.jpg','Imagem ilustrativa do projeto']},
  splash:{ap:['../assets/gallery/splash-parque-03.jpg','Imagem ilustrativa do projeto']},
