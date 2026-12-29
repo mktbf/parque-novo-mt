@@ -7,7 +7,7 @@ import {
 } from './store.js?v=20261228-3';
 import { qrcode } from './qrcode.js?v=1';
 
-export const CHAVE = 'pnmt_wake_demo_v3';
+export const CHAVE = 'pnmt_wake_demo_v4';
 const TERMO_VERSAO = 'PROVISÓRIO-02';
 const OBS = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 
@@ -24,9 +24,9 @@ const EXEMPLO = {
 };
 
 function semente() {
-  const config = { dias: [5, 6, 0], inicio: 9, fim: 17, vagas: 3, preco: 9000, precoSolo: 27000, antecedenciaMinHoras: 2, diasAFrente: 45, cupom: { codigo: 'TESTE10', pct: 10 } };
+  const config = { dias: [5, 6, 0], inicio: 9, fim: 17, vagas: 3, preco: 6000, precoSolo: 18000, antecedenciaMinHoras: 2, diasAFrente: 45, cupom: { codigo: 'TESTE10', pct: 10 } };
   const d = proximasDatas(config);
-  const r = (id, nome, data, hora, tipo, status, forma) => ({ id, codigo: id, cpf: '', nome, data, hora, tipo, valor: tipo === 'solo' ? config.precoSolo : config.preco, status, forma, whatsapp: '', termo_em: new Date().toISOString(), assinante: nome, imagem: false });
+  const r = (id, nome, data, hora, tipo, status, forma) => ({ id, codigo: id, cpf: '', nome, data, hora, tipo, valor: tipo === 'solo' ? config.precoSolo : config.preco, status, forma, whatsapp: '', termo_em: new Date().toISOString(), imagem: false });
   return {
     config, pessoas: {}, bloqueios: [{ data: d[1], hora: 13 }],
     reservas: [
@@ -49,7 +49,7 @@ function qrSVG(texto, rotulo) {
   return `<svg viewBox="0 0 ${n + m * 2} ${n + m * 2}" role="img" aria-label="${esc(rotulo)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 // Etapas do atendimento
-const ETAPAS = { '': 'Não chegou', chegou: 'Chegou', agua: 'Na água', fim: 'Concluído', faltou: 'Não veio' };
+const ETAPAS = { '': 'Não chegou', chegou: 'Chegou' };
 const horaDe = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Cuiaba', hour: '2-digit', minute: '2-digit' });
 
 let memoria = null; // reserva para navegador que bloqueia o armazenamento
@@ -89,8 +89,8 @@ function codigo(db) {
   return c;
 }
 
-const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '' }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, imagem: false, assinante: '', forma: 'pix', codigo: '' });
-const sessaoNova = { tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, imagem: false, assinante: '' };
+const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '' }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, imagem: false, forma: 'pix', codigo: '' });
+const sessaoNova = { tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, imagem: false };
 const nomeTipo = (t) => (t === 'solo' ? 'Hora exclusiva' : 'Hora compartilhada');
 
 class WakeSessaoTeste extends HTMLElement {
@@ -126,6 +126,11 @@ class WakeSessaoTeste extends HTMLElement {
       <p class="ws-ey">Wake Park · Lago 2D</p>
       <h2 class="ws-t1">Reserve sua hora no lago</h2>
       <p class="ws-p">Sexta, sábado e domingo, das ${c.inicio}h às ${c.fim}h. Sessão de 1 hora.</p>
+      <dl class="ws-precos">
+        <div><dt>Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas)</dt><dd>${preco(c.preco)} <small>por pessoa</small></dd></div>
+        <div><dt>Sessão de 1 hora só sua</dt><dd>${preco(c.precoSolo)} <small>a confirmar</small></dd></div>
+      </dl>
+      <p class="ws-p"><strong>Obs.:</strong> ${OBS}</p>
       <form class="ws-card" data-form="cpf" novalidate>
         <h3>Comece pelo seu CPF</h3>
         <p class="ws-p">Já tem cadastro? A gente encontra e você vai direto para o horário.</p>
@@ -134,12 +139,7 @@ class WakeSessaoTeste extends HTMLElement {
         <hr>
         <strong>Primeira vez aqui?</strong>
         <button type="button" class="ws-b sec" data-ir="cadastro">Criar meu cadastro</button>
-      </form>
-      <dl class="ws-precos">
-        <div><dt>Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas)</dt><dd>${preco(c.preco)} <small>por pessoa</small></dd></div>
-        <div><dt>Sessão de 1 hora só sua</dt><dd>${preco(c.precoSolo)} <small>a confirmar</small></dd></div>
-      </dl>
-      <p class="ws-p"><strong>Obs.:</strong> ${OBS}</p>`;
+      </form>`;
   }
 
   campo(id, rotulo, valor, attrs = '') {
@@ -161,7 +161,7 @@ class WakeSessaoTeste extends HTMLElement {
           ${this.campo('nascimento', 'Nascimento', f.nascimento, `type="date" max="${agoraCuiaba().dataISO}"`)}
         </div>
         ${menor ? `<fieldset class="ws-resp"><legend>Menor de 18 anos</legend>
-          <p class="ws-p">Precisamos dos dados do pai, da mãe ou do responsável legal. É ele quem assina o termo.</p>
+          <p class="ws-p">Precisamos dos dados do pai, da mãe ou do responsável legal. É ele quem assina o termo, na chegada.</p>
           ${this.campo('resp_nome', 'Nome completo do responsável', f.resp_nome, 'autocomplete="off"')}
           <div class="ws-2">
             ${this.campo('resp_cpf', 'CPF do responsável', formatarCPF(f.resp_cpf), 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"')}
@@ -226,10 +226,10 @@ class WakeSessaoTeste extends HTMLElement {
   }
 
   tTermo() {
-    const p = this.pessoa, menor = this.ehMenor(p), quem = menor ? p.resp_nome : p.nome, s = this.s;
+    const p = this.pessoa, menor = this.ehMenor(p), s = this.s;
     return `
       <h2>${menor ? 'Termo do responsável' : 'Termo de responsabilidade'}</h2>
-      <p class="ws-p">${menor ? `${esc(p.resp_nome.split(' ')[0])}, você autoriza ${esc(p.nome.split(' ')[0])} a praticar wakeboard e assina no lugar dele ou dela.` : `${esc(p.nome.split(' ')[0])}, leia as regras antes de entrar na água.`}</p>
+      <p class="ws-p">${menor ? `${esc(p.resp_nome.split(' ')[0])}, leia as regras antes de reservar para ${esc(p.nome.split(' ')[0])}.` : `${esc(p.nome.split(' ')[0])}, leia as regras antes de entrar na água.`}</p>
       <form class="ws-card" data-form="termo" novalidate>
         <h3>Regras na água</h3>
         <ul class="ws-regras">
@@ -246,8 +246,8 @@ class WakeSessaoTeste extends HTMLElement {
         <label class="ws-ck"><input type="checkbox" name="li"${s.li ? ' checked' : ''}><span>${menor ? 'Li o termo, conheço os riscos e autorizo a participação do menor.' : 'Li o termo e conheço os riscos.'}</span></label>
         ${s.erros.li ? `<span class="ws-e" role="alert">${esc(s.erros.li)}</span>` : ''}
         <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}><span>Autorizo o uso de fotos e vídeos nas redes do parque. Opcional.</span></label>
-        ${this.campo('assinante', `Assinatura: digite ${esc(quem)}`, s.assinante, 'autocomplete="off"')}
-        <button class="ws-b">Assinar e ir para o pagamento</button>
+        <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>${menor ? `${esc(p.resp_nome)} assina o termo no parque, antes de ${esc(p.nome.split(' ')[0])} entrar na água.` : 'Você assina o termo no parque, antes de entrar na água.'}</p></div>
+        <button class="ws-b">Ir para o pagamento</button>
         <button type="button" class="ws-link" data-ir="sessao">Voltar e mudar o horário</button>
       </form>`;
   }
@@ -303,7 +303,7 @@ class WakeSessaoTeste extends HTMLElement {
         </dl>
       </div>
       <h3>No dia</h3>
-      <p class="ws-p">Chegue 20 minutos antes, no Complexo Sunset, com documento com foto e este QR Code.${menor ? ' O responsável precisa ir junto.' : ''}</p>
+      <p class="ws-p">Chegue 20 minutos antes, no Complexo Sunset, com documento com foto e este QR Code.${menor ? '' : ' O termo é assinado na chegada.'}${menor ? ' O responsável precisa ir junto para assinar o termo.' : ''}</p>
       <a class="ws-b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar pelo WhatsApp</a>
       <button type="button" class="ws-b sec" data-nova>Reservar outra hora</button>`;
   }
@@ -332,7 +332,7 @@ class WakeSessaoTeste extends HTMLElement {
     const k = this.conta(), ruins = k.itens.filter((i) => !cabe(db, i.data, i.hora, i.tipo));
     if (ruins.length) return this.ir('sessao', { cart: s.cart.filter((i) => !ruins.some((x) => x.data === i.data && x.hora === i.hora)), msg: `Alguém ocupou antes: ${ruins.map(quando).join('; ')}. Tiramos do carrinho.` });
     const c = codigo(db);
-    k.itens.forEach((i, n) => db.reservas.push({ id: `${c}-${n + 1}`, codigo: c, cpf, nome: p.nome, resp_nome: this.ehMenor(p) ? p.resp_nome : '', whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.valor, cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, assinante: s.assinante.trim(), imagem: s.imagem }));
+    k.itens.forEach((i, n) => db.reservas.push({ id: `${c}-${n + 1}`, codigo: c, cpf, nome: p.nome, resp_nome: this.ehMenor(p) ? p.resp_nome : '', whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.valor, cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, imagem: s.imagem }));
     gravar(db);
     this.ir('pronto', { codigo: c });
   }
@@ -356,7 +356,7 @@ class WakeSessaoTeste extends HTMLElement {
       if (i.name === 'nascimento' && antes !== this.ehMenor(s.f) && Number(i.value.slice(0, 4)) > 1900) { this.pintar(false); $(this, '#ws-nascimento').focus(); }
     });
     on('select', 'change', (i) => { s.f[i.name] = i.value; });
-    on('input[type=checkbox]', 'change', (i) => { s[i.name] = i.checked; });
+    on('input[type=checkbox]', 'change', (i) => { s[i.name] = i.checked; if (s.li && s.erros.li) { s.erros = {}; $(this, '.ws-e')?.remove(); } });
     on('[data-ex]', 'click', (b) => { s.f = { ...vazio().f, ...EXEMPLO[b.dataset.ex] }; s.erros = {}; this.pintar(false); });
     on('[data-form="cadastro"]', 'submit', (_, e) => {
       e.preventDefault();
@@ -365,7 +365,7 @@ class WakeSessaoTeste extends HTMLElement {
       const db = ler(), cpf = soDigitos(s.f.cpf), f = { ...s.f, cpf, nome: s.f.nome.trim(), email: s.f.email.trim(), resp_nome: s.f.resp_nome.trim() };
       if (!this.ehMenor(f)) Object.assign(f, { resp_nome: '', resp_cpf: '', resp_parentesco: '' });
       db.pessoas[cpf] = f; gravar(db);
-      this.ir('sessao', soDigitos(s.cpf) === cpf ? { cpf, li: false, assinante: '' } : { ...sessaoNova, cpf });
+      this.ir('sessao', soDigitos(s.cpf) === cpf ? { cpf, li: false } : { ...sessaoNova, cpf });
     });
     on('[data-editar]', 'click', () => { s.f = { ...this.pessoa }; this.ir('cadastro'); });
     on('[data-tipo]', 'click', (b) => { s.tipo = b.dataset.tipo; s.msg = ''; this.manter(`[data-tipo="${s.tipo}"]`); });
@@ -392,9 +392,8 @@ class WakeSessaoTeste extends HTMLElement {
     on('[data-termo]', 'click', () => this.ir('termo'));
     on('[data-form="termo"]', 'submit', (_, e) => {
       e.preventDefault();
-      const p = this.pessoa, quem = this.ehMenor(p) ? p.resp_nome : p.nome, er = {};
+      const er = {};
       if (!s.li) er.li = 'Marque que você leu o termo.';
-      if (normalizaNome(s.assinante) !== normalizaNome(quem)) er.assinante = `O nome precisa ser igual ao do cadastro: ${quem}`;
       if (Object.keys(er).length) return this.erro(er);
       this.ir('pagamento', { termo_em: new Date().toISOString(), forma: 'pix' });
     });
@@ -416,15 +415,15 @@ class WakeEquipeTeste extends HTMLElement {
     const doDia = db.reservas.filter((r) => r.data === this.dia), at = doDia.filter((r) => r.status !== 'cancelada');
     this.innerHTML = `<div class="ws ws-eq">
       <h2>Agenda da equipe</h2>
-      <p class="ws-p">Quem está em cada hora, se pagou e quem assinou o termo.</p>
+      <p class="ws-p">Quem está em cada hora, se pagou e se já chegou.</p>
       <div class="ws-dias">${datas.map((d) => { const x = nomeDia(d), n = db.reservas.filter((r) => r.data === d && r.status !== 'cancelada').length; return `<button type="button" data-dia="${d}" class="${d === this.dia ? 'on' : ''}" aria-pressed="${d === this.dia}"><span>${x.longo}</span><strong>${x.dia} ${x.mes}</strong><span>${n} ${n === 1 ? 'reserva' : 'reservas'}</span></button>`; }).join('')}</div>
-      <p class="ws-res"><span>Pagas: <strong>${at.filter((r) => r.status === 'paga').length}</strong></span><span>Já chegaram: <strong>${at.filter((r) => ['chegou', 'agua', 'fim'].includes(r.ck)).length}</strong></span><span>Recebido no dia: <strong>${formatarBRL(at.filter((r) => r.status === 'paga').reduce((t, r) => t + r.valor, 0))}</strong></span></p>
+      <p class="ws-res"><span>Pagas: <strong>${at.filter((r) => r.status === 'paga').length}</strong></span><span>Já chegaram: <strong>${at.filter((r) => r.ck === 'chegou').length}</strong></span><span>Recebido no dia: <strong>${formatarBRL(at.filter((r) => r.status === 'paga').reduce((t, r) => t + r.valor, 0))}</strong></span></p>
       ${msg ? `<p class="ws-aviso" role="status">${esc(msg)}</p>` : ''}
       <div class="ws-ag">${horasDoDia(c).map((h) => {
         const x = situacao(db, this.dia, h);
         const est = x.bloqueado ? 'Bloqueado' : x.exclusiva ? 'Hora exclusiva' : x.encerrado ? 'Encerrado' : x.livres === 0 ? 'Lotado' : `${x.livres} de ${c.vagas} vagas livres`;
         return `<section><header><strong>${faixa(h)}</strong><span>${est}</span>${x.rs.length ? '' : `<button type="button" class="ws-mini" data-bloq="${h}">${x.bloqueado ? 'Desbloquear' : 'Bloquear'}</button>`}</header>
-          ${x.rs.map((r) => `<article><div><strong>${esc(r.nome)}</strong> <span class="ws-st">Pago</span> <span class="ws-st ck-${r.ck || 'nao'}">${ETAPAS[r.ck || '']}</span><br><small>${esc(r.codigo)} · ${formatarBRL(r.valor)} · ${esc(r.forma)}${r.cupom ? ` · Cupom ${esc(r.cupom)}` : ''}${r.cpf ? ` · CPF ${esc(mascararCPF(r.cpf))}` : ''}</small><br><small>Termo assinado por ${esc(r.assinante)}${r.resp_nome ? ' (responsável)' : ''} · Imagem: ${r.imagem ? 'autorizada' : 'não autorizada'}</small></div>
+          ${x.rs.map((r) => `<article><div><strong>${esc(r.nome)}</strong> <span class="ws-st">Pago</span> <span class="ws-st ck-${r.ck || 'nao'}">${ETAPAS[r.ck || '']}</span><br><small>${esc(r.codigo)} · ${formatarBRL(r.valor)} · ${esc(r.forma)}${r.cupom ? ` · Cupom ${esc(r.cupom)}` : ''}${r.cpf ? ` · CPF ${esc(mascararCPF(r.cpf))}` : ''}</small><br><small>${r.ck === 'chegou' ? `Termo assinado na chegada${r.resp_nome ? ` por ${esc(r.resp_nome)}` : ''}` : 'Termo: assina na chegada'} · Imagem: ${r.imagem ? 'autorizada' : 'não autorizada'}</small></div>
             <div><button type="button" class="ws-mini" data-canc="${esc(r.id)}">Cancelar</button></div></article>`).join('')}</section>`;
       }).join('')}</div>
       <form class="ws-card" novalidate><h3>Valores e cupom</h3>
@@ -464,7 +463,7 @@ class WakeInstrutorTeste extends HTMLElement {
       m[2].slice(1).split('.').forEach((x, n) => {
         const [d, h, tp] = x.split('-'), data = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, hora = Number(h);
         if (Number.isNaN(Date.parse(data)) || hora < db.config.inicio || hora >= db.config.fim) return;
-        db.reservas.push({ id: `${m[1]}-${n + 1}`, codigo: m[1], cpf: '', nome: `Reserva ${m[1]}`, data, hora, tipo: tp === 's' ? 'solo' : 'comp', valor: tp === 's' ? db.config.precoSolo : db.config.preco, status: 'paga', forma: 'Pix', assinante: '', imagem: false, outro: true });
+        db.reservas.push({ id: `${m[1]}-${n + 1}`, codigo: m[1], cpf: '', nome: `Reserva ${m[1]}`, data, hora, tipo: tp === 's' ? 'solo' : 'comp', valor: tp === 's' ? db.config.precoSolo : db.config.preco, status: 'paga', forma: 'Pix', imagem: false, outro: true });
       });
       gravar(db);
     }
@@ -475,7 +474,7 @@ class WakeInstrutorTeste extends HTMLElement {
   abrirCodigo(cod) {
     const rs = ler().reservas.filter((r) => r.codigo === cod).sort((a, b) => a.data.localeCompare(b.data) || a.hora - b.hora);
     if (!rs.length) { this.id_ = ''; this.erroBusca = 'Reserva não encontrada. Confira o número.'; return false; }
-    const hoje = agoraCuiaba().dataISO, vale = rs.filter((r) => r.status !== 'cancelada'), r = vale.find((x) => x.data === hoje && !['fim', 'faltou'].includes(x.ck)) || vale.find((x) => !['fim', 'faltou'].includes(x.ck)) || vale[0] || rs[0];
+    const hoje = agoraCuiaba().dataISO, vale = rs.filter((r) => r.status !== 'cancelada'), r = vale.find((x) => x.data === hoje && !x.ck) || vale.find((x) => !x.ck) || vale[0] || rs[0];
     this.erroBusca = ''; this.abrirFicha(r);
     return true;
   }
@@ -490,29 +489,22 @@ class WakeInstrutorTeste extends HTMLElement {
   }
 
   ficha(r, rs) {
-    const hoje = agoraCuiaba().dataISO, itens = [['doc', 'Conferi o documento com foto'], ...(r.resp_nome ? [['resp', `${r.resp_nome.split(' ')[0]}, responsável, está presente`]] : []), ['equip', 'Colete e capacete entregues e fechados']];
+    const hoje = agoraCuiaba().dataISO, itens = [['doc', 'Documento com foto conferido'], ...(r.resp_nome ? [['resp', `Responsável presente: ${r.resp_nome}`]] : []), ['termo', r.resp_nome ? `Termo assinado aqui por ${r.resp_nome.split(' ')[0]}` : 'Termo assinado aqui, na chegada'], ['equip', 'Colete e capacete entregues e fechados']];
     const cancelada = r.status === 'cancelada', ck = r.ck || '';
     return `<section class="ws-card ws-ficha" aria-label="Reserva ${esc(r.codigo)}">
       <div class="ws-ftop"><small>Reserva ${esc(r.codigo)}</small><button type="button" class="ws-link in" data-fechar>Fechar</button></div>
       <h3 tabindex="-1">${esc(r.nome)}</h3>
       ${rs.length > 1 ? `<div class="ws-chips">${rs.map((x) => `<button type="button" class="ws-mini${x.id === r.id ? ' ok' : ''}" data-ficha="${esc(x.id)}" aria-pressed="${x.id === r.id}">${nomeDia(x.data).dia} ${nomeDia(x.data).mes}, ${x.hora}h</button>`).join('')}</div>` : ''}
-      <dl class="ws-dl sem">
-        <div><dt>Sessão</dt><dd>${quando(r)}</dd></div>
-        <div><dt>Tipo</dt><dd>${nomeTipo(r.tipo)}</dd></div>
-        <div><dt>Pagamento</dt><dd>${cancelada ? 'Cancelada' : 'Pago'}</dd></div>
-        <div><dt>Termo</dt><dd>${r.outro ? 'Ver no sistema' : `Assinado por ${esc(r.assinante)}`}</dd></div>
-        ${r.resp_nome ? `<div><dt>Menor de idade</dt><dd>Responsável: ${esc(r.resp_nome)}</dd></div>` : ''}
-      </dl>
-      ${r.outro ? '<p class="ws-aviso">Esta reserva foi feita em outro aparelho. No teste, o nome e o termo ficam só lá. No sistema de verdade aparecem aqui.</p>' : ''}
+      <p class="ws-quando">${quando(r)}</p>
+      <div class="ws-chips"><span class="ws-st${cancelada ? ' ck-faltou' : ''}">${cancelada ? 'Cancelada' : 'Pago'}</span>${r.resp_nome ? '<span class="ws-st ck-chegou">Menor de idade</span>' : ''}</div>
+      ${r.outro ? '<p class="ws-aviso">Esta reserva foi feita em outro aparelho. No teste, o nome fica só lá. No sistema de verdade aparece aqui.</p>' : ''}
       ${cancelada ? '<p class="ws-aviso err">Reserva cancelada. Não libere a entrada.</p>' : ck === '' ? `
         ${r.data !== hoje ? `<p class="ws-aviso">Esta sessão é de ${nomeDia(r.data).longo.toLowerCase()}, ${nomeDia(r.data).dia} ${nomeDia(r.data).mes}, não de hoje. No teste dá para seguir.</p>` : ''}
         ${itens.map(([k, n]) => `<label class="ws-ck"><input type="checkbox" data-item="${k}"${this.lista[k] ? ' checked' : ''}><span>${esc(n)}</span></label>`).join('')}
         ${this.erroFicha ? `<span class="ws-e" role="alert">${esc(this.erroFicha)}</span>` : ''}
-        <button type="button" class="ws-b" data-chegou="${itens.map((i) => i[0]).join(',')}">Confirmar check-in</button>
-        <button type="button" class="ws-link" data-muda="faltou">Marcar que não veio</button>`
-      : `<p class="ws-etapa"><span class="ws-st ck-${ck}">${ETAPAS[ck]}</span> desde ${horaDe(r.ck_em)}</p>
-        ${ck === 'chegou' ? '<button type="button" class="ws-b" data-muda="agua">Entrou na água</button>' : ck === 'agua' ? '<button type="button" class="ws-b" data-muda="fim">Encerrar sessão</button>' : ''}
-        <button type="button" class="ws-link" data-desfaz>Desfazer último passo</button>`}
+        <button type="button" class="ws-b" data-chegou="${itens.map((i) => i[0]).join(',')}">Confirmar check-in</button>`
+      : `<p class="ws-feito">Check-in feito às ${horaDe(r.ck_em)}</p>
+        <button type="button" class="ws-link" data-desfaz>Desfazer check-in</button>`}
     </section>`;
   }
 
@@ -523,7 +515,7 @@ class WakeInstrutorTeste extends HTMLElement {
     const at = db.reservas.filter((r) => r.data === this.dia && r.status !== 'cancelada'), r = db.reservas.find((x) => x.id === this.id_);
     const n = (...e) => at.filter((x) => e.includes(x.ck || '')).length;
     this.innerHTML = `<div class="ws ws-eq">
-      <h2>Painel do instrutor</h2>
+      <h2>Check-in</h2>
       <form class="ws-card" data-form="busca" novalidate>
         <p class="ws-p">Aponte a câmera do celular para o QR Code do cliente. Ou digite o número da reserva.</p>
         <div class="ws-f"><label for="wi-cod">Número da reserva</label><div class="ws-busca"><input id="wi-cod" value="" placeholder="Ex.: WK2A7C" maxlength="6" autocomplete="off" autocapitalize="characters"${this.erroBusca ? ' aria-invalid="true"' : ''}><button class="ws-mini ok">Abrir</button></div>
@@ -532,7 +524,7 @@ class WakeInstrutorTeste extends HTMLElement {
       ${msg ? `<p class="ws-aviso ok" role="status">${esc(msg)}</p>` : ''}
       ${r ? this.ficha(r, db.reservas.filter((x) => x.codigo === r.codigo)) : ''}
       <div class="ws-f"><label for="wi-dia">Dia</label><select id="wi-dia">${datas.map((d) => { const x = nomeDia(d); return `<option value="${d}"${d === this.dia ? ' selected' : ''}>${x.longo}, ${x.dia} ${x.mes}${d === hoje ? ' (hoje)' : ''}</option>`; }).join('')}</select></div>
-      <p class="ws-res"><span>Faltam chegar: <strong>${n('')}</strong></span><span>Chegaram: <strong>${n('chegou')}</strong></span><span>Na água: <strong>${n('agua')}</strong></span><span>Concluídos: <strong>${n('fim')}</strong></span></p>
+      <p class="ws-res"><span>Faltam chegar: <strong>${n('')}</strong></span><span>Chegaram: <strong>${n('chegou')}</strong></span></p>
       ${at.length ? `<div class="ws-ag">${horasDoDia(c).filter((h) => at.some((x) => x.hora === h)).map((h) => { const g = at.filter((x) => x.hora === h); return `<section><header><strong>${faixa(h)}</strong><span>${g[0].tipo === 'solo' ? 'Hora exclusiva' : `${g.length} de ${c.vagas} pessoas`}</span></header>${g.map((x) => { const k = x.ck || ''; return `<article><div><strong>${esc(x.nome)}</strong> <span class="ws-st ck-${k || 'nao'}">${ETAPAS[k]}</span><br><small>${esc(x.codigo)}${x.resp_nome ? ' · Menor de idade' : ''}</small></div><div><button type="button" class="ws-mini${k === '' ? ' ok' : ''}" data-ficha="${esc(x.id)}">${k === '' ? 'Fazer check-in' : 'Abrir'}</button></div></article>`; }).join('')}</section>`; }).join('')}</div>` : '<p class="ws-p">Nenhuma reserva neste dia.</p>'}
     </div>`;
     const on = (q, ev, fn) => this.querySelectorAll(q).forEach((b) => b.addEventListener(ev, (e) => fn(b, e)));
@@ -541,16 +533,15 @@ class WakeInstrutorTeste extends HTMLElement {
     on('#wi-dia', 'change', (s) => { this.dia = s.value; this.id_ = ''; this.pintar(); $(this, '#wi-dia').focus(); });
     on('[data-ficha]', 'click', (b) => { this.abrirFicha(ler().reservas.find((x) => x.id === b.dataset.ficha)); this.erroBusca = ''; rever(); });
     on('[data-fechar]', 'click', () => { this.id_ = ''; this.pintar(); });
-    on('[data-item]', 'change', (i) => { this.lista[i.dataset.item] = i.checked; });
+    on('[data-item]', 'change', (i) => { this.lista[i.dataset.item] = i.checked; if (this.erroFicha && ![...this.querySelectorAll('[data-item]')].some((x) => !x.checked)) { this.erroFicha = ''; $(this, '.ws-ficha .ws-e')?.remove(); } });
     on('[data-chegou]', 'click', (b) => {
       if (!b.dataset.chegou.split(',').every((k) => this.lista[k])) { this.erroFicha = 'Confira e marque todos os itens antes de confirmar.'; this.pintar(); $(this, '[data-item]:not(:checked)').focus(); return; }
       this.mudar(r.id, 'chegou', `Check-in feito: ${r.nome}.`);
     });
-    on('[data-muda]', 'click', (b) => this.mudar(r.id, b.dataset.muda, { agua: `${r.nome} está na água.`, fim: `Sessão encerrada: ${r.nome}.`, faltou: `${r.nome} marcado como não veio.` }[b.dataset.muda]));
     on('[data-desfaz]', 'click', () => {
       const d = ler(), x = d.reservas.find((y) => y.id === r.id), h = (x.hist || []).pop();
       if (h) { x.ck = h.ck; x.ck_em = h.em; gravar(d); }
-      this.lista = {}; this.pintar('Último passo desfeito.');
+      this.lista = {}; this.pintar('Check-in desfeito.');
     });
     if (foco) rever();
   }

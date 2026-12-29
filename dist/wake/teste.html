@@ -153,7 +153,10 @@
     .ws-ficha { border: 2px solid var(--ink); scroll-margin-top: 16px; }
     .ws-ficha h3:focus { outline: none; }
     .ws-ftop { display: flex; justify-content: space-between; align-items: center; margin-bottom: -10px; }
-    .ws-etapa { font-weight: 600; }
+    .ws-ficha .ws-quando { font-size: 18px; font-weight: 700; margin-top: -8px; }
+    .ws-ficha .ws-feito { background: var(--verde); color: #fff; border-radius: 14px; padding: 16px; text-align: center; font-family: var(--d); font-weight: 700; font-size: 24px; text-transform: uppercase; }
+    .ws-assina { background: #E4F1E1; border-radius: 14px; padding: 14px 16px; }
+    .ws-assina p { font-size: 15px; color: #274A24; margin-top: 2px; }
     @media (max-width: 420px) { .ws-2 { grid-template-columns: 1fr; } .tt { padding-inline: 16px; } }
   </style>
 </head>
@@ -172,7 +175,7 @@
     <section id="aba-instrutor" hidden></section>
     <noscript>Para testar a reserva, ative o JavaScript do navegador.</noscript>
   </main>
-  <script type="module" src="/wake/teste-sessao.js?v=20261228-3"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261229-1"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');
@@ -197,7 +200,7 @@
       peloLink();
       document.getElementById('tt-reset').addEventListener('click', function () {
         if (!confirm('Apagar os dados de teste deste aparelho e recomeçar?')) return;
-        try { localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
+        try { localStorage.removeItem('pnmt_wake_demo_v4'); localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
         history.replaceState(null, '', location.pathname); location.reload();
       });
     })();
