@@ -328,16 +328,11 @@
     const g = adminData?.general || {};
     const vid = config.videoId || config.youtubeId || 'ncTJbHQNq6M';
     const heroTitles = g.heroTitles || [
-      'MAIOR COMPLEXO',
+      'MAIOR PARQUE',
       'MULTIEVENTOS',
       'DA AMÉRICA LATINA.',
     ];
-    const heroTexts = g.heroTexts || [
-      'NO CENTRO GEODÉSICO DA',
-      'AMÉRICA DO SUL, UM PARQUE',
-      'CONSTRUÍDO PARA RECEBER O',
-      'BRASIL E O MUNDO.',
-    ];
+    const heroTexts = [];
     const areaTotal = g.areaTotal || '500';
     const areaUnit = g.areaUnit || 'HECTARES';
     const areaText = g.areaText || 'ENTRE LAGOS,<br>CONSTRUÇÃO<br>E ACESSOS';
@@ -366,9 +361,9 @@
     <h1 class="reference-hero-title">
       ${heroTitles.map((t) => `<span>${esc(t)}</span>`).join('\n      ')}
     </h1>
-    <p class="reference-hero-text">
+    ${heroTexts.length ? `<p class="reference-hero-text">
       ${heroTexts.map((t) => `<span>${esc(t)}</span>`).join('\n      ')}
-    </p>
+    </p>` : ''}
   </section>
   <section class="reference-facts" aria-label="Área e localização"><div class="reference-area"><span>ÁREA TOTAL:</span><strong>${esc(areaTotal)}</strong><small>${esc(areaUnit)}</small></div><p class="reference-area-text">${areaText}</p><div class="reference-address"><svg viewBox="0 0 30 38" width="34" height="43" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 35S3 21 3 13a12 12 0 0 1 24 0c0 8-12 22-12 22Z"/><circle cx="15" cy="13" r="4"/></svg><p>${address}</p></div></section>
   <section class="reference-spaces" aria-label="Espaços do parque"><h2><strong>Cada espaço</strong> nasce com <strong>um propósito.</strong></h2><p>Conheça os espaços do parque</p>${referenceFilters()}<div class="reference-carousel" role="region" aria-roledescription="carousel" aria-label="Carrossel de espaços do complexo"><button class="reference-carousel-arrow" data-action="spaces-previous" aria-label="Espaços anteriores">‹</button><div class="reference-carousel-window" id="reference-space-window" tabindex="0" aria-label="Navegue pelos espaços com as setas do teclado ou deslizando"><div class="reference-space-track">${referenceCards(state.homeSpaceGroup)}</div></div><button class="reference-carousel-arrow" data-action="spaces-next" aria-label="Próximos espaços">›</button></div></section>

@@ -16,16 +16,11 @@
       general: {
         videoId: cfg.videoId || cfg.youtubeId || 'ZAVSkNOk-bY',
         heroTitles: [
-          'MAIOR COMPLEXO',
+          'MAIOR PARQUE',
           'MULTIEVENTOS',
           'DA AMÉRICA LATINA.',
         ],
-        heroTexts: [
-          'NO CENTRO GEODÉSICO DA',
-          'AMÉRICA DO SUL, UM PARQUE',
-          'CONSTRUÍDO PARA RECEBER O',
-          'BRASIL E O MUNDO.',
-        ],
+        heroTexts: [],
         areaTotal: '500',
         areaUnit: 'HECTARES',
         areaText: 'ENTRE LAGOS,<br>CONSTRUÇÃO<br>E ACESSOS',
