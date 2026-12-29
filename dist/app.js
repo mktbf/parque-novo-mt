@@ -327,11 +327,11 @@
   function home() {
     const g = adminData?.general || {};
     const vid = config.videoId || config.youtubeId || 'ncTJbHQNq6M';
-    const heroTitles = g.heroTitles || [
+    const heroTitles = (g.heroTitles || [
       'MAIOR PARQUE',
       'MULTIEVENTOS',
       'DA AMÉRICA LATINA.',
-    ];
+    ]).map((t) => (String(t).trim().toUpperCase() === 'MAIOR COMPLEXO' ? 'MAIOR PARQUE' : t));
     const heroTexts = [];
     const areaTotal = g.areaTotal || '500';
     const areaUnit = g.areaUnit || 'HECTARES';
