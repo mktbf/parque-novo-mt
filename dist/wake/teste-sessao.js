@@ -3,7 +3,7 @@
 // Não fala com o banco do parque nem com o Asaas: o pagamento é simulado.
 import {
   soDigitos, cpfValido, formatarCPF, mascararCPF, formatarWhats, formatarBRL,
-  normalizaNome, agoraCuiaba, idadeEm, proximasDatas, formatarDataCurta, AVISO_PRIVACIDADE,
+  normalizaNome, agoraCuiaba, idadeEm, proximasDatas, formatarDataCurta,
 } from './store.js?v=20261228-3';
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
@@ -12,6 +12,14 @@ import { qrcode } from './qrcode.js?v=1';
 const DEMO = new URLSearchParams(location.search).has('exemplo');
 export const CHAVE = DEMO ? 'pnmt_wake_exemplo_v6' : 'pnmt_wake_v6';
 const TERMO_VERSAO = '2.0 (29/12/2026)';
+const PRIV_VERSAO = '1.0 (30/12/2026)';
+const PRIV = [
+  ['O que pedimos', 'Nome completo, CPF, data de nascimento, WhatsApp e e-mail. Para menor de 18 anos, também o nome, o CPF e o parentesco do responsável legal.'],
+  ['Para que servem', 'Fazer a sua reserva, identificar você no check-in, avisar sobre a sua sessão e preencher o termo de conhecimento de risco.'],
+  ['Quem recebe', 'O Parque Novo Mato Grosso e a equipe que opera o Wake Park. Não vendemos seus dados nem repassamos para propaganda de terceiros.'],
+  ['Por quanto tempo', 'Pelo tempo necessário para a reserva, a segurança da atividade e as obrigações legais.'],
+  ['Seus direitos', 'Você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail comunicacao@parquenovomt.com (Lei 13.709/2018).'],
+];
 // Termo de conhecimento de risco do Cable Park (texto da operação do Wake Park, versão 2.0 de 29/12/2026).
 // O mesmo texto vale para o aceite no site e para o termo impresso. Cada item: [título, texto, lista].
 const TERMO = [
@@ -128,7 +136,7 @@ function codigo(db) {
   return c;
 }
 
-const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '' }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, forma: 'pix', codigo: '', n: 1, eu: true, grupo: [] });
+const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '', lgpd: false }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, forma: 'pix', codigo: '', n: 1, eu: true, grupo: [] });
 const sessaoNova = { tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, n: 1, eu: true, grupo: [] };
 const nomeTipo = (t) => (t === 'solo' ? 'Hora exclusiva' : 'Hora compartilhada');
 const pessoas = (n) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
@@ -151,7 +159,8 @@ class WakeSessaoTeste extends HTMLElement {
   ehMinha(db, data, hora) { return db.reservas.some((r) => r.cpf && r.cpf === soDigitos(this.s.cpf) && r.data === data && r.hora === hora && r.status !== 'cancelada'); }
   ehMenor(p) { const i = idadeEm(p.nascimento, agoraCuiaba().dataISO); return i !== null && i < 18; }
   // Quem anda: a pessoa do cadastro (se marcou) e as outras da reserva
-  get euAndo() { return this.s.n === 1 || this.s.eu; }
+  get euAndo() { return this.s.eu; }
+  get pedeQuem() { return this.s.n > 1 || !this.s.eu; }
   get outros() { const s = this.s, k = s.n - (this.euAndo ? 1 : 0); if (s.grupo.length < k) s.grupo = [...s.grupo, ...Array.from({ length: k - s.grupo.length }, novaPessoa)]; return s.grupo.slice(0, k); }
   respPadrao(p) { return this.ehMenor(p) ? p.resp_nome : p.nome; }
   andam(p = this.pessoa) {
@@ -164,9 +173,9 @@ class WakeSessaoTeste extends HTMLElement {
   pintar(foco) {
     if (this.s.tela === 'pronto' && !ler().reservas.some((r) => r.codigo === this.s.codigo && r.status !== 'cancelada')) Object.assign(this.s, sessaoNova, { tela: 'sessao', msg: 'Sua reserva foi cancelada pela equipe. Escolha outro horário.' });
     const T = { cpf: this.tCpf, cadastro: this.tCadastro, sessao: this.tSessao, quem: this.tQuem, termo: this.tTermo, pagamento: this.tPagamento, asaas: this.tAsaas, pronto: this.tPronto };
-    const ordem = ['cadastro', 'sessao', ...(this.s.n > 1 ? ['quem'] : []), 'termo', 'pagamento'];
+    const ordem = ['cadastro', 'sessao', ...(this.pedeQuem ? ['quem'] : []), 'termo', 'pagamento'];
     const n = ordem.indexOf(this.s.tela === 'asaas' ? 'pagamento' : this.s.tela) + 1;
-    const nomes = ordem.map((x) => ({ cadastro: 'Cadastro', sessao: 'Sessão', quem: 'Grupo', termo: 'Termo', pagamento: 'Pagamento' }[x]));
+    const nomes = ordem.map((x) => ({ cadastro: 'Cadastro', sessao: 'Sessão', quem: this.s.n > 1 ? 'Grupo' : 'Quem anda', termo: 'Termo', pagamento: 'Pagamento' }[x]));
     const passos = n ? `<ol class="ws-passos" aria-label="Etapas da reserva">${nomes.map((x, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'ok' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}><span>${i + 1}</span>${x}</li>`).join('')}</ol>` : '';
     this.innerHTML = `<div class="${{ cpf: 'wk-home', pronto: 'ws ws-fim', sessao: 'ws ws-largo' }[this.s.tela] || 'ws'}">${passos}${T[this.s.tela].call(this)}</div>`;
     this.ligar();
@@ -213,11 +222,11 @@ class WakeSessaoTeste extends HTMLElement {
     const f = this.s.f, menor = this.ehMenor(f), do_ = menor ? ' do responsável' : '', e = this.s.erros.resp_parentesco;
     return `
       <h2>Seu cadastro</h2>
-      <p class="ws-p">Você preenche uma vez só. Nas próximas, basta o CPF.</p>
+      <p class="ws-p">É o cadastro de quem faz a reserva. Você preenche uma vez só e, nas próximas, basta o CPF. Quem vai andar você informa na hora de reservar.</p>
       ${this.s.msg ? `<p class="ws-aviso">${esc(this.s.msg)}</p>` : ''}
       ${DEMO ? '<div class="ws-ex"><span>Preencher com exemplo:</span><button type="button" data-ex="adulto">Adulto</button><button type="button" data-ex="menor">Menor de idade</button></div>' : ''}
       <form class="ws-card" data-form="cadastro" novalidate>
-        ${this.campo('nome', 'Nome completo de quem vai andar', f.nome, 'autocomplete="off"')}
+        ${this.campo('nome', 'Seu nome completo', f.nome, 'autocomplete="off"')}
         <div class="ws-2">
           ${this.campo('cpf', 'CPF', formatarCPF(f.cpf), 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"')}
           ${this.campo('nascimento', 'Nascimento', f.nascimento, `type="date" max="${agoraCuiaba().dataISO}"`)}
@@ -231,7 +240,11 @@ class WakeSessaoTeste extends HTMLElement {
           </div></fieldset>` : ''}
         ${this.campo('whatsapp', `WhatsApp${do_}`, formatarWhats(f.whatsapp), 'type="tel" inputmode="tel" maxlength="15" placeholder="(65) 99999-9999" autocomplete="off"')}
         ${this.campo('email', `E-mail${do_}`, f.email, 'type="email" placeholder="nome@email.com" autocomplete="off"')}
-        <details><summary>Como usamos seus dados</summary><div>${esc(AVISO_PRIVACIDADE)}</div></details>
+        <fieldset class="ws-aceites"><legend>Uso dos seus dados</legend>
+        <div class="ws-termo ws-priv" tabindex="0" role="region" aria-label="Como usamos seus dados">${PRIV.map(([t, x]) => `<p><b>${t}:</b> ${x}</p>`).join('')}</div>
+        <label class="ws-ck"><input type="checkbox" name="lgpd"${f.lgpd ? ' checked' : ''}${this.s.erros.lgpd ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o uso dos meus dados.</strong>${menor ? ' Sou o responsável legal e aceito também pelo menor.' : ''}</span></label>
+        ${this.s.erros.lgpd ? `<span class="ws-e" role="alert">${esc(this.s.erros.lgpd)}</span>` : ''}
+        </fieldset>
         <button class="ws-b">Salvar e escolher a sessão</button>
         <button type="button" class="ws-link" data-ir="cpf">Voltar</button>
       </form>`;
@@ -256,6 +269,7 @@ class WakeSessaoTeste extends HTMLElement {
       <p class="ws-p ws-obs"><strong>Obs.:</strong> ${OBS}</p>
       ${s.tipo ? `<div class="ws-qtd"><div><strong id="ws-qtd-t">Quantas pessoas vão andar?</strong><small>${s.tipo === 'solo' ? `Até ${c.vagas}. Vocês dividem a hora como quiserem.` : 'Cada pessoa ocupa uma vaga e anda 20 min.'}</small></div>
         <div class="ws-step" role="group" aria-labelledby="ws-qtd-t"><button type="button" data-n="-1" aria-label="Menos uma pessoa"${s.n > 1 ? '' : ' disabled'}>−</button><output aria-live="polite">${s.n}</output><button type="button" data-n="1" aria-label="Mais uma pessoa"${s.n < c.vagas ? '' : ' disabled'}>+</button></div></div>
+        ${s.n === 1 ? `<label class="ws-ck ws-eu"><input type="checkbox" name="eu"${s.eu ? ' checked' : ''}><span><strong>Sou eu quem vai andar</strong><small>${s.eu ? 'Desmarque se a reserva é para outra pessoa, como um filho.' : 'A reserva é para outra pessoa. Você informa os dados dela no próximo passo.'}</small></span></label>` : ''}
       <h3>Escolha o dia</h3>
       <div class="ws-dias">${datas.map((d) => { const x = nomeDia(d), ok = horasDoDia(c).some((h) => cabe(db, d, h, s.tipo, s.n)); return `<button type="button" data-dia="${d}" class="${s.data === d ? 'on' : ''}" aria-pressed="${s.data === d}"${ok ? '' : ' disabled'}><span>${x.longo}</span><strong>${x.dia} ${x.mes}</strong></button>`; }).join('')}</div>` : '<p class="ws-p">Escolha uma das opções para ver os dias e horários.</p>'}
       ${s.tipo && s.data ? `<h3>Horários de ${dia.longo.toLowerCase()}, ${dia.dia} ${dia.mes}</h3>
@@ -286,7 +300,7 @@ class WakeSessaoTeste extends HTMLElement {
       </form>
       ${n ? `<dl>${k.desc ? `<div><dt>Subtotal</dt><dd>${formatarBRL(k.sub)}</dd></div><div><dt>Desconto</dt><dd>− ${formatarBRL(k.desc)}</dd></div>` : ''}<div class="tot"><dt>Total</dt><dd>${formatarBRL(k.total)}</dd></div></dl>
       <p>A confirmação vai para ${esc(p.email)} e ${esc(formatarWhats(p.whatsapp))}.</p>` : ''}
-      <button type="button" class="ws-b" data-termo${n ? '' : ' disabled'}>${s.n > 1 ? 'Continuar: quem vai andar' : 'Continuar para o termo'}</button>
+      <button type="button" class="ws-b" data-termo${n ? '' : ' disabled'}>${this.pedeQuem ? 'Continuar: quem vai andar' : 'Continuar para o termo'}</button>
       ${n ? '' : '<p class="c">Escolha um horário para continuar.</p>'}
     </section>`;
   }
@@ -301,7 +315,7 @@ class WakeSessaoTeste extends HTMLElement {
       ${DEMO ? '<div class="ws-ex"><span>Preencher com exemplo:</span><button type="button" data-exg>Família de exemplo</button></div>' : ''}
       <form class="ws-card" data-form="quem" novalidate>
         <label class="ws-ck ws-eu"><input type="checkbox" name="eu"${s.eu ? ' checked' : ''}><span><strong>${esc(p.nome)}</strong><small>${s.eu ? 'Vai andar. Desmarque se a reserva é só para outras pessoas.' : 'Não vai andar. Só está fazendo a reserva.'}</small></span></label>
-        ${outros.map((g, i) => { const menor = this.ehMenor(g); return `<fieldset class="ws-gente"><legend>Pessoa ${i + (s.eu ? 2 : 1)}</legend>
+        ${outros.map((g, i) => { const menor = this.ehMenor(g); return `<fieldset class="ws-gente"><legend>${s.n === 1 ? 'Quem vai andar' : `Pessoa ${i + (s.eu ? 2 : 1)}`}</legend>
           ${this.campo(`g${i}_nome`, 'Nome completo', g.nome, `data-g="${i}" data-k="nome" autocomplete="off"`)}
           <div class="ws-2">
             ${this.campo(`g${i}_nascimento`, 'Nascimento', g.nascimento, `data-g="${i}" data-k="nascimento" type="date" max="${agoraCuiaba().dataISO}"`)}
@@ -345,10 +359,10 @@ class WakeSessaoTeste extends HTMLElement {
   }
 
   tTermo() {
-    const p = this.pessoa, s = this.s, gente = this.andam(p), grupo = gente.length > 1, menor = !grupo && !!gente[0].resp_nome, temMenor = gente.some((g) => g.resp_nome);
+    const p = this.pessoa, s = this.s, gente = this.andam(p), grupo = gente.length > 1, menor = !grupo && !!gente[0].resp_nome, temMenor = gente.some((g) => g.resp_nome), outro = !grupo && !menor && !gente[0].eu, euVou = gente.some((g) => g.eu);
     return `
       <h2>Termo de conhecimento de risco</h2>
-      <p class="ws-p">${menor ? `${esc(um(gente[0].resp_nome))}, leia o termo antes de reservar para ${esc(um(gente[0].nome))}.` : grupo ? `${esc(um(p.nome))}, leia o termo e passe as regras para quem vai com você: ${lista(gente.filter((g) => !g.eu).map((g) => esc(um(g.nome))))}.` : `${esc(um(p.nome))}, leia o termo antes de entrar na água.`}</p>
+      <p class="ws-p">${menor ? `${esc(um(gente[0].resp_nome))}, leia o termo antes de reservar para ${esc(um(gente[0].nome))}.` : grupo ? `${esc(um(p.nome))}, leia o termo e passe as regras para quem vai com você: ${lista(gente.filter((g) => !g.eu).map((g) => esc(um(g.nome))))}.` : outro ? `${esc(um(p.nome))}, leia o termo e passe as regras para ${esc(um(gente[0].nome))}.` : `${esc(um(p.nome))}, leia o termo antes de entrar na água.`}</p>
       <form class="ws-card" data-form="termo" novalidate>
         <h3>Cable Park, Lago 2D</h3>
         <div class="ws-termo" tabindex="0" role="region" aria-label="Texto do termo de conhecimento de risco">
@@ -357,16 +371,15 @@ class WakeSessaoTeste extends HTMLElement {
         </div>
         <p class="ws-nota">Role o quadro para ler o termo inteiro. Versão ${TERMO_VERSAO}.</p>
         <fieldset class="ws-aceites"><legend>Seus aceites</legend>
-        <label class="ws-ck"><input type="checkbox" name="li"${s.li ? ' checked' : ''}${s.erros.li ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o termo de conhecimento de risco.</strong>${menor ? ' Autorizo a participação do menor e expliquei a ele os riscos e as regras.' : grupo ? ' Vou passar as regras para o grupo.' : ''}</span></label>
+        <label class="ws-ck"><input type="checkbox" name="li"${s.li ? ' checked' : ''}${s.erros.li ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o termo de conhecimento de risco.</strong>${menor ? ' Autorizo a participação do menor e expliquei a ele os riscos e as regras.' : grupo ? ' Vou passar as regras para o grupo.' : outro ? ' Vou passar as regras para quem vai andar.' : ''}</span></label>
         ${s.erros.li ? `<span class="ws-e" role="alert">${esc(s.erros.li)}</span>` : ''}
-        <label class="ws-ck"><input type="checkbox" name="dados"${s.dados ? ' checked' : ''}${s.erros.dados ? ' aria-invalid="true"' : ''}><span><strong>Autorizo o uso dos dados (item 11).</strong> Somente para cadastro, segurança, atendimento de emergência, seguro e obrigações legais.${grupo ? ' Informei os dados das outras pessoas com a autorização delas.' : ''}</span></label>
+        <label class="ws-ck"><input type="checkbox" name="dados"${s.dados ? ' checked' : ''}${s.erros.dados ? ' aria-invalid="true"' : ''}><span><strong>Autorizo o uso dos dados (item 11).</strong> Somente para cadastro, segurança, atendimento de emergência, seguro e obrigações legais.${grupo ? ' Informei os dados das outras pessoas com a autorização delas.' : outro ? ' Informei os dados de quem vai andar com a autorização dele.' : ''}</span></label>
         ${s.erros.dados ? `<span class="ws-e" role="alert">${esc(s.erros.dados)}</span>` : ''}
-        <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}><span><strong>Autorizo o uso de imagem (item 12).</strong> Opcional, não impede a participação.${grupo ? ' Vale para você. As outras pessoas marcam no termo impresso.' : ''}</span></label>
+        ${euVou ? `<label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}><span><strong>Autorizo o uso de imagem (item 12).</strong> Opcional, não impede a participação.${grupo ? ' Vale para você. As outras pessoas marcam no termo impresso.' : ''}</span></label>` : '<p class="ws-nota">O uso de imagem (item 12) é opcional. Cada pessoa marca no termo impresso, na chegada.</p>'}
         </fieldset>
-        <details><summary>Como usamos seus dados</summary><div>${esc(AVISO_PRIVACIDADE)}</div></details>
-        <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>O aceite aqui vale como "li e aceito". ${menor ? `${esc(gente[0].resp_nome)} assina o termo impresso no check-in, antes de ${esc(um(gente[0].nome))} entrar na água. O termo já vem com os dados dos dois.` : grupo ? `No check-in, cada pessoa recebe o termo impresso com o nome e os dados dela. Cada adulto assina o seu.${temMenor ? ' Pelos menores, assina o responsável.' : ''}` : 'No check-in, você recebe o termo impresso com seu nome e seus dados e assina antes de entrar na água.'} A ficha de saúde e o contato de emergência são preenchidos na hora.</p></div>
+        <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>O aceite aqui vale como "li e aceito". ${menor ? `${esc(gente[0].resp_nome)} assina o termo impresso no check-in, antes de ${esc(um(gente[0].nome))} entrar na água. O termo já vem com os dados dos dois.` : grupo ? `No check-in, cada pessoa recebe o termo impresso com o nome e os dados dela. Cada adulto assina o seu.${temMenor ? ' Pelos menores, assina o responsável.' : ''}` : outro ? `No check-in, ${esc(um(gente[0].nome))} recebe o termo impresso com o nome e os dados e assina antes de entrar na água.` : 'No check-in, você recebe o termo impresso com seu nome e seus dados e assina antes de entrar na água.'} A ficha de saúde e o contato de emergência são preenchidos na hora.</p></div>
         <button class="ws-b">Ir para o pagamento</button>
-        <button type="button" class="ws-link" data-ir="${grupo ? 'quem' : 'sessao'}">${grupo ? 'Voltar' : 'Voltar e mudar o horário'}</button>
+        <button type="button" class="ws-link" data-ir="${this.pedeQuem ? 'quem' : 'sessao'}">${this.pedeQuem ? 'Voltar' : 'Voltar e mudar o horário'}</button>
       </form>`;
   }
 
@@ -439,6 +452,7 @@ class WakeSessaoTeste extends HTMLElement {
       else if (soDigitos(f.resp_cpf) === soDigitos(f.cpf)) e.resp_cpf = 'Use o CPF do responsável, não o do menor.';
       if (!f.resp_parentesco) e.resp_parentesco = 'Selecione o parentesco.';
     }
+    if (!f.lgpd) e.lgpd = 'Marque que você leu e aceita o uso dos seus dados.';
     return e;
   }
 
@@ -451,7 +465,7 @@ class WakeSessaoTeste extends HTMLElement {
     const c = codigo(db);
     let q = 0;
     // Uma linha por pessoa em cada hora. Na hora exclusiva o valor fica na primeira pessoa.
-    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, resp_tel: g.resp_tel, tel: g.tel, email: g.email, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: g.eu || gente.length === 1 ? s.imagem : null })));
+    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, resp_tel: g.resp_tel, tel: g.tel, email: g.email, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: g.eu ? s.imagem : null })));
     gravar(db);
     this.ir('pronto', { codigo: c });
   }
@@ -462,6 +476,7 @@ class WakeSessaoTeste extends HTMLElement {
     on('[data-form="cpf"]', 'submit', (_, e) => {
       e.preventDefault();
       if (!cpfValido(s.cpf)) return this.erro({ cpf: 'CPF inválido. Confira os números.' });
+      if (this.pessoa && this.pessoa.aceite_dados?.versao !== PRIV_VERSAO) { s.f = { ...vazio().f, ...this.pessoa, lgpd: false }; return this.ir('cadastro', { msg: 'Confira seus dados e aceite o uso dos dados para continuar.' }); }
       if (this.pessoa) return this.ir('sessao', { ...sessaoNova });
       s.f = { ...vazio().f, cpf: soDigitos(s.cpf) };
       this.ir('cadastro', { msg: 'Não achamos cadastro com esse CPF. Preencha abaixo, é rápido.' });
@@ -504,7 +519,7 @@ class WakeSessaoTeste extends HTMLElement {
       if (n === 1) s.eu = true;
       this.pintar(false); ($(this, `[data-n="${b.dataset.n}"]:not(:disabled)`) || $(this, '[data-n]:not(:disabled)'))?.focus({ preventScroll: true });
     });
-    on('input[type=checkbox]', 'change', (i) => { s[i.name] = i.checked; if (i.name === 'eu') { s.erros = {}; return this.manter('[name=eu]'); } if (s.erros[i.name]) { delete s.erros[i.name]; this.manter(`[name=${i.name}]`); } });
+    on('input[type=checkbox]', 'change', (i) => { alvo[i.name] = i.checked; if (i.name === 'eu') { s.erros = {}; return this.manter('[name=eu]'); } if (s.erros[i.name]) { delete s.erros[i.name]; this.manter(`[name=${i.name}]`); } });
     on('[data-ex]', 'click', (b) => { s.f = { ...vazio().f, ...EXEMPLO[b.dataset.ex] }; s.erros = {}; this.pintar(false); });
     on('[data-form="cadastro"]', 'submit', (_, e) => {
       e.preventDefault();
@@ -512,10 +527,13 @@ class WakeSessaoTeste extends HTMLElement {
       if (Object.keys(er).length) return this.erro(er);
       const db = ler(), cpf = soDigitos(s.f.cpf), f = { ...s.f, cpf, nome: s.f.nome.trim(), email: s.f.email.trim(), resp_nome: s.f.resp_nome.trim() };
       if (!this.ehMenor(f)) Object.assign(f, { resp_nome: '', resp_cpf: '', resp_parentesco: '' });
+      const ja = db.pessoas[cpf]?.aceite_dados;
+      f.aceite_dados = ja && ja.versao === PRIV_VERSAO ? ja : { versao: PRIV_VERSAO, em: new Date().toISOString() };
+      delete f.lgpd;
       db.pessoas[cpf] = f; gravar(db);
       this.ir('sessao', soDigitos(s.cpf) === cpf ? { cpf, li: false, dados: false } : { ...sessaoNova, cpf });
     });
-    on('[data-editar]', 'click', () => { s.f = { ...this.pessoa }; this.ir('cadastro'); });
+    on('[data-editar]', 'click', () => { s.f = { ...this.pessoa, lgpd: this.pessoa.aceite_dados?.versao === PRIV_VERSAO }; this.ir('cadastro'); });
     on('[data-tipo]', 'click', (b) => { s.tipo = b.dataset.tipo; s.msg = ''; this.manter(`[data-tipo="${s.tipo}"]`); });
     on('[data-dia]', 'click', (b) => { s.data = b.dataset.dia; this.manter(`[data-dia="${s.data}"]`); });
     on('[data-hora]', 'click', (b) => {
@@ -537,7 +555,7 @@ class WakeSessaoTeste extends HTMLElement {
     });
     on('#ws-cupom', 'input', (i) => { if (s.cupomOk) { Object.assign(s, { cupomOk: false, cupomMsg: '' }); this.manter('#ws-cupom'); } });
     on('[data-ver]', 'click', (b) => this.ir('pronto', { codigo: b.dataset.ver }));
-    on('[data-termo]', 'click', () => this.ir(s.n > 1 ? 'quem' : 'termo'));
+    on('[data-termo]', 'click', () => this.ir(this.pedeQuem ? 'quem' : 'termo'));
     on('[data-form="termo"]', 'submit', (_, e) => {
       e.preventDefault();
       const er = {};
