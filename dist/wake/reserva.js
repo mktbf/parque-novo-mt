@@ -168,29 +168,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .wk-hd h2,.wk-step-t,.wk-btn{font-weight:600}
 @media print{.l2{display:none}}
 
-.wk-arte{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,62%) 1fr;min-height:440px;border-radius:4px;background:#0D2B4D;color:#fff;box-shadow:0 18px 44px rgba(13,43,77,.18)}
-.wk-arte>img{position:absolute;inset:0 0 0 38%;width:62%;height:100%;object-fit:cover;object-position:28% 22%}
-.wk-arte-t{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:52px 15% 52px 56px;background:#0D2B4D;clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
-.wk-arte-t::after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:#58B947}
+.wk-arte{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:540px;border-radius:4px;background:#0D2B4D;color:#fff;box-shadow:0 18px 44px rgba(13,43,77,.22)}
+.wk-arte>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.wk-arte::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(9,30,56,.94) 0%,rgba(9,30,56,.78) 30%,rgba(9,30,56,.18) 58%,rgba(9,30,56,0) 72%),linear-gradient(0deg,rgba(9,30,56,.55) 0%,rgba(9,30,56,0) 38%)}
+.wk-arte-t{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:56px 56px 52px;max-width:820px}
 .wk-arte .wk-ey{color:#8FDB80}
 .wk-arte .wk-ey::before{background:#58B947}
-.wk-arte h2{margin:0;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(52px,7vw,96px);line-height:.88;letter-spacing:-.5px;text-transform:uppercase;color:#fff}
-.wk-arte h2 em{display:block;font-style:normal;color:#58B947}
-.wk-arte p{margin:0;max-width:440px;font-size:19px;line-height:1.4;color:#E4EBF2}
-.wk-arte-a{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:8px}
-.wk-arte-a a{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 34px;background:#58B947;color:#0D2B4D;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.wk-arte h2{margin:0;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(44px,6.2vw,88px);line-height:.9;letter-spacing:-.5px;text-transform:uppercase;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.wk-arte h2 em{display:block;font-style:normal;color:#6FD45C}
+.wk-arte p{margin:0;max-width:440px;font-size:20px;line-height:1.4;color:#F1F5F9;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.wk-arte-a{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:10px}
+.wk-arte-a a{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:72px;padding:0 38px;background:#58B947;color:#0D2B4D;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:28px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 12px 32px rgba(0,0,0,.38);transition:background .15s,transform .15s}
 .wk-arte-a a:hover{background:#6BCB59;transform:translateY(-2px)}
 .wk-arte-a a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.wk-arte-a span{font-size:15px;line-height:1.2;color:#E4EBF2}
-.wk-arte-a span b{display:block;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:30px;line-height:1;color:#fff}
-.wk-arte-s{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #58B947;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;color:#8FDB80}
+.wk-arte-a span{font-size:15px;line-height:1.2;color:#F1F5F9}
+.wk-arte-a span b{display:block;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:32px;line-height:1;color:#fff}
+.wk-arte-s{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:2px solid #6FD45C;border-radius:4px;background:rgba(9,30,56,.55);font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:21px;letter-spacing:1.5px;text-transform:uppercase;color:#8FDB80}
+.wk-arte-i{position:absolute;right:12px;bottom:12px;z-index:2;padding:5px 10px;border-radius:4px;background:rgba(9,30,56,.72);font-size:12px;font-weight:600;color:#fff}
 @media (max-width:820px){
-  .wk-arte{grid-template-columns:1fr;min-height:0}
-  .wk-arte>img{position:static;width:100%;height:210px;object-position:30% 20%}
-  .wk-arte-t{clip-path:none;padding:30px 22px 34px 30px}
+  .wk-arte{display:block;min-height:0}
+  .wk-arte>img{position:static;height:250px;object-position:76% 60%}
+  .wk-arte::before{display:none}
+  .wk-arte-t{padding:28px 22px 34px;max-width:none}
   .wk-arte p{font-size:17px}
   .wk-arte-a{align-self:stretch}
-  .wk-arte-a a{width:100%;padding:0 18px;font-size:24px}
+  .wk-arte-a a{width:100%;padding:0 18px;font-size:25px;min-height:66px}
+  .wk-arte-i{bottom:auto;top:214px}
 }
 @media (prefers-reduced-motion:reduce){.wk-arte-a a{transition:none}.wk-arte-a a:hover{transform:none}}
 @media print{.wk-arte{display:none!important}}`;
@@ -666,8 +669,8 @@ class PnmtWakeReserva extends HTMLElement {
         : ['Reservas indisponíveis no momento', 'Não foi possível carregar os horários. Atualize a página em alguns instantes.'];
       this.root.innerHTML = this.state.fechado
         ? `<style>${CSS}</style><div class="wk"><div class="wk-arte">
-            <img src="/espacos/ft/wake-torres.jpg" alt="Torres e cabo do Wake Park, no Parque Novo Mato Grosso" loading="lazy">
-            <div class="wk-arte-t"><span class="wk-ey">Wake Park · Lago 2D</span><h2>Sua vez <em>na água.</em></h2><p>Logo você escolhe seu horário aqui e vem andar de wake com a gente.</p><span class="wk-arte-s">Reservas em breve</span></div>
+            <img src="/wake/visual/reserva-arte.jpg" alt="Pessoa andando de wakeboard no lago, puxada pelo cabo, no fim da tarde" loading="lazy"><span class="wk-arte-i">Imagem ilustrativa</span>
+            <div class="wk-arte-t"><span class="wk-ey">Wake Park · Lago 2D</span><h2>Wake Park. <em>Reservas em breve.</em></h2><p>Logo você escolhe seu horário aqui e vem andar de wake com a gente.</p></div>
           </div></div>`
         : `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park</span><h3>${t}</h3><p>${p}</p></div></div>`;
       return;
@@ -680,13 +683,13 @@ class PnmtWakeReserva extends HTMLElement {
       : s.voucher
         ? `<div class="wk-card">${this.renderVoucher()}</div>`
         : `<div class="wk-arte">
-            <img src="/espacos/ft/wake-torres.jpg" alt="Torres e cabo do Wake Park, no Parque Novo Mato Grosso" loading="lazy">
+            <img src="/wake/visual/reserva-arte.jpg" alt="Pessoa andando de wakeboard no lago, puxada pelo cabo, no fim da tarde" loading="lazy"><span class="wk-arte-i">Imagem ilustrativa</span>
             <div class="wk-arte-t">
               <span class="wk-ey">Wake Park · Lago 2D</span>
-              <h2>Sua vez <em>na água.</em></h2>
+              <h2>Wake Park aberto. <em>Reserve seu horário.</em></h2>
               <p>Escolha o dia, chame a turma e venha andar de wake com a gente.</p>
               <div class="wk-arte-a">
-                <a href="/reservawake" target="_blank" rel="noopener" aria-label="Reservar meu horário (abre em nova aba)">Reservar meu horário <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a href="/reservawake" target="_blank" rel="noopener" aria-label="Reservar agora (abre em nova aba)">Reservar agora <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
                 ${cfg ? `<span>A partir de <b>${esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, ''))}</b></span>` : ''}
               </div>
             </div>

@@ -435,7 +435,7 @@ function pagina(s, inline){
   const sem = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const chave = ({autodromo:'autodromo',motocross:'motocross',kartodromo:'kartodromo',bmx:'bmx',skate:'skate',wake:'wake',familia:'parque da familia',vila:'vila das nacoes',roda:'roda-gigante',arvore:'arvore da vida',splash:'splash',praca:'praca de alimentacao',arena:'arena show',eventos:'centro de eventos',casa:'casa cuiabana',agroplace:'agroplace',museus:'museu',circo:'circo do futuro',quadras:'quadras de areia'})[s.id] || sem(s.nome);
   const ytv = ((window.PNMT_CONFIG && window.PNMT_CONFIG.videos) || []).filter(v => v && /^[\w-]{11}$/.test(v.id) && sem(v.titulo).includes(chave));
-  const secoes = [['apresentacao','Apresentação'], ['dados','Dados técnicos'], (s.id==='wake'&&!inline)&&['reserva','Reservar'], fotosG.length&&['galeria','Fotos'], ytv.length&&['videos','Vídeos'], ['onde','Onde fica'], evs.length&&['agenda','Agenda'], s.n&&['midia','Na mídia']].filter(Boolean);
+  const secoes = [['apresentacao','Apresentação'], ['dados','Dados técnicos'], (s.id==='wake'&&!inline)&&['reserva','Reservas'], fotosG.length&&['galeria','Fotos'], ytv.length&&['videos','Vídeos'], ['onde','Onde fica'], evs.length&&['agenda','Agenda'], s.n&&['midia','Na mídia']].filter(Boolean);
   const num = id => String(secoes.findIndex(q => q[0]===id) + 1).padStart(2,'0');
   // Cada noticia do espaco abre a mesma noticia na aba Imprensa: acha pela fonte + data, ou pelo titulo; sem par, vai para a Imprensa.
   const linkNoticia = n => {
@@ -485,10 +485,9 @@ function pagina(s, inline){
   
   if($('#bk')) $('#bk').onclick = () => { location.hash = 'espacos'; };
   if(s.id==='wake'&&!inline){
-    import(new URL('../wake/reserva.js?v=wake-20261230-5', import.meta.url).href).catch(()=>{});
-    let wkOk = false;
-    const rv = $('pnmt-wake-reserva'); if(rv) rv.addEventListener('pnmt-wake-estado', e => { const b = $('.wkr'); wkOk = !!(e.detail.aberto || e.detail.equipe); if(b && wkOk) b.innerHTML = 'Reservar meu horário <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:8px;vertical-align:-2px"><path d="M7 17 17 7M8 7h9v9"/></svg>'; });
-    const wb = $('.wkr'); if(wb) wb.onclick = () => { if(wkOk) return void window.open('/reservawake', '_blank', 'noopener'); const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
+    import(new URL('../wake/reserva.js?v=wake-20261230-6', import.meta.url).href).catch(()=>{});
+    const rv = $('pnmt-wake-reserva'); if(rv) rv.addEventListener('pnmt-wake-estado', e => { const b = $('.wkr'); if(b && (e.detail.aberto || e.detail.equipe)) b.innerHTML = 'Reserve seu horário <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:8px;vertical-align:-2px"><path d="M12 5v14M5 12l7 7 7-7"/></svg>'; });
+    const wb = $('.wkr'); if(wb) wb.onclick = () => { const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
   }
   $$('[data-go]').forEach(b => b.onclick = () => inline ? abrirX(S.find(o => o.id===b.dataset.go)) : (location.hash = 'espaco/' + SITE[b.dataset.go]));
   $$('[data-ag]').forEach(b => b.onclick = () => location.hash = 'agenda');
