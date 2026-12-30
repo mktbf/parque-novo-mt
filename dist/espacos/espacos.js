@@ -451,7 +451,7 @@ function pagina(s, inline){
     ${s.capaVideo ? `<video src="${s.capaVideo}" poster="${cover}" autoplay muted loop playsinline></video>` : s.capaFoto ? `<img src="${cover}" alt="${s.nome}">` : x.capa ? `<video src="${V(capaNome(x))}" poster="${VBASE + capaNome(x) + '.jpg'}"${x.capaPos && !x.capaMobile ? ` style="object-position:${x.capaPos}"` : ''} autoplay muted loop playsinline></video>${x.capaIa ? `<span class="ilu cvi">${ILU}</span>` : ''}` : vids.length ? `<video src="${V(vids[0])}" poster="${cover}" autoplay muted loop playsinline></video>` : `<img src="${cover}" alt="${s.nome}">`}
     <div class="wrap"><button class="back" id="bk">${BACK}Voltar ao mapa</button>
       <div><div class="trail"><i></i>${g.nome}</div><h1>${s.nome}</h1>
-        <div class="sub"><p>${s.lead}</p>${s.id==='wake'&&!inline ? '<button class="cta wkr" type="button" style="background:var(--green,#58B947);color:#0D2B4D;border:0;cursor:pointer">Reservas em breve</button>' : ''}<div class="snd"><span class="ln"></span>Role para conhecer</div></div></div></div>
+        <div class="sub"><p>${s.lead}</p>${s.id==='wake'&&!inline ? '<button class="cta wkr" type="button" style="background:var(--green,#58B947);color:#0D2B4D;border:0;cursor:pointer">Reservas em breve</button>' : ''}</div></div></div>
   </section>`}
   <div class="pnav-s"></div><nav class="pnav" aria-label="Nesta página" style="--c:${g.cor}"><div class="wrap">${secoes.map((q,k)=>`<button data-sec="${q[0]}" class="${k?'':'on'}">${q[1]}</button>`).join('')}</div></nav>
   ${stats.length ? `<dl class="qf wrap" style="--c:${g.cor}">${stats.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>` : ''}
