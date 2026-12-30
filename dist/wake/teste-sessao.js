@@ -115,31 +115,39 @@ class WakeSessaoTeste extends HTMLElement {
     const n = { cadastro: 1, sessao: 2, termo: 3, pagamento: 4, asaas: 4 }[this.s.tela];
     const nomes = ['Cadastro', 'Sessão', 'Termo', 'Pagamento'];
     const passos = n ? `<ol class="ws-passos" aria-label="Etapas da reserva">${nomes.map((x, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'ok' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}><span>${i + 1}</span>${x}</li>`).join('')}</ol>` : '';
-    this.innerHTML = `<div class="ws${this.s.tela === 'pronto' ? ' ws-fim' : ''}">${passos}${T[this.s.tela].call(this)}</div>`;
+    this.innerHTML = `<div class="${{ cpf: 'wk-home', pronto: 'ws ws-fim', sessao: 'ws ws-largo' }[this.s.tela] || 'ws'}">${passos}${T[this.s.tela].call(this)}</div>`;
     this.ligar();
     if (foco) { const h = $(this, 'h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } this.scrollIntoView({ block: 'start' }); }
   }
 
   tCpf() {
-    const c = ler().config;
+    const c = ler().config, V = '/wake/visual/';
     return `
-      <p class="ws-ey">Wake Park · Lago 2D</p>
-      <h2 class="ws-t1">Reserve sua hora no lago</h2>
-      <p class="ws-p">Sexta, sábado e domingo, das ${c.inicio}h às ${c.fim}h. Sessão de 1 hora.</p>
-      <dl class="ws-precos">
-        <div><dt>Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas)</dt><dd>${preco(c.preco)} <small>por pessoa</small></dd></div>
-        <div><dt>Sessão de 1 hora só sua</dt><dd>${preco(c.precoSolo)} <small>a confirmar</small></dd></div>
-      </dl>
-      <p class="ws-p"><strong>Obs.:</strong> ${OBS}</p>
-      <form class="ws-card" data-form="cpf" novalidate>
-        <h3>Comece pelo seu CPF</h3>
-        <p class="ws-p">Já tem cadastro? A gente encontra e você vai direto para o horário.</p>
-        ${this.campo('cpf', 'CPF', this.s.cpf, 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"')}
-        <button class="ws-b">Continuar</button>
-        <hr>
-        <strong>Primeira vez aqui?</strong>
-        <button type="button" class="ws-b sec" data-ir="cadastro">Criar meu cadastro</button>
-      </form>`;
+      <section class="wk-hero">
+        <picture><source media="(max-width: 759px)" srcset="${V}hero-celular.jpg"><img src="${V}hero.jpg" alt="Wakeboarder deitado na curva, levantando uma parede de água"></picture>
+        <div class="wk-w"><h2 class="ws-t1">Bora andar de wake</h2>
+        <p>Lago 2D. Sexta, sábado e domingo, das ${c.inicio}h às ${c.fim}h.</p></div>
+      </section>
+      <div class="wk-w wk-sobe"><form class="wk-cpf" data-form="cpf" novalidate>
+        <h3>Garanta sua hora</h3>
+        ${this.campo('cpf', 'Seu CPF', this.s.cpf, 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"')}
+        <button class="ws-b">Escolher horário</button>
+        <button type="button" class="ws-link" data-ir="cadastro">Primeira vez? Faça o cadastro</button>
+      </form></div>
+      <section class="wk-precos">
+        <article><img src="${V}hero-celular.jpg" alt="Rider na curva, levantando água" style="object-position: center 88%"><p class="wk-val"><strong>${preco(c.preco)}</strong><span>por pessoa</span></p><h3>Divida a hora</h3><p>Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas). Cada um na sua vez.</p></article>
+        <article><img src="${V}solo.jpg" alt="Rider sozinho no lago" loading="lazy"><p class="wk-val b"><strong>${preco(c.precoSolo)}</strong><span>a confirmar</span></p><h3>O lago só seu</h3><p>Sessão de 1 hora só sua, sem revezar com ninguém.</p></article>
+      </section>
+      <p class="wk-w wk-obs"><strong>Obs.:</strong> ${OBS}</p>
+      <section class="wk-novo"><div class="wk-w"><h3>Nunca subiu numa prancha? O cabo te puxa.</h3><p>Os equipamentos de iniciante já estão no valor. É só chegar com vontade.</p></div>
+        <div class="wk-seq">${['Rider de cabeça para baixo, com a prancha no alto', 'Rider girando na horizontal', 'Rider voltando com a prancha para a água', 'Rider pronto para o pouso'].map((a, i) => `<div><img src="${V}manobra-${i + 1}.jpg" alt="${a}" loading="lazy"></div>`).join('')}</div>
+        <p class="wk-w wk-prov">Imagens de ação provisórias, até a captação no Lago 2D.</p></section>
+      <section class="wk-passos"><div class="wk-w"><h3>Do celular pra água</h3><ol>
+        ${[['Cadastre-se', 'Uma vez só. Depois, basta o CPF.'], ['Escolha a hora', 'Dividida ou só sua.'], ['Pague', 'Pix ou cartão. O QR Code chega na hora.'], ['Mostre e entre', 'QR Code, termo assinado, colete, capacete, água.']].map(([t, d], i) => `<li><b>${i + 1}</b><strong>${t}</strong><span>${d}</span></li>`).join('')}</ol></div></section>
+      <section class="wk-pico"><img src="${V}lago.jpg" alt="Lago do Wake Park do Parque Novo Mato Grosso no pôr do sol" loading="lazy"><div class="wk-w"><h3>Seu pico é aqui</h3><dl>
+        <div><dt>Chegue 20 min antes</dt><dd>No Complexo Sunset, com documento com foto e o QR Code.</dd></div>
+        <div><dt>Menor de 18?</dt><dd>O responsável vem junto e assina o termo na chegada.</dd></div>
+        <div><dt>Onde fica</dt><dd>Avenida Parque Novo Mato Grosso, Cuiabá.</dd></div></dl></div></section>`;
   }
 
   campo(id, rotulo, valor, attrs = '') {
@@ -178,13 +186,14 @@ class WakeSessaoTeste extends HTMLElement {
   tSessao() {
     const db = ler(), c = db.config, s = this.s, p = this.pessoa;
     const tipos = [
-      ['comp', 'Compartilhar a hora', `${preco(c.preco)}`, `Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas). Cada um anda na sua vez.`],
-      ['solo', 'Hora só minha', `${preco(c.precoSolo)}`, 'A hora inteira na pista só para você, sem revezar. Valor a confirmar.'],
+      ['comp', 'Dividir a hora', `${preco(c.preco)}`, `Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas). Cada um anda na sua vez.`],
+      ['solo', 'O lago só meu', `${preco(c.precoSolo)}`, 'A hora inteira na pista só para você, sem revezar. Valor a confirmar.'],
     ];
     const datas = proximasDatas(c, agoraCuiaba().dataISO).filter((d) => horasDoDia(c).some((h) => !situacao(db, d, h).encerrado)).slice(0, 9);
     const dia = s.data ? nomeDia(s.data) : null;
     return `
-      <p class="ws-ola">Olá, ${esc(p.nome.split(' ')[0])}. <button type="button" class="ws-link in" data-editar>Editar cadastro</button></p>
+      <div class="ws-col">
+      <p class="ws-ola">E aí, ${esc(p.nome.split(' ')[0])}. <button type="button" class="ws-link in" data-editar>Editar cadastro</button></p>
       ${this.minhas(db)}
       <p class="ws-ey">Lago 2D</p>
       <h2>Como você quer andar?</h2>
@@ -200,6 +209,7 @@ class WakeSessaoTeste extends HTMLElement {
         const t = sel ? 'No carrinho' : meu ? 'Você já reservou' : ok ? (s.tipo === 'solo' ? 'Livre' : x.livres === 1 ? '1 vaga' : `${x.livres} vagas`) : x.livres > 0 ? 'Já tem gente' : 'Indisponível';
         return `<button type="button" data-hora="${h}" class="${sel ? 'on' : ''}" aria-pressed="${sel}"${sel || (ok && !meu) ? '' : ' disabled'}><strong>${faixa(h)}</strong><span>${t}</span></button>`;
       }).join('')}</div>` : ''}
+      </div>
       ${this.carrinho(p)}`;
   }
 
@@ -286,11 +296,11 @@ class WakeSessaoTeste extends HTMLElement {
   }
 
   tPronto() {
-    const rs = ler().reservas.filter((x) => x.codigo === this.s.codigo && x.status !== 'cancelada'), r = rs[0], um = rs.length === 1, p = this.pessoa, menor = this.ehMenor(p);
+    const rs = ler().reservas.filter((x) => x.codigo === this.s.codigo && x.status !== 'cancelada'), r = rs[0], p = this.pessoa, menor = this.ehMenor(p);
     const txt = `Wake Park, Lago 2D\nParque Novo Mato Grosso\nReserva ${r.codigo} (TESTE)\n${rs.map(quando).join('\n')}\n${r.nome}\nChegue 20 minutos antes, no Complexo Sunset, com documento com foto. Informe o número da reserva na chegada.`;
     return `
-      <p class="ws-ey">Pagamento confirmado</p>
-      <h2 class="ws-t1">${um ? 'Sua hora está garantida' : 'Suas horas estão garantidas'}</h2>
+      <div class="ws-f1"><p class="ws-ey">Pagamento confirmado</p>
+      <h2 class="ws-t1">Tá marcado, ${esc(r.nome.split(' ')[0])}</h2></div>
       <div class="ws-card">
         <span class="ws-selo">Teste</span>
         <div class="ws-qr">${qrSVG(linkCheckin(rs), `QR Code da reserva ${r.codigo}`)}<div><small>Número da reserva</small><strong class="ws-cod">${esc(r.codigo)}</strong><p class="ws-p">Mostre o QR Code ou diga o número na chegada.</p></div></div>
@@ -302,10 +312,10 @@ class WakeSessaoTeste extends HTMLElement {
           <div><dt>Valor pago</dt><dd>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${esc(r.forma)})</dd></div>
         </dl>
       </div>
-      <h3>No dia</h3>
+      <div class="ws-f2"><h3>No dia</h3>
       <p class="ws-p">Chegue 20 minutos antes, no Complexo Sunset, com documento com foto e este QR Code.${menor ? '' : ' O termo é assinado na chegada.'}${menor ? ' O responsável precisa ir junto para assinar o termo.' : ''}</p>
-      <a class="ws-b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar pelo WhatsApp</a>
-      <button type="button" class="ws-b sec" data-nova>Reservar outra hora</button>`;
+      <a class="ws-b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar pro meu WhatsApp</a>
+      <button type="button" class="ws-b sec" data-nova>Reservar outra hora</button></div>`;
   }
 
   validarCadastro() {
