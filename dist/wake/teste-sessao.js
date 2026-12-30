@@ -8,7 +8,9 @@ import {
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=2';
 import { qrcode } from './qrcode.js?v=1';
 
-export const CHAVE = 'pnmt_wake_demo_v5';
+// Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
+const DEMO = new URLSearchParams(location.search).has('exemplo');
+export const CHAVE = DEMO ? 'pnmt_wake_exemplo_v6' : 'pnmt_wake_v6';
 const TERMO_VERSAO = 'PROVISÓRIO-03';
 // Regras: o mesmo texto vale para o aceite no site e para o termo impresso. Texto provisório, até a versão do jurídico.
 const REGRAS = [
@@ -25,8 +27,6 @@ const TXT_DADOS = 'Os dados informados são usados para a reserva, o check-in, o
 const dataBR = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || '') ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const OBS = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const IDADE_MIN = 6;
-// Botões de preenchimento automático só aparecem com ?exemplo no endereço (para conferência interna).
-const DEMO = new URLSearchParams(location.search).has('exemplo');
 const PARENTESCOS = ['Mãe', 'Pai', 'Tutor legal'];
 const novaPessoa = () => ({ nome: '', cpf: '', nascimento: '', resp: 'eu', resp_nome: '', resp_cpf: '', resp_parentesco: '' });
 const doisNomes = (n) => normalizaNome(n).split(' ').filter((x) => x.length > 1).length > 1;
@@ -50,8 +50,8 @@ function semente() {
   const d = proximasDatas(config);
   const r = (id, nome, data, hora, tipo, status, forma) => ({ id, codigo: id, cpf: '', nome, data, hora, tipo, valor: tipo === 'solo' ? config.precoSolo : config.preco, status, forma, whatsapp: '', termo_em: new Date().toISOString(), imagem: false });
   return {
-    config, pessoas: {}, bloqueios: [{ data: d[1], hora: 13 }],
-    reservas: [
+    config, pessoas: {}, bloqueios: DEMO ? [{ data: d[1], hora: 13 }] : [],
+    reservas: !DEMO ? [] : [
       r('WK2A7C', 'Pessoa de exemplo 1', d[1], 10, 'comp', 'paga', 'Pix'),
       r('WK5D9E', 'Pessoa de exemplo 2', d[1], 10, 'comp', 'paga', 'Cartão'),
       r('WK8F3H', 'Pessoa de exemplo 3', d[1], 11, 'comp', 'paga', 'Pix'),

@@ -459,7 +459,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261230-5"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-6"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');
@@ -485,7 +485,7 @@
       peloLink();
       document.getElementById('tt-reset').addEventListener('click', function () {
         if (!confirm('Apagar as reservas salvas neste aparelho e recomeçar?')) return;
-        try { localStorage.removeItem('pnmt_wake_demo_v5'); localStorage.removeItem('pnmt_wake_demo_v4'); localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
+        try { localStorage.removeItem('pnmt_wake_v6'); localStorage.removeItem('pnmt_wake_exemplo_v6'); localStorage.removeItem('pnmt_wake_demo_v5'); localStorage.removeItem('pnmt_wake_demo_v4'); localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
         history.replaceState(null, '', location.pathname + location.search); location.reload();
       });
     })();
