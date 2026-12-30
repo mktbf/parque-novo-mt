@@ -14,7 +14,6 @@ import {
   proximasDatas,
   soDigitos,
 } from './store.js?v=20261228-3';
-import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -168,7 +167,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .wk-btn-pri:hover:not(:disabled){background:#6BCB59}
 .wk-hd h2,.wk-step-t,.wk-btn{font-weight:600}
 @media print{.l2{display:none}}
-${LAGO2D_CSS}`;
+
+.wk-cta{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:center;background:#0D2B4D;color:#fff;border-radius:4px;border-top:4px solid #58B947;padding:48px 52px}
+.wk-cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3}
+.wk-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0D2B4D 0%,rgba(13,43,77,.86) 48%,rgba(13,43,77,.45) 100%)}
+.wk-cta-t,.wk-cta-a{position:relative;z-index:1}
+.wk-cta .wk-ey{color:#8FDB80}
+.wk-cta .wk-ey::before{background:#58B947}
+.wk-cta h2{margin:10px 0 12px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:clamp(34px,4.4vw,52px);line-height:.98;text-transform:uppercase;color:#fff;text-wrap:balance}
+.wk-cta p{margin:0;max-width:520px;font-size:17px;line-height:1.45;color:#DCE4EC}
+.wk-cta ul{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;color:#DCE4EC}
+.wk-cta li b{display:block;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;line-height:1;color:#fff;text-transform:uppercase}
+.wk-cta-a{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.wk-cta-a a{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 40px;background:#58B947;color:#0D2B4D;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:background .15s,transform .15s}
+.wk-cta-a a:hover{background:#6BCB59;transform:translateY(-2px)}
+.wk-cta-a a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wk-cta-a small{font-size:14px;color:#DCE4EC}
+@media (max-width:820px){
+  .wk-cta{grid-template-columns:1fr;padding:32px 22px}
+  .wk-cta::after{background:linear-gradient(180deg,rgba(13,43,77,.92),rgba(13,43,77,.8))}
+  .wk-cta-a{align-items:stretch}
+  .wk-cta-a a{width:100%;padding:0 20px}
+}
+@media (prefers-reduced-motion:reduce){.wk-cta-a a{transition:none}.wk-cta-a a:hover{transform:none}}
+@media print{.wk-cta{display:none!important}}`;
 
 const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);
@@ -649,26 +671,29 @@ class PnmtWakeReserva extends HTMLElement {
       ? `<div class="wk-card"><p style="margin:0;color:var(--mut,#6B7A8C)">Carregando horários...</p></div>`
       : s.voucher
         ? `<div class="wk-card">${this.renderVoucher()}</div>`
-        : `<div class="wk-card wk-ir">
-            <div><h3>Escolha o dia e o horário</h3><p>Sexta, sábado e domingo. Sozinho, em grupo ou com a hora só de vocês.</p></div>
-            <a class="wk-btn wk-btn-pri" href="/reservawake" target="_blank" rel="noopener">Reservar agora</a>
+        : `<div class="wk-cta">
+            <img src="/wake/visual/lago.jpg" alt="" loading="lazy">
+            <div class="wk-cta-t">
+              <span class="wk-ey">Reserva on-line</span>
+              <h2>Reserve seu horário no Wake Park.</h2>
+              <p>A reserva é feita na página do Wake Park. Lá você escolhe o dia e o horário, lê o termo e faz o pagamento.</p>
+              <ul>${cfg ? `<li><b>${esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, ''))}</b> por pessoa</li>` : ''}<li><b>20 min</b> na água</li><li><b>Sexta a domingo</b> no Lago 2D</li></ul>
+            </div>
+            <div class="wk-cta-a">
+              <a href="/reservawake" target="_blank" rel="noopener">Reservar agora <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <small>Abre a página de reservas em uma nova aba.</small>
+            </div>
           </div>`; // a reserva roda na página própria (/reservawake)
 
     this.root.innerHTML = `
       <style>${CSS}</style>
       <div class="wk">
-        <div class="wk-hd">
-          <div>
-            <span class="wk-ey">Reserva</span>
-            <h2>Reserve seu horário no Wake Park.</h2>
-          </div>
-        </div>
+        ${s.loading || s.voucher ? '<div class="wk-hd"><div><span class="wk-ey">Reserva</span><h2>Reserve seu horário no Wake Park.</h2></div></div>' : ''}
         ${this.teste
           ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
           : !s.aberto
             ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. Quem visita o site vê “Reservas em breve”, sem o botão.</span></div>'
             : ''}
-        ${cfg && !s.loading && !s.voucher && s.passo === 1 ? lago2D({ valor: esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, '')), sessao: `${esc(textoSessao(cfg))}.`, obs: OBS_VALOR }) : ''}
         ${body}
       </div>
     `;

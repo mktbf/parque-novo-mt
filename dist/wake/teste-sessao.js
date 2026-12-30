@@ -196,6 +196,8 @@ class WakeSessaoTeste extends HTMLElement {
         <button class="ws-b">Escolher horário</button>
         <button type="button" class="ws-link" data-ir="cadastro">Primeira vez? Faça o cadastro</button>
       </form></div>
+      <div class="wk-w wk-et"><ol class="wk-etapas" aria-label="Como reservar">
+        ${[['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', 'Cadastre-se', 'Uma vez só. Depois, basta o CPF.'], ['<rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v3l2 1.2"/>', 'Escolha a hora', 'Dividida ou só do seu grupo.'], ['<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M2.5 10h19M6.5 15h4"/>', 'Pague', 'Pix ou cartão. O QR Code chega na hora.'], ['<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v1"/>', 'Mostre e entre', 'QR Code, termo assinado, colete e capacete.']].map(([ic, t, d], i) => `<li><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><div><strong>${i + 1}. ${t}</strong><small>${d}</small></div></li>`).join('')}</ol></div>
       <div class="wk-w wk-lago"><style>${LAGO2D_CSS}</style>${lago2D()}</div>
       <section class="wk-precos">
         <article><img src="${V}hero-celular.jpg" alt="Rider na curva, levantando água" style="object-position: center 88%"><p class="wk-val"><strong>${preco(c.preco)}</strong><span>por pessoa</span></p><h3>Divida a hora</h3><p>Sessão de 1 hora compartilhada (com até ${c.vagas} pessoas). Cada um anda 20 min, na sua vez.</p></article>
@@ -205,12 +207,16 @@ class WakeSessaoTeste extends HTMLElement {
       <section class="wk-novo"><div class="wk-w"><h3>Nunca subiu numa prancha? O cabo te puxa.</h3><p>Os equipamentos de iniciante já estão no valor. É só chegar com vontade.</p></div>
         <div class="wk-seq">${['Rider de cabeça para baixo, com a prancha no alto', 'Rider girando na horizontal', 'Rider voltando com a prancha para a água', 'Rider pronto para o pouso'].map((a, i) => `<div><img src="${V}manobra-${i + 1}.jpg" alt="${a}" loading="lazy"></div>`).join('')}</div>
         <p class="wk-w wk-prov">Imagens de ação provisórias, até a captação no Lago 2D.</p></section>
-      <section class="wk-passos"><div class="wk-w"><h3>Do celular pra água</h3><ol>
-        ${[['Cadastre-se', 'Uma vez só. Depois, basta o CPF.'], ['Escolha a hora', 'Dividida ou só do seu grupo.'], ['Pague', 'Pix ou cartão. O QR Code chega na hora.'], ['Mostre e entre', 'QR Code, termo assinado, colete, capacete, água.']].map(([t, d], i) => `<li><b>${i + 1}</b><strong>${t}</strong><span>${d}</span></li>`).join('')}</ol></div></section>
       <section class="wk-pico"><img src="${V}lago.jpg" alt="Lago do Wake Park do Parque Novo Mato Grosso no pôr do sol" loading="lazy"><div class="wk-w"><h3>Seu pico é aqui</h3><dl>
         <div><dt>Chegue 20 min antes</dt><dd>No Complexo Sunset, com documento com foto e o QR Code.</dd></div>
         <div><dt>Menor de 18?</dt><dd>A partir de ${IDADE_MIN} anos. O responsável vem junto e assina o termo na chegada.</dd></div>
-        <div><dt>Onde fica</dt><dd>Avenida Parque Novo Mato Grosso, Cuiabá.</dd></div></dl></div></section>`;
+        <div><dt>Onde fica</dt><dd>Avenida Parque Novo Mato Grosso, Cuiabá.</dd></div></dl></div></section>
+      <section class="wk-onde"><div class="wk-w">
+        <div class="wk-onde-h"><div><p>Onde fica</p><h3>O Wake Park dentro do parque</h3><span>No Complexo Sunset, à beira do lago. A entrada é pela Avenida Parque Novo Mato Grosso.</span></div>
+          <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-15.4578,-56.0767" target="_blank" rel="noopener">Como chegar ↗</a></div>
+        <div class="wk-onde-f"><div class="wk-onde-i"><img src="/espacos/aerea-parque.jpg" alt="Vista aérea do Parque Novo Mato Grosso. O Wake Park fica à direita, à beira do lago." loading="lazy"><span class="wk-onde-pin"><i></i><b>Wake Park</b></span></div>
+          <button type="button" data-3d="/pnmt-mapa/index.html?espaco=wake-park&amp;periodo=tarde&amp;vista=simples">Ver no mapa 3D</button></div>
+      </div></section>`;
   }
 
   campo(id, rotulo, valor, attrs = '') {
@@ -418,6 +424,7 @@ class WakeSessaoTeste extends HTMLElement {
 
   tPronto() {
     const rs = ler().reservas.filter((x) => x.codigo === this.s.codigo && x.status !== 'cancelada'), r = rs[0], p = this.pessoa, horas = horasDe(rs), gente = genteDe(rs), menor = gente.some((g) => g.resp_nome), grupo = gente.length > 1;
+    const zap = soDigitos((p || r).whatsapp || '').length === 11 ? `55${soDigitos((p || r).whatsapp)}` : '';
     const txt = `Wake Park, Lago 2D\nParque Novo Mato Grosso\nReserva ${r.codigo}\n${horas.map(quando).join('\n')}\n${gente.map((g) => g.nome).join(', ')}\nChegue 20 minutos antes, no Complexo Sunset, com documento com foto. Informe o número da reserva na chegada.`;
     return `
       <div class="ws-f1"><p class="ws-ey">Pagamento confirmado</p>
@@ -433,8 +440,9 @@ class WakeSessaoTeste extends HTMLElement {
       </div>
       <div class="ws-f2"><h3>No dia</h3>
       <p class="ws-p">Chegue 20 minutos antes, no Complexo Sunset, com documento com foto e este QR Code. O instrutor faz o check-in e entrega o termo impresso para assinar.${grupo ? ' Cada adulto assina o seu.' : ''}${menor ? ' O responsável precisa ir junto para assinar pelo menor.' : ''}</p>
-      <a class="ws-b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar pro meu WhatsApp</a>
-      <button type="button" class="ws-b sec" data-nova>Reservar outra hora</button></div>`;
+      <a class="ws-b" target="_blank" rel="noopener" href="https://wa.me/${zap}?text=${encodeURIComponent(txt)}">Mandar pro meu WhatsApp</a>
+      <button type="button" class="ws-b sec" data-pdf>Salvar em PDF ou imprimir</button>
+      <button type="button" class="ws-link ws-fim-l" data-nova>Reservar outra hora</button></div>`;
   }
 
   validarCadastro() {
@@ -473,6 +481,7 @@ class WakeSessaoTeste extends HTMLElement {
   ligar() {
     const s = this.s, on = (q, ev, fn) => this.querySelectorAll(q).forEach((el) => el.addEventListener(ev, (e) => fn(el, e)));
     on('[data-ir]', 'click', (b) => { if (b.dataset.ir === 'cadastro') { s.f = { ...vazio().f, cpf: soDigitos(s.cpf) }; } this.ir(b.dataset.ir); });
+    on('[data-3d]', 'click', (b) => { const f = b.parentElement; f.classList.add('m3'); f.innerHTML = `<iframe src="${b.dataset["3d"]}" title="Mapa 3D do parque, com o Wake Park em destaque" allow="fullscreen" loading="lazy"></iframe>`; });
     on('[data-form="cpf"]', 'submit', (_, e) => {
       e.preventDefault();
       if (!cpfValido(s.cpf)) return this.erro({ cpf: 'CPF inválido. Confira os números.' });
@@ -568,6 +577,7 @@ class WakeSessaoTeste extends HTMLElement {
     on('[data-pagar]', 'click', () => this.ir('asaas'));
     on('[data-aprovar]', 'click', () => this.aprovar());
     on('[data-nova]', 'click', () => this.ir('sessao', { ...sessaoNova }));
+    on('[data-pdf]', 'click', () => imprimirVoucher(ler().reservas.filter((x) => x.codigo === s.codigo && x.status !== 'cancelada')));
   }
   manter(sel) { this.pintar(false); $(this, sel)?.focus({ preventScroll: true }); }
 }
@@ -627,6 +637,26 @@ export function termosHTML(rs, dia = '') {
       </section>
     </article>`;
   }).join('');
+}
+function imprimirVoucher(rs) {
+  if (!rs.length) return;
+  const r = rs[0], horas = horasDe(rs), gente = genteDe(rs), menor = gente.some((g) => g.resp_nome);
+  let el = document.getElementById('ws-print');
+  if (!el) { el = document.createElement('div'); el.id = 'ws-print'; document.body.append(el); }
+  el.innerHTML = `<article class="tp vp">
+    <header><img src="/wake/visual/logo-pb.png" alt="Parque Novo Mato Grosso"><div class="tp-tit"><strong>Comprovante de reserva</strong><span>Wake Park · Parque Novo Mato Grosso</span></div><div class="tp-res"><small>Reserva</small><strong>${esc(r.codigo)}</strong></div></header>
+    <div class="vp-c"><div class="vp-qr">${qrSVG(linkCheckin(rs), `QR Code da reserva ${r.codigo}`)}<small>Mostre este QR Code ou diga o número da reserva na chegada.</small></div>
+      <table class="tp-t vp-t">
+        ${horas.map((x) => `<tr><td>${nomeTipo(x.tipo)}</td><td><b>${quando(x)}</b></td></tr>`).join('')}
+        <tr><td>Pista</td><td><b>Lago 2D</b></td></tr>
+        <tr><td>Quem anda</td><td><b>${gente.map((g) => `${esc(g.nome)}${g.resp_nome ? ` (responsável: ${esc(g.resp_nome)})` : ''}`).join('<br>')}</b></td></tr>
+        <tr><td>Valor pago</td><td><b>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${esc(r.forma)})</b></td></tr>
+      </table></div>
+    <h4>No dia</h4>
+    <ul><li>Chegue 20 minutos antes, no Complexo Sunset.</li><li>Leve documento com foto e este comprovante.</li><li>O instrutor faz o check-in e entrega o termo impresso para assinar.${menor ? ' O responsável precisa ir junto para assinar pelo menor.' : ''}</li><li>A instrução é antes e não conta no seu tempo. São 20 minutos na água para cada pessoa.</li></ul>
+    <p class="vp-end">Avenida Parque Novo Mato Grosso, s/n, Cuiabá-MT</p>
+  </article>`;
+  Promise.all([...el.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null))).then(() => window.print());
 }
 function imprimirTermos(rs, dia) {
   let el = document.getElementById('ws-print');
