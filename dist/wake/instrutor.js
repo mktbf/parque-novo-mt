@@ -30,7 +30,18 @@ class WakeInstrutor extends HTMLElement {
   chama(nome, args) { return rpc(nome, { p_acesso: this.token, ...args }, { equipe: !this.token }); }
 
   async comecar() {
-    if (this.convite) return this.tConvite();
+    // O link de convite libera o aparelho sozinho, sem botão. Só mostra a tela se der erro.
+    if (this.convite) {
+      this.casca('<h2>Check-in</h2><p class="ws-p">Abrindo...</p>');
+      try {
+        const r = await rpc('wake_acesso_ativar', { p_convite: this.convite });
+        if (!r.ok) throw new ErroWake(r.erro);
+        guarda.por(K, r.token); this.convite = '';
+      } catch (e) {
+        // Aparelho já liberado antes (abriu o mesmo link de novo): segue direto
+        if (this.token) this.convite = ''; else return this.tConvite(frase(e));
+      }
+    }
     try {
       await this.carregar();
       if (this.codigo) { const c = this.codigo; this.codigo = ''; await this.buscar(c); this.pintar('', true); } else this.pintar();
@@ -53,7 +64,7 @@ class WakeInstrutor extends HTMLElement {
       : '<h2>Check-in</h2><p class="ws-p">Esta página é da equipe do Wake Park. Para liberar este celular, abra o link de convite que o parque mandou.</p>');
   }
   tConvite(msg = '') {
-    this.casca(`<h2>Acesso do instrutor</h2><p class="ws-p">O convite vale para um aparelho só. Use o celular que vai ficar com a equipe na beira do lago.</p>${msg ? `<p class="ws-aviso err" role="alert">${esc(msg)}</p>` : ''}<button type="button" class="ws-b" data-libera>Liberar este aparelho</button>`);
+    this.casca(`<h2>Acesso do instrutor</h2><p class="ws-p">O convite vale para um aparelho só. Use o celular que vai ficar com a equipe na beira do lago.</p>${msg ? `<p class="ws-aviso err" role="alert">${esc(msg)}</p>` : ''}<button type="button" class="ws-b" data-libera>Tentar de novo</button>`);
     $(this, '[data-libera]').onclick = async (ev) => {
       ev.target.disabled = true;
       try {
