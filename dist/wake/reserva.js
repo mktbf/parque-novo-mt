@@ -705,9 +705,7 @@ class PnmtWakeReserva extends HTMLElement {
         ${s.loading || s.voucher ? '<div class="wk-hd"><div><span class="wk-ey">Reserva</span><h2>Reserve seu horário no Wake Park.</h2></div></div>' : ''}
         ${this.teste
           ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
-          : !s.aberto && !s.vitrine
-            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>o botão já aparece para todos, mas a reserva ainda é de demonstração. A abertura de verdade segue fechada no painel.</span></div>'
-            : ''}
+          : ''}
         ${body}
       </div>
     `;
