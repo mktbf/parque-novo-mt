@@ -1,4 +1,4 @@
-// Fluxo novo de reserva do Wake Park (em /wake-teste). Tela final, sem faixa de teste.
+// Reserva do Wake Park. Página própria, em /reservawake. Tela final, sem faixa de teste.
 // Sessão de 1 hora, sexta a domingo, compartilhada ou exclusiva. Tudo fica salvo só neste navegador.
 // Não fala com o banco do parque nem com o Asaas: o pagamento é simulado.
 import {
@@ -62,7 +62,7 @@ function semente() {
 }
 
 // QR Code: leva o número da reserva e os horários. Nenhum dado pessoal vai no código.
-const ORIGEM = 'https://parque-novo-mt.vercel.app/wake-teste';
+const ORIGEM = 'https://parque-novo-mt.vercel.app/reservawake';
 const linkCheckin = (rs) => `${/^https?:$/.test(location.protocol) ? location.origin + location.pathname : ORIGEM}#checkin=${rs[0].codigo}${rs.slice(0, 20).map((r) => `.${r.data.replace(/-/g, '')}-${r.hora}-${r.tipo === 'solo' ? 's' : 'c'}`).join('')}`;
 function qrSVG(texto, rotulo) {
   const q = qrcode(0, 'M'); q.addData(texto); q.make();
@@ -629,7 +629,7 @@ if (!customElements.get('wake-equipe-teste')) customElements.define('wake-equipe
 class WakeInstrutorTeste extends HTMLElement {
   connectedCallback() { this.lerLink(); this.pintar('', !!this.id_ || !!this.erroBusca); }
 
-  // QR lido pela câmera do celular abre /wake-teste#checkin=...
+  // QR lido pela câmera do celular abre /reservawake#checkin=...
   lerLink() {
     const m = /^#checkin=(WK[A-Z0-9]{4})((?:\.\d{8}-\d{1,2}-[cs]){1,20})$/.exec(location.hash);
     if (!m) return;

@@ -33,6 +33,10 @@ const CSS = `
 .wk-demo b{white-space:nowrap}
 .wk-card{background:#fff;border:1px solid var(--line,#D6DBE1);border-radius:18px;padding:28px;box-shadow:0 12px 32px rgba(13,43,77,.06)}
 .wk-soon{text-align:center;padding:44px 24px}
+.wk-ir{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:20px}
+.wk-ir h3{margin:0 0 4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:600;font-size:30px;line-height:1;text-transform:uppercase}
+.wk-ir p{margin:0;color:#33475E}
+.wk-ir a.wk-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:56px;padding:0 36px;font-size:21px}
 .wk-soon h3{margin:8px 0 8px;font-family:var(--d,'Barlow Condensed',sans-serif);font-size:32px;text-transform:uppercase}
 .wk-soon p{margin:0;color:var(--mut,#6B7A8C);max-width:480px;margin-inline:auto}
 
@@ -645,12 +649,10 @@ class PnmtWakeReserva extends HTMLElement {
       ? `<div class="wk-card"><p style="margin:0;color:var(--mut,#6B7A8C)">Carregando horários...</p></div>`
       : s.voucher
         ? `<div class="wk-card">${this.renderVoucher()}</div>`
-        : `<div class="wk-card">
-            ${this.renderPassos()}
-            ${s.erroGeral ? `<div class="wk-msg" role="alert">${esc(s.erroGeral)}</div>` : ''}
-            ${this.renderResumo()}
-            ${s.passo === 1 ? this.renderPasso1() : s.passo === 2 ? this.renderPasso2() : s.passo === 3 ? this.renderPasso3() : this.renderPasso4()}
-          </div>`;
+        : `<div class="wk-card wk-ir">
+            <div><h3>Escolha o dia e o horário</h3><p>Sexta, sábado e domingo. Sozinho, em grupo ou com a hora só de vocês.</p></div>
+            <a class="wk-btn wk-btn-pri" href="/reservawake" target="_blank" rel="noopener">Reservar agora</a>
+          </div>`; // a reserva roda na página própria (/reservawake)
 
     this.root.innerHTML = `
       <style>${CSS}</style>
@@ -664,7 +666,7 @@ class PnmtWakeReserva extends HTMLElement {
         ${this.teste
           ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
           : !s.aberto
-            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. O que você reservar aqui entra no painel marcado como teste.</span></div>'
+            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. Quem visita o site vê “Reservas em breve”, sem o botão.</span></div>'
             : ''}
         ${cfg && !s.loading && !s.voucher && s.passo === 1 ? lago2D({ valor: esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, '')), sessao: `${esc(textoSessao(cfg))}.`, obs: OBS_VALOR }) : ''}
         ${body}
