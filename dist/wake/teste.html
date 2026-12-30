@@ -58,6 +58,12 @@
     .ws-ola { margin-bottom: -10px !important; color: var(--txt); }
     .ws-aviso { background: #FFF3D6; color: #5E3D00; border-radius: 10px; padding: 10px 14px; font-size: 15px; }
     .ws-aviso.err { background: #FDECEA; color: #8E1E1E; }
+    /* Modo de teste ligado ao banco e espera de resposta */
+    .ws-modo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin: 0; padding: 10px 16px; background: #0D2B4D; color: #fff; font-size: 14.5px; line-height: 1.35; text-align: center; }
+    .ws-modo strong { color: #8FDB80; }
+    .ws-modo.av { background: #FFF3D6; color: #5E3D00; }
+    .ws-modo button { background: none; border: 0; padding: 4px 0; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .ws-ocupado { pointer-events: none; opacity: .6; cursor: progress; transition: opacity .15s; }
     .ws-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--txt); }
     .ws-ex button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px dashed #6B7A8C; background: none; font-weight: 600; }
     .ws-resp { border: 0; margin: 0; min-width: 0; background: #E4F1E1; border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -544,7 +550,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261230-14"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-15"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');

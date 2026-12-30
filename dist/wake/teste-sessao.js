@@ -1,12 +1,14 @@
-// Reserva do Wake Park. Página própria, em /reservawake. Tela final, sem faixa de teste.
-// Sessão de 1 hora, sexta a domingo, compartilhada ou exclusiva. Tudo fica salvo só neste navegador.
-// Não fala com o banco do parque nem com o Asaas: o pagamento é simulado.
+// Reserva do Wake Park. Página própria, em /reservawake.
+// Sessão de 1 hora, sexta a domingo, compartilhada ou exclusiva.
+// Com link de teste (ou com as reservas abertas), grava no banco do parque (banco.js).
+// Sem link, é demonstração: tudo fica salvo só neste navegador. O pagamento ainda é simulado nos dois casos.
 import {
   soDigitos, cpfValido, formatarCPF, mascararCPF, formatarWhats, formatarBRL,
   normalizaNome, agoraCuiaba, idadeEm, proximasDatas, formatarDataCurta,
 } from './store.js?v=20261228-3';
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
+import { B } from './banco.js?v=20261230-1';
 
 // Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
 const DEMO = new URLSearchParams(location.search).has('exemplo');
@@ -90,7 +92,7 @@ function semente() {
 
 // QR Code: leva o número da reserva e os horários. Nenhum dado pessoal vai no código.
 const ORIGEM = 'https://parque-novo-mt.vercel.app/reservawake';
-const linkCheckin = (rs) => `${/^https?:$/.test(location.protocol) ? location.origin + location.pathname : ORIGEM}#checkin=${rs[0].codigo}${rs.slice(0, 20).map((r) => `.${r.data.replace(/-/g, '')}-${r.hora}-${r.tipo === 'solo' ? 's' : 'c'}`).join('')}`;
+const linkCheckin = (rs) => B.real ? `${location.origin}/instrutor#checkin=${rs[0].codigo}` : `${/^https?:$/.test(location.protocol) ? location.origin + location.pathname : ORIGEM}#checkin=${rs[0].codigo}${rs.slice(0, 20).map((r) => `.${r.data.replace(/-/g, '')}-${r.hora}-${r.tipo === 'solo' ? 's' : 'c'}`).join('')}`;
 function qrSVG(texto, rotulo) {
   const q = qrcode(0, 'M'); q.addData(texto); q.make();
   const n = q.getModuleCount(), m = 4; let d = '';
@@ -103,6 +105,7 @@ const horaDe = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'A
 
 let memoria = null; // reserva para navegador que bloqueia o armazenamento
 export function ler() {
+  if (B.real) return B.espelho;
   if (memoria) return memoria;
   try {
     const s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
@@ -113,6 +116,7 @@ export function ler() {
   return novo;
 }
 function gravar(db) {
+  if (B.real) return;
   try { localStorage.setItem(CHAVE, JSON.stringify(db)); } catch { memoria = db; }
 }
 
@@ -147,7 +151,58 @@ const horasDe = (rs) => rs.filter((x, i) => rs.findIndex((y) => y.data === x.dat
 const genteDe = (rs) => rs.filter((x, i) => rs.findIndex((y) => y.nome === x.nome) === i);
 
 class WakeSessaoTeste extends HTMLElement {
-  connectedCallback() { if (!this.s) this.s = vazio(); this.pintar(false); }
+  connectedCallback() {
+    if (!this.s) this.s = vazio();
+    this.pintar(false);
+    // Confere com o banco se este aparelho reserva de verdade. Se sim, pinta de novo já ligado.
+    if (!B.pronto) B.iniciar(TERMO_VERSAO).then(() => { if (this.isConnected && (B.real || B.aviso)) this.pintar(false); });
+  }
+  espera(sim) { this.classList.toggle('ws-ocupado', sim); this.setAttribute('aria-busy', String(sim)); }
+  faixaModo() {
+    if (B.real && B.teste) return '<p class="ws-modo"><span><strong>Teste valendo.</strong> A reserva fica gravada no sistema do parque. O pagamento é simulado e nada é cobrado.</span><button type="button" data-sair-teste>Sair do teste</button></p>';
+    return B.aviso ? `<p class="ws-modo av"><span>${esc(B.aviso)}</span></p>` : '';
+  }
+  // Entra com o CPF: se este aparelho já entrou, segue; senão, confirma nascimento e celular
+  async entrarReal() {
+    const s = this.s, cpf = soDigitos(s.cpf);
+    this.espera(true); const ok = await B.retomar(cpf); this.espera(false);
+    if (ok === 'erro') return this.erro({ cpf: B.msg });
+    if (!ok) return this.ir('entrar', { nasc: '', whatsapp: '' });
+    return this.aposEntrar();
+  }
+  async aposEntrar() {
+    const s = this.s, p = this.pessoa;
+    if (p.aceite_dados?.versao !== PRIV_VERSAO) { s.f = { ...vazio().f, ...p, lgpd: false }; return this.ir('cadastro', { msg: 'Confira seus dados e aceite o uso dos dados para continuar.' }); }
+    return this.abrirSessao(sessaoNova());
+  }
+  async abrirSessao(extra) { this.espera(true); await B.carregarAgenda(); this.espera(false); this.ir('sessao', extra); }
+  async salvarReal(f, extra) {
+    this.espera(true); const e = await B.cadastrar(f, PRIV_VERSAO); this.espera(false);
+    if (!e) return this.abrirSessao({ ...extra, cpf: f.cpf });
+    if (e === 'WAKE_CPF_CADASTRADO') return this.erro({ cpf: 'Este CPF já tem cadastro com outra data de nascimento ou outro celular. Volte e entre com o CPF.' });
+    if (e === 'WAKE_IDADE') return this.erro({ nascimento: `O Wake Park recebe a partir de ${IDADE_MIN} anos.` });
+    this.s.msg = B.msg || 'Não deu para salvar agora. Tente de novo.'; this.pintar(false);
+  }
+  async pedirReal() {
+    const s = this.s, k = this.conta();
+    this.espera(true);
+    const r = await B.pedir({ n: s.n, eu: s.eu, imagem: s.eu && s.imagem, cupom: s.cupomOk ? s.cupom : '', outros: this.outros.map((g) => ({ ...g, nome: nomeBonito(g.nome), resp_nome: nomeBonito(g.resp_nome) })), itens: k.itens, total: k.total, termo: TERMO_VERSAO });
+    if (r.ok) { this.espera(false); return this.ir('asaas', { pedido: r.pedido.codigo }); }
+    if (r.erro === 'WAKE_ESGOTADO') {
+      await B.carregarAgenda(); this.espera(false);
+      const fora = (i) => r.itens.some((x) => x.data === i.data && x.hora === i.hora);
+      return this.ir('sessao', { cart: s.cart.filter((i) => !fora(i)), msg: `Alguém ocupou antes: ${k.itens.filter(fora).map(quando).join('; ')}. Tiramos do carrinho.` });
+    }
+    this.espera(false);
+    if (String(r.erro).startsWith('WAKE_SESSAO')) { B.esquecer(); return this.ir('cpf', { msg: r.msg }); }
+    this.ir(String(r.erro).startsWith('WAKE_DADOS') && this.pedeQuem ? 'quem' : 'pagamento', { msg: r.msg });
+  }
+  async pagarReal() {
+    const s = this.s;
+    this.espera(true); const r = await B.pagar(s.pedido, s.forma, this.andam()); this.espera(false);
+    if (r.ok) return this.ir('pronto', { codigo: s.pedido, pedido: '' });
+    this.ir('sessao', { pedido: '', msg: r.msg });
+  }
   ir(tela, extra = {}) { Object.assign(this.s, { msg: '', erros: {} }, extra, { tela }); this.pintar(true); }
   get pessoa() { return ler().pessoas[soDigitos(this.s.cpf)] || null; }
   // Carrinho: cada item é uma hora. Vale para todas as pessoas da reserva (s.n).
@@ -175,12 +230,12 @@ class WakeSessaoTeste extends HTMLElement {
 
   pintar(foco) {
     if (this.s.tela === 'pronto' && !ler().reservas.some((r) => r.codigo === this.s.codigo && r.status !== 'cancelada')) Object.assign(this.s, sessaoNova(), { tela: 'sessao', msg: 'Sua reserva foi cancelada pela equipe. Escolha outro horário.' });
-    const T = { cpf: this.tCpf, cadastro: this.tCadastro, sessao: this.tSessao, quem: this.tQuem, termo: this.tTermo, pagamento: this.tPagamento, asaas: this.tAsaas, pronto: this.tPronto };
+    const T = { cpf: this.tCpf, entrar: this.tEntrar, cadastro: this.tCadastro, sessao: this.tSessao, quem: this.tQuem, termo: this.tTermo, pagamento: this.tPagamento, asaas: this.tAsaas, pronto: this.tPronto };
     const ordem = ['cadastro', 'sessao', ...(this.pedeQuem ? ['quem'] : []), 'termo', 'pagamento'];
     const n = ordem.indexOf(this.s.tela === 'asaas' ? 'pagamento' : this.s.tela) + 1;
     const nomes = ordem.map((x) => ({ cadastro: 'Cadastro', sessao: 'Sessão', quem: this.s.n > 1 ? 'Grupo' : 'Quem anda', termo: 'Termo', pagamento: 'Pagamento' }[x]));
     const passos = n ? `<ol class="ws-passos" aria-label="Etapas da reserva">${nomes.map((x, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'ok' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}><span>${i + 1}</span>${x}</li>`).join('')}</ol>` : '';
-    this.innerHTML = `<div class="${{ cpf: 'wk-home', pronto: 'ws ws-fim', sessao: 'ws ws-largo' }[this.s.tela] || 'ws'}">${passos}${T[this.s.tela].call(this)}</div>`;
+    this.innerHTML = `${this.faixaModo()}<div class="${{ cpf: 'wk-home', pronto: 'ws ws-fim', sessao: 'ws ws-largo' }[this.s.tela] || 'ws'}">${passos}${T[this.s.tela].call(this)}</div>`;
     this.ligar();
     if (foco) { const h = $(this, 'h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } this.scrollIntoView({ block: 'start' }); }
   }
@@ -221,6 +276,21 @@ class WakeSessaoTeste extends HTMLElement {
           <span class="wk-onde-selo">Ilustração</span>
           <button type="button" data-3d="/pnmt-mapa/index.html?espaco=wake-park&amp;periodo=tarde&amp;vista=simples">Ver no mapa 3D</button></div>
       </div></section>`;
+  }
+
+  tEntrar() {
+    const s = this.s;
+    return `
+      <h2>Confirme que é você</h2>
+      <p class="ws-p">Neste aparelho é a primeira vez com o CPF ${esc(mascararCPF(s.cpf))}. Informe a data de nascimento e o celular do cadastro.</p>
+      ${s.msg ? `<p class="ws-aviso err" role="alert">${esc(s.msg)}</p>` : ''}
+      <form class="ws-card" data-form="entrar" novalidate>
+        ${this.campo('nasc', 'Data de nascimento', s.nasc || '', 'type="date" autocomplete="bday" required')}
+        ${this.campo('whatsapp', 'Celular com DDD', s.whatsapp || '', 'inputmode="numeric" autocomplete="tel-national" placeholder="(65) 90000-0000" maxlength="16" required')}
+        <button class="ws-b">Entrar</button>
+        <button type="button" class="ws-link" data-ir="cadastro">Ainda não tenho cadastro</button>
+        <button type="button" class="ws-link" data-ir="cpf">Voltar</button>
+      </form>`;
   }
 
   campo(id, rotulo, valor, attrs = '') {
@@ -422,6 +492,7 @@ class WakeSessaoTeste extends HTMLElement {
         return `
       <h2>Pagamento</h2>
       <div class="ws-card">
+        ${B.real ? `<p class="ws-aviso">Reserva <strong>${esc(this.s.pedido || '')}</strong> guardada por 15 minutos, esperando o pagamento. Depois disso, os horários voltam para a agenda.</p>` : ''}
         <p class="ws-aviso">Pagamento ainda em simulação. Nada é cobrado e nenhum dado de pagamento é pedido.</p>
         <p class="ws-p">Quando a conta do parque no Asaas estiver ligada, aqui abre a página segura do Asaas para pagar ${formatarBRL(this.conta().total)}. Depois de pagar, a pessoa volta para cá com a reserva confirmada.</p>
         <button type="button" class="ws-b" data-aprovar>Simular pagamento aprovado</button>
@@ -463,7 +534,8 @@ class WakeSessaoTeste extends HTMLElement {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'E-mail inválido.';
     if (this.ehMenor(f)) {
       if (!doisNomes(f.resp_nome)) e.resp_nome = 'Informe nome e sobrenome do responsável.';
-      if (!cpfValido(f.resp_cpf)) e.resp_cpf = 'CPF inválido. Confira os números.';
+      if (B.real && !soDigitos(f.resp_cpf) && this.pessoa?.tem_resp && soDigitos(f.cpf) === soDigitos(this.s.cpf)) { /* o banco mantém o CPF do responsável já cadastrado */ }
+      else if (!cpfValido(f.resp_cpf)) e.resp_cpf = 'CPF inválido. Confira os números.';
       else if (soDigitos(f.resp_cpf) === soDigitos(f.cpf)) e.resp_cpf = 'Use o CPF do responsável, não o do menor.';
       if (!f.resp_parentesco) e.resp_parentesco = 'Selecione o parentesco.';
     }
@@ -487,11 +559,27 @@ class WakeSessaoTeste extends HTMLElement {
 
   ligar() {
     const s = this.s, on = (q, ev, fn) => this.querySelectorAll(q).forEach((el) => el.addEventListener(ev, (e) => fn(el, e)));
-    on('[data-ir]', 'click', (b) => { if (b.dataset.ir === 'cadastro') { s.f = { ...vazio().f, cpf: soDigitos(s.cpf) }; } this.ir(b.dataset.ir); });
+    on('[data-ir]', 'click', (b) => {
+      if (b.dataset.ir === 'cadastro') { s.f = { ...vazio().f, cpf: soDigitos(s.cpf) }; }
+      // Desistiu na tela do pagamento: solta as vagas que estavam guardadas
+      if (B.real && s.tela === 'asaas' && s.pedido) { B.desistir(s.pedido); s.pedido = ''; }
+      this.ir(b.dataset.ir);
+    });
+    on('[data-sair-teste]', 'click', () => B.sairDoTeste());
+    on('[data-form="entrar"]', 'submit', async (_, e) => {
+      e.preventDefault();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s.nasc || '') || soDigitos(s.whatsapp).length !== 11) { s.msg = 'Informe a data de nascimento e o celular com DDD.'; return this.pintar(false); }
+      this.espera(true); const er = await B.entrar(soDigitos(s.cpf), s.nasc, s.whatsapp); this.espera(false);
+      if (!er) return this.aposEntrar();
+      s.msg = er === 'WAKE_NAO_CONFERE' ? 'Os dados não conferem com o cadastro deste CPF. Confira ou faça o cadastro.' : er === 'WAKE_ESPERE' ? 'Muitas tentativas seguidas. Espere 15 minutos e tente de novo.' : (B.msg || 'Não deu para entrar agora. Tente de novo.');
+      this.pintar(false);
+    });
     on('[data-3d]', 'click', (b) => { const f = b.parentElement; f.classList.add('m3'); f.innerHTML = `<iframe src="${b.dataset["3d"]}" title="Mapa 3D do parque, com o Wake Park em destaque" allow="fullscreen" loading="lazy"></iframe>`; });
-    on('[data-form="cpf"]', 'submit', (_, e) => {
+    on('[data-form="cpf"]', 'submit', async (_, e) => {
       e.preventDefault();
       if (!cpfValido(s.cpf)) return this.erro({ cpf: 'CPF inválido. Confira os números.' });
+      if (!B.pronto) { this.espera(true); await B.iniciar(TERMO_VERSAO); this.espera(false); }
+      if (B.real) return this.entrarReal();
       if (this.pessoa && this.pessoa.aceite_dados?.versao !== PRIV_VERSAO) { s.f = { ...vazio().f, ...this.pessoa, lgpd: false }; return this.ir('cadastro', { msg: 'Confira seus dados e aceite o uso dos dados para continuar.' }); }
       if (this.pessoa) return this.ir('sessao', sessaoNova());
       s.f = { ...vazio().f, cpf: soDigitos(s.cpf) };
@@ -543,6 +631,7 @@ class WakeSessaoTeste extends HTMLElement {
       if (Object.keys(er).length) return this.erro(er);
       const db = ler(), cpf = soDigitos(s.f.cpf), f = { ...s.f, cpf, nome: nomeBonito(s.f.nome), email: s.f.email.trim(), resp_nome: nomeBonito(s.f.resp_nome) };
       if (!this.ehMenor(f)) Object.assign(f, { resp_nome: '', resp_cpf: '', resp_parentesco: '' });
+      if (B.real) return this.salvarReal(f, soDigitos(s.cpf) === cpf ? { li: false, dados: false } : sessaoNova());
       const ja = db.pessoas[cpf]?.aceite_dados;
       f.aceite_dados = ja && ja.versao === PRIV_VERSAO ? ja : { versao: PRIV_VERSAO, em: new Date().toISOString() };
       delete f.lgpd;
@@ -558,11 +647,15 @@ class WakeSessaoTeste extends HTMLElement {
       s.msg = ''; this.manter(`[data-hora="${h}"]`);
     });
     on('[data-tira]', 'click', (b) => { const [d, h] = b.dataset.tira.split('|'); s.cart.splice(this.noCart(d, Number(h)), 1); this.manter('.ws-cart [data-tira]'); });
-    on('[data-form="cupom"]', 'submit', (_, e) => {
+    on('[data-form="cupom"]', 'submit', async (_, e) => {
       e.preventDefault();
       const c = ler().config.cupom;
       if (s.cupomOk) Object.assign(s, { cupom: '', cupomOk: false, cupomMsg: '' });
-      else {
+      else if (B.real) {
+        s.cupom = s.cupom.trim().toUpperCase();
+        if (!s.cupom) s.cupomMsg = 'Digite o código do cupom.';
+        else { this.espera(true); const r = await B.cupom(s.cupom); this.espera(false); s.cupomOk = r.ok; s.cupomMsg = r.ok ? `Cupom aplicado: ${r.pct}% de desconto.` : r.msg; }
+      } else {
         s.cupom = s.cupom.trim().toUpperCase();
         s.cupomOk = !!s.cupom && s.cupom === c.codigo;
         s.cupomMsg = s.cupomOk ? `Cupom aplicado: ${c.pct}% de desconto.` : s.cupom ? 'Cupom não encontrado. Confira o código.' : 'Digite o código do cupom.';
@@ -581,9 +674,9 @@ class WakeSessaoTeste extends HTMLElement {
       this.ir('pagamento', { termo_em: new Date().toISOString(), forma: 'pix' });
     });
     on('[data-forma]', 'click', (b) => { s.forma = b.dataset.forma; this.manter(`[data-forma="${s.forma}"]`); });
-    on('[data-pagar]', 'click', () => this.ir('asaas'));
-    on('[data-aprovar]', 'click', () => this.aprovar());
-    on('[data-nova]', 'click', () => this.ir('sessao', sessaoNova()));
+    on('[data-pagar]', 'click', () => (B.real ? this.pedirReal() : this.ir('asaas')));
+    on('[data-aprovar]', 'click', () => (B.real ? this.pagarReal() : this.aprovar()));
+    on('[data-nova]', 'click', () => (B.real ? this.abrirSessao(sessaoNova()) : this.ir('sessao', sessaoNova())));
     on('[data-pdf]', 'click', () => imprimirVoucher(ler().reservas.filter((x) => x.codigo === s.codigo && x.status !== 'cancelada')));
   }
   manter(sel) { this.pintar(false); $(this, sel)?.focus({ preventScroll: true }); }

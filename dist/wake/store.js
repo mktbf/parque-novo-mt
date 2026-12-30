@@ -180,6 +180,10 @@ export function traduzirErro(code) {
   const s = String(code || '');
   if (s.includes('WAKE_FECHADO')) return 'As reservas estão fechadas no momento.';
   if (s.includes('WAKE_LIMITE')) return 'Este WhatsApp já tem 6 reservas nesta data. Fale com a equipe para reservar mais.';
+  if (s.includes('WAKE_PAGAMENTO_SIMULADO')) return 'Para abrir, falta ligar o pagamento de verdade. Hoje ele ainda é simulado.';
+  if (s.includes('WAKE_APAGUE_TESTES')) return 'Para abrir, apague antes as reservas de teste. Elas estão ocupando vaga.';
+  if (s.includes('WAKE_VALOR_SOLO')) return 'Para abrir, confirme antes o valor da hora exclusiva na configuração.';
+  if (s.includes('WAKE_JA_CHEGOU')) return 'Essa pessoa já fez o check-in. Desfaça o check-in antes de cancelar.';
   if (s.includes('WAKE_TERMO_PROVISORIO')) return 'Para abrir, publique antes o termo definitivo, aprovado pelo jurídico.';
   if (s.includes('WAKE_PRIVACIDADE_PROVISORIA')) return 'Para abrir, troque antes o aviso de privacidade provisório pelo definitivo.';
   if (s.includes('WAKE_VERSAO_EXISTE')) return 'Essa versão já existe. Escolha um novo código.';
@@ -594,6 +598,18 @@ function criarStoreDemo() {
 }
 
 // === STORE: MODO SUPABASE ===
+async function lista(q) {
+  const { data, error } = await q;
+  if (error && ['PGRST205', 'PGRST204', '42P01'].includes(error.code)) return null;
+  if (error) throw error;
+  return data || [];
+}
+async function grava(q) {
+  const { error } = await q;
+  if (!error) return { ok: true };
+  return { ok: false, mensagem: error.code === '23505' ? 'Já existe um cupom com esse código.' : error.code === '23514' ? 'Confira os dados. O código usa só letras e números, e o desconto vai de 1 a 90%.' : traduzirErro(error.message) };
+}
+
 function criarStoreSupabase() {
   const getClient = () => window.PNMT_SUPABASE_CLIENT || window.PNMT_SUPABASE?.client || null;
 
@@ -691,6 +707,17 @@ function criarStoreSupabase() {
       if (error) return { ok: false, mensagem: traduzirErro(error.message) };
       return data;
     },
+    // Etapa 2: pedidos, cupons e acessos. Devolvem null enquanto o banco não tiver essas tabelas.
+    async listarPedidos() { return lista(getClient().from('wake_pedidos').select('id,codigo,status,forma,total_centavos,cupom,expira_em,imagem_autorizada')); },
+    async listarCupons() { return lista(getClient().from('wake_cupons').select('*').order('criado_em')); },
+    async criarCupom(c) { return grava(getClient().from('wake_cupons').insert(c)); },
+    async mudarCupom(codigo, c) { return grava(getClient().from('wake_cupons').update(c).eq('codigo', codigo)); },
+    async listarAcessos() { return lista(getClient().from('wake_acessos').select('id,papel,nome,convite_expira_em,expira_em,revogado_em,ativado_em,ultimo_uso_em,criado_em').order('criado_em', { ascending: false })); },
+    async criarAcesso(papel, nome, dias) {
+      const { data, error } = await getClient().rpc('wake_admin_acesso_criar', { p_papel: papel, p_nome: nome, p_dias: dias });
+      return error ? { ok: false, mensagem: traduzirErro(error.message) } : data;
+    },
+    async cortarAcesso(id) { return grava(getClient().rpc('wake_admin_acesso_revogar', { p_id: id })); },
     async salvarConfig(cfg) {
       const client = getClient();
       const { error } = await client.from('wake_config').upsert({ id: 1, dados: cfg, atualizado_em: new Date().toISOString() });

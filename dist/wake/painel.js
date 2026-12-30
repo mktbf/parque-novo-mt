@@ -1,5 +1,5 @@
 import { WAKE } from './config.js?v=20261228-3';
-import { agoraCuiaba, criarStore, formatarBRL, gerarHorarios, mascararCPF } from './store.js?v=20261228-3';
+import { agoraCuiaba, criarStore, formatarBRL, gerarHorarios, mascararCPF } from './store.js?v=20261230-1';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,6 +57,7 @@ function initPainel() {
   let revelados = new Set();
   let selecionada = null;
   let loaded = false;
+  let linkNovo = null; // link de acesso recém-criado: aparece uma vez só
 
   async function render(msg = '', isErr = false) {
     try {
@@ -74,9 +75,17 @@ function initPainel() {
     const reservas = await store.listarReservas(filtro);
     const bloqueios = await store.listarBloqueios();
     const todas = await store.listarReservas({});
+    const [pedidos, cupons, acessos] = store.modo === 'demo' ? [null, null, null] : await Promise.all([store.listarPedidos(), store.listarCupons(), store.listarAcessos()]);
+    const pedidoDe = new Map((pedidos || []).map((p) => [p.id, p]));
+    // Quem não pagou no prazo já soltou a vaga: mostra isso em vez de "pendente"
+    const situacao = (r) => {
+      const p = pedidoDe.get(r.pedido_id);
+      return r.status === 'pendente' && p && new Date(p.expira_em) <= new Date() ? 'não pagou' : r.status;
+    };
     const testes = store.modo === 'demo' ? 0 : todas.filter((r) => r.ambiente === 'homologacao').length;
     const cont = { pendente: 0, confirmada: 0, cancelada: 0 };
-    todas.forEach((r) => { if (cont[r.status] !== undefined) cont[r.status]++; });
+    todas.forEach((r) => { const st = situacao(r); if (cont[st] !== undefined) cont[st]++; });
+    const deHoje = todas.filter((r) => r.data === hoje && r.status === 'confirmada');
 
     const horariosOpts = gerarHorarios(cfg);
     if (!selecionada && reservas.length) selecionada = reservas[0];
@@ -96,7 +105,7 @@ function initPainel() {
       <div class="wk-adm-estado ${pub.aberto ? 'on' : 'off'}">
         <div>
           <strong>${pub.aberto ? 'Reservas ABERTAS ao público' : 'Reservas FECHADAS ao público'}</strong>
-          <span>${pub.aberto ? 'Qualquer pessoa pode reservar pelo site.' : 'O site mostra "Reservas em breve". Logado aqui, você vê o formulário na página do Wake Park e pode testar.'}</span>
+          <span>${pub.aberto ? 'Qualquer pessoa pode reservar pelo site.' : 'O site mostra "Reservas em breve". Só reserva quem abrir um link de teste, criado em Acessos, mais abaixo.'}</span>
         </div>
         <div>
           ${testes ? `<button type="button" class="wk-adm-btn danger" id="wk-limpar">Apagar ${testes} de teste</button>` : ''}
@@ -108,6 +117,7 @@ function initPainel() {
         <div class="wk-adm-stat"><span>Pendentes</span><strong>${cont.pendente}</strong></div>
         <div class="wk-adm-stat"><span>Confirmadas</span><strong>${cont.confirmada}</strong></div>
         <div class="wk-adm-stat"><span>Canceladas</span><strong>${cont.cancelada}</strong></div>
+        ${pedidos ? `<div class="wk-adm-stat"><span>Check-in hoje</span><strong>${deHoje.filter((r) => r.checkin_em).length} de ${deHoje.length}</strong></div>` : ''}
         <div class="wk-adm-stat"><span>Bloqueios</span><strong>${bloqueios.length}</strong></div>
       </div>
 
@@ -142,8 +152,8 @@ function initPainel() {
               <tbody>
                 ${reservas.length ? reservas.map((r) => `
                   <tr data-sel="${esc(r.id)}">
-                    <td><strong>${esc(fmtData(r.data))}</strong><br>${esc(r.hora.slice(0, 5))}</td>
-                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}</small>${store.modo !== 'demo' && r.ambiente === 'homologacao' ? '<br><span class="wk-badge teste">teste</span>' : ''}</td>
+                    <td><strong>${esc(fmtData(r.data))}</strong><br>${esc(r.hora.slice(0, 5))}${r.tipo === 'solo' ? '<br><small>Hora exclusiva</small>' : ''}</td>
+                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}${pedidoDe.get(r.pedido_id)?.cupom ? ` · cupom ${esc(pedidoDe.get(r.pedido_id).cupom)}` : ''}</small>${store.modo !== 'demo' && r.ambiente === 'homologacao' ? '<br><span class="wk-badge teste">teste</span>' : ''}</td>
                     <td>
                       <strong>${esc(r.nome)}</strong><br>
                       <small>CPF: ${revelados.has(r.id) ? esc(r.cpf) : esc(mascararCPF(r.cpf))}
@@ -153,14 +163,18 @@ function initPainel() {
                       ${r.menor ? `<br><small><strong>Menor</strong> · Resp.: ${esc(r.resp_nome)} (${esc(r.resp_parentesco)})</small>` : ''}
                     </td>
                     <td>
-                      ${r.termo_aceito_em
+                      ${r.pedido_id
+                        ? (r.checkin_em
+                          ? `<strong>Assinado na chegada</strong><br><small>${esc(fmtAceite(r.checkin_em))}, com ${esc(r.checkin_por)}<br>${esc(r.termo_assinante)}</small>`
+                          : `<strong>Assina na chegada</strong><br><small>Leu a versão ${esc(r.termo_versao)} em ${esc(fmtAceite(r.termo_aceito_em))}<br>Assina: ${esc(r.termo_assinante)}</small>`)
+                        : r.termo_aceito_em
                         ? `<strong>Aceito</strong> · ${esc(r.termo_versao)}<br><small>${esc(fmtAceite(r.termo_aceito_em))}<br>Assinado por ${esc(r.termo_assinante)}</small>`
                         : '<span>Pendente</span>'}
                     </td>
-                    <td><span class="wk-badge ${esc(r.status)}">${esc(r.status)}</span></td>
+                    <td><span class="wk-badge ${situacao(r) === 'não pagou' ? 'cancelada' : esc(r.status)}">${esc(situacao(r))}</span>${r.checkin_em ? '<br><span class="wk-badge chegou">chegou</span>' : ''}</td>
                     <td>
                       ${r.status !== 'confirmada' ? `<button type="button" class="wk-adm-btn ok" data-st="confirmada" data-id="${esc(r.id)}">Confirmar</button>` : ''}
-                      ${r.status !== 'cancelada' ? `<button type="button" class="wk-adm-btn danger" data-st="cancelada" data-id="${esc(r.id)}">Cancelar</button>` : ''}
+                      ${r.status !== 'cancelada' && !r.checkin_em ? `<button type="button" class="wk-adm-btn danger" data-st="cancelada" data-id="${esc(r.id)}">Cancelar</button>` : ''}
                       <a class="wk-adm-btn" href="${esc(linkWhats(r))}" target="_blank" rel="noopener">WhatsApp</a>
                     </td>
                   </tr>
@@ -170,6 +184,44 @@ function initPainel() {
           </div>
         </div>
       </div>
+
+      ${acessos ? `<div class="wk-adm-grid">
+        <div class="admin-card">
+          <div class="card-header"><h3>Acessos</h3></div>
+          <div class="card-body">
+            <p style="font-size:13.5px;color:#475569">O instrutor vê nome, horário e check-in. Não vê CPF, telefone, e-mail nem valores.</p>
+            ${linkNovo ? `<div class="wk-adm-banner"><strong>Link de ${esc(linkNovo.nome)}.</strong> Copie agora, ele não aparece de novo.${linkNovo.papel === 'instrutor' ? ' Vale por 3 dias e libera um aparelho só.' : ' Quem tiver este link consegue reservar em modo de teste.'}<br><input type="text" readonly id="wk-link" value="${esc(linkNovo.url)}" style="width:100%;margin:8px 0;padding:8px"><button type="button" class="wk-adm-btn pri" id="wk-copia">Copiar link</button></div>` : ''}
+            <form id="wk-form-ac">
+              <div class="form-group"><label for="wk-a-papel">Tipo</label><select id="wk-a-papel"><option value="instrutor">Instrutor (faz check-in)</option><option value="teste">Teste (reserva com o site fechado)</option></select></div>
+              <div class="form-group"><label for="wk-a-nome">Nome de quem vai usar</label><input type="text" id="wk-a-nome" maxlength="60" placeholder="Ex.: Equipe do Gabriel, celular 1" required></div>
+              <div class="form-group"><label for="wk-a-dias">Vale por (dias)</label><input type="number" id="wk-a-dias" min="1" max="180" value="90" required></div>
+              <button type="submit" class="wk-adm-btn pri">Criar link</button>
+            </form>
+            <ul class="wk-adm-list">
+              ${acessos.filter((a) => !a.revogado_em && new Date(a.expira_em) > new Date()).map((a) => `
+                <li><span><strong>${esc(a.nome)}</strong> · ${a.papel === 'instrutor' ? 'Instrutor' : 'Teste'}<br><small>${a.papel === 'instrutor' && !a.ativado_em ? (new Date(a.convite_expira_em) > new Date() ? 'Convite ainda não usado' : 'Convite venceu sem uso') : a.ultimo_uso_em ? `Último uso ${esc(fmtAceite(a.ultimo_uso_em))}` : 'Ainda não usado'}</small></span>
+                <button type="button" class="wk-adm-btn danger" data-corta="${esc(a.id)}">Cortar acesso</button></li>`).join('') || '<li style="color:#64748b">Nenhum acesso ativo.</li>'}
+            </ul>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="card-header"><h3>Cupons</h3></div>
+          <div class="card-body">
+            <form id="wk-form-cup">
+              <div class="form-group"><label for="wk-k-cod">Código</label><input type="text" id="wk-k-cod" maxlength="20" placeholder="Ex.: ABERTURA10" required></div>
+              <div class="form-group"><label for="wk-k-pct">Desconto (%)</label><input type="number" id="wk-k-pct" min="1" max="90" required></div>
+              <div class="form-group"><label for="wk-k-val">Vale até (opcional)</label><input type="date" id="wk-k-val"></div>
+              <div class="form-group"><label for="wk-k-lim">Limite de usos (opcional)</label><input type="number" id="wk-k-lim" min="1"></div>
+              <button type="submit" class="wk-adm-btn pri">Criar cupom</button>
+            </form>
+            <ul class="wk-adm-list">
+              ${cupons.map((c) => `
+                <li><span><strong>${esc(c.codigo)}</strong> · ${esc(c.pct)}%${c.so_teste ? ' · só em teste' : ''}${c.validade ? ` · até ${esc(fmtData(c.validade))}` : ''}${c.limite_usos ? ` · ${esc(c.limite_usos)} usos` : ''}</span>
+                <button type="button" class="wk-adm-btn${c.ativo ? ' danger' : ''}" data-cup="${esc(c.codigo)}" data-liga="${c.ativo ? '' : '1'}">${c.ativo ? 'Desligar' : 'Ligar'}</button></li>`).join('') || '<li style="color:#64748b">Nenhum cupom.</li>'}
+            </ul>
+          </div>
+        </div>
+      </div>` : ''}
 
       <div class="wk-adm-grid">
         <div class="admin-card">
@@ -224,6 +276,8 @@ function initPainel() {
               <div class="form-group"><label for="wk-c-vagas">Vagas por horário</label><input type="number" id="wk-c-vagas" min="1" max="10" value="${esc(cfg.vagasPorHorario)}" required></div>
               <div class="form-group"><label for="wk-c-lim">Limite por hora cheia</label><input type="number" id="wk-c-lim" min="1" max="20" value="${esc(cfg.limitePorHora)}" required></div>
               <div class="form-group"><label for="wk-c-preco">Preço por pessoa (R$)</label><input type="number" id="wk-c-preco" min="0" step="0.01" value="${esc((Number(cfg.precoCentavos) / 100).toFixed(2))}" required></div>
+              <div class="form-group"><label for="wk-c-solo">Preço da hora exclusiva (R$)</label><input type="number" id="wk-c-solo" min="0" step="0.01" value="${esc((Number(cfg.precoSoloCentavos ?? 18000) / 100).toFixed(2))}" required>
+                <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="wk-c-solo-ok" style="width:auto"${cfg.precoSoloConfirmado ? ' checked' : ''}> Valor confirmado (tira o "a confirmar" da página)</label></div>
               <div class="form-group"><label for="wk-c-ant">Antecedência mínima (h)</label><input type="number" id="wk-c-ant" min="0" max="72" value="${esc(cfg.antecedenciaMinHoras)}" required></div>
               <div class="form-group"><label for="wk-c-jan">Janela à frente (dias)</label><input type="number" id="wk-c-jan" min="1" max="90" value="${esc(cfg.diasAFrente)}" required></div>
               <div class="form-group"><label for="wk-c-fc">Texto da pista circular</label><textarea id="wk-c-fc" rows="2">${esc(cfg.fullCable?.texto || '')}</textarea></div>
@@ -316,6 +370,40 @@ function initPainel() {
       });
     });
 
+    root.querySelector('#wk-copia')?.addEventListener('click', async (e) => {
+      const i = root.querySelector('#wk-link'); i.select();
+      try { await navigator.clipboard.writeText(i.value); } catch { document.execCommand('copy'); }
+      e.target.textContent = 'Copiado';
+    });
+    root.querySelector('#wk-form-ac')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const papel = root.querySelector('#wk-a-papel').value, nome = root.querySelector('#wk-a-nome').value.trim();
+      const res = await store.criarAcesso(papel, nome, Number(root.querySelector('#wk-a-dias').value));
+      if (res.ok) linkNovo = { papel, nome, url: `${location.origin}${papel === 'instrutor' ? '/instrutor#acesso=' : '/reservawake#teste='}${res.codigo}` };
+      await render(res.ok ? 'Acesso criado. O link está em Acessos.' : res.mensagem, !res.ok);
+      root.querySelector('#wk-link')?.scrollIntoView({ block: 'center' });
+    });
+    root.querySelectorAll('[data-corta]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!confirm('Cortar este acesso? O aparelho para de funcionar na hora.')) return;
+        const res = await store.cortarAcesso(b.dataset.corta);
+        linkNovo = null;
+        render(res.ok ? 'Acesso cortado.' : res.mensagem, !res.ok);
+      });
+    });
+    root.querySelector('#wk-form-cup')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = (id) => root.querySelector(id).value;
+      const res = await store.criarCupom({ codigo: v('#wk-k-cod').trim().toUpperCase(), pct: Number(v('#wk-k-pct')), validade: v('#wk-k-val') || null, limite_usos: Number(v('#wk-k-lim')) || null });
+      render(res.ok ? 'Cupom criado.' : res.mensagem, !res.ok);
+    });
+    root.querySelectorAll('[data-cup]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const res = await store.mudarCupom(b.dataset.cup, { ativo: b.dataset.liga === '1' });
+        render(res.ok ? 'Cupom atualizado.' : res.mensagem, !res.ok);
+      });
+    });
+
     root.querySelector('#wk-form-cfg')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const dias = [...root.querySelectorAll('input[name="dia"]:checked')].map((c) => Number(c.value));
@@ -329,7 +417,8 @@ function initPainel() {
       if (!dias.length) return render('Selecione ao menos um dia de operação.', true);
       if (span <= 0) return render('O horário final deve ser maior que o inicial.', true);
       if (dur <= 0 || span % dur !== 0) return render('A duração deve dividir exatamente a janela de horários.', true);
-      if (Number.isNaN(precoReais) || precoReais < 0) return render('Preço inválido.', true);
+      const soloReais = Number(root.querySelector('#wk-c-solo').value);
+      if (!(precoReais > 0) || !(soloReais > 0)) return render('Confira os preços. Use um valor maior que zero.', true);
 
       const novo = {
         ...cfg,
@@ -340,6 +429,8 @@ function initPainel() {
         vagasPorHorario: Math.max(1, Number(root.querySelector('#wk-c-vagas').value)),
         limitePorHora: Math.max(1, Number(root.querySelector('#wk-c-lim').value)),
         precoCentavos: Math.round(precoReais * 100),
+        precoSoloCentavos: Math.round(soloReais * 100),
+        precoSoloConfirmado: root.querySelector('#wk-c-solo-ok').checked,
         antecedenciaMinHoras: Math.max(0, Number(root.querySelector('#wk-c-ant').value)),
         diasAFrente: Math.max(1, Number(root.querySelector('#wk-c-jan').value)),
         fullCable: { status: 'proxima-fase', texto: root.querySelector('#wk-c-fc').value.trim() },

@@ -12,6 +12,8 @@
     { "source": "/natalnoparque/", "destination": "/natalnoparque/index.html" },
     { "source": "/reservawake", "destination": "/wake/teste.html" },
     { "source": "/reservawake/", "destination": "/wake/teste.html" },
+    { "source": "/instrutor", "destination": "/wake/instrutor.html" },
+    { "source": "/instrutor/", "destination": "/wake/instrutor.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
