@@ -8,6 +8,8 @@
     { "source": "/natalnoparque", "destination": "/natalnoparque/index.html" },
     { "source": "/natalnoparque/", "destination": "/natalnoparque/index.html" },
     { "source": "/wake-teste", "destination": "/wake/teste.html" },
+    { "source": "/wake-park", "destination": "/wake/reservar.html" },
+    { "source": "/instrutor", "destination": "/wake/instrutor.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

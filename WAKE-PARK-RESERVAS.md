@@ -1,44 +1,43 @@
-# Reservas do Wake Park 2D (vai e vem)
+# Reservas do Wake Park (Lago 2D)
 
-Este documento resume a implementação em homologação e o que falta fazer para ativar reservas reais no site oficial.
+## Endereços
 
-## O que foi criado
+- `/wake-park`: reserva (cadastro, carrinho, cupom, termo, pagamento, QR Code).
+- `/instrutor`: check-in da equipe na beira do lago.
+- `/admin` > **Wake Park · Reservas**: painel do parque.
+- `/wake-teste`: só demonstração, com dados fictícios no navegador. Não fala com o banco.
 
-- **Site (`#espaco/wake-park`):** fluxo de 4 passos (1 Horário → 2 Seus dados → 3 Termo de ciência → 4 Confirmar) com emissão de voucher (`WK-XXXXXX`), botão copiar, imprimir/salvar e download `.ics`. A pista **Full Cable** aparece como **Próxima fase**, sem reserva.
-- **Painel (`/admin.html` → aba "Wake Park · Reservas"):** visualização de reservas, status do termo (versão, data/hora e assinante), confirmar/cancelar, bloqueio de dia inteiro ou horário, configuração de dias/horários/vagas/preço/instruções, gestão de versões do termo e aviso sobre o Google Agenda.
-- **Banco (`supabase-wake-park.sql`):** migração idempotente com tabelas protegidas por RLS, sem leitura pública de dados pessoais, e RPCs `SECURITY DEFINER` com lock transacional (`pg_advisory_xact_lock`) contra duplicidade de vagas.
-- **Google Agenda (`api/wake-agenda.js`):** sincroniza **somente horário e código** (`Wake 2D · WK-XXXXXX`). Nunca envia nome, CPF, nascimento, WhatsApp ou e-mail. Vem **desligada** por padrão.
-
-## Abrir e fechar as reservas
-
-- As reservas nascem **fechadas**. Quem abre e fecha é a equipe, em `/admin.html` > **Wake Park · Reservas** > **Abrir reservas ao público**.
-- A trava é do banco (`wake_config.aberto`), não da tela: fechado, `wake_reservar` recusa qualquer pessoa que não seja da equipe (`WAKE_FECHADO`).
-- Fechado, o público vê "Reservas em breve". Quem está logado no painel vê o formulário em `#espaco/wake-park` e pode testar; essas reservas ficam marcadas como **teste** e saem pelo botão "Apagar de teste".
-- O banco não deixa abrir enquanto o termo vigente ou o aviso de privacidade forem provisórios.
-- `/wake-teste` continua sendo só demonstração, com dados fictícios no navegador.
+No domínio oficial (parquenovomt.com) nada disso aparece: o `middleware.js` só libera o Natal.
 
 ## Banco
 
-1. Rodar `supabase-wake-park.sql` no SQL Editor do projeto `ogsgkwskdrunpnjzcsqz` (pode rodar mais de uma vez).
-2. Usuários da equipe ficam em `public.site_admins`.
+1. `supabase-wake-park.sql` (etapa 1) e depois `supabase-wake-park-2.sql` (etapa 2), no SQL Editor do projeto `ogsgkwskdrunpnjzcsqz`. Os dois podem rodar mais de uma vez.
+2. A etapa 2 guarda uma cópia das tabelas da etapa 1 no esquema `wake_copia`, fora da API, antes de mudar qualquer coisa. Ela só acrescenta.
+3. `supabase-wake-park-2-desfazer.sql` volta atrás sem apagar dados.
 
-## Como ativar o Google Agenda (opcional)
+## Regras que o banco garante
 
-1. Crie um calendário exclusivo da operação no Google Agenda e anote o **ID do calendário**.
-2. Crie uma **service account** no Google Cloud com acesso à API Calendar e compartilhe o calendário apenas com o e-mail dessa service account (permissão de edição).
-3. Configure as variáveis de ambiente na Vercel:
-   - `WAKE_GCAL_ENABLED=true`
-   - `WAKE_GCAL_ID=<id do calendário>`
-   - `GOOGLE_SA_EMAIL=<e-mail da service account>`
-   - `GOOGLE_SA_KEY=<chave privada PEM com \n>`
-   - `SUPABASE_URL=https://ogsgkwskdrunpnjzcsqz.supabase.co`
-   - `SUPABASE_ANON_KEY=<chave publishable do projeto>`
-4. Em `dist/wake/config.js`, mude `agendaGoogle: true`.
+- Fechado, só reserva quem tem **link de teste** (criado no painel, em Acessos). Pedido de teste nasce marcado como teste.
+- Preço, desconto, vaga, dia, antecedência e idade são calculados no banco. A tela só mostra.
+- Hora compartilhada: até 3 pessoas. Hora exclusiva: só entra se o horário estiver vazio, e fecha o horário.
+- Vaga fica guardada 15 minutos esperando o pagamento. Passou, volta sozinha para a agenda.
+- CPF sozinho não abre cadastro: aparelho novo pede CPF, nascimento e celular. Cinco erros travam por 15 minutos.
+- Instrutor entra por convite de uso único, por aparelho. Vê nome, horário e se é menor. Não vê CPF, telefone, e-mail nem valores. O acesso pode ser cortado no painel.
+- Check-in exige documento, termo assinado, colete e capacete, e o responsável quando for menor. Só no dia da reserva (reserva de teste aceita qualquer dia).
+- Tudo que a equipe e o instrutor fazem fica em `wake_eventos`.
 
-## Pendências antes de abrir ao público
+## O que o banco recusa ao abrir ao público
 
-- **Jurídico:** termo definitivo e aviso de privacidade definitivo, com prazo de guarda. Os dois se trocam pelo painel.
-- **Operação:** quem confirma as reservas e por qual WhatsApp. O painel tem o botão WhatsApp com a mensagem pronta; o envio é manual.
-- **Pagamento:** definir se cobra antes ou na chegada.
-- **Supabase:** no plano grátis o projeto pausa por pouco uso. Resolver antes de abrir.
-- **Google Agenda (opcional):** calendário exclusivo e service account.
+Abrir só funciona quando os cinco pontos estiverem prontos: termo definitivo, aviso de privacidade definitivo, valor da hora exclusiva confirmado, pagamento de verdade ligado (`wake_config.pagamento_modo`) e reservas de teste apagadas.
+
+## Falta fazer
+
+- **Pagamento (Asaas):** hoje é simulado e só funciona em teste. Falta a chave da conta e a função que cria a cobrança e recebe a confirmação. A chave fica nas variáveis da Vercel, nunca no site.
+- **Aviso automático:** o site não manda e-mail nem WhatsApp de confirmação. O cliente vê o QR Code na tela e pode mandar para o próprio WhatsApp.
+- **Regras:** cancelamento, chuva, falta e reembolso.
+- **Jurídico:** termo, aviso de privacidade e prazo de guarda dos dados.
+- **Supabase:** no plano grátis o projeto pausa depois de 7 dias sem uso. Resolver antes de abrir.
+
+## Google Agenda (opcional, desligado)
+
+`api/wake-agenda.js` manda só horário e código. Para ligar: calendário exclusivo compartilhado com uma service account, variáveis `WAKE_GCAL_ENABLED`, `WAKE_GCAL_ID`, `GOOGLE_SA_EMAIL`, `GOOGLE_SA_KEY`, `SUPABASE_URL` e `SUPABASE_ANON_KEY` na Vercel, e `agendaGoogle: true` em `dist/wake/config.js`.
