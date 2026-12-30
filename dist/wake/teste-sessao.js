@@ -125,7 +125,7 @@ class WakeSessaoTeste extends HTMLElement {
     return `
       <section class="wk-hero">
         <picture><source media="(max-width: 759px)" srcset="${V}hero-celular.jpg"><img src="${V}hero.jpg" alt="Wakeboarder deitado na curva, levantando uma parede de água"></picture>
-        <div class="wk-w"><h2 class="ws-t1">Bora andar de wake</h2>
+        <div class="wk-w"><div><span class="wk-tag">Wake Park</span><h2 class="ws-t1">Bora andar de wake</h2></div>
         <p>Lago 2D. Sexta, sábado e domingo, das ${c.inicio}h às ${c.fim}h.</p></div>
       </section>
       <div class="wk-w wk-sobe"><form class="wk-cpf" data-form="cpf" novalidate>
