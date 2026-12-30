@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="format-detection" content="telephone=no, address=no, date=no, email=no">
   <title>Reserva do Wake Park | Parque Novo Mato Grosso</title>
   <link rel="stylesheet" href="/fonts.css">
   <style>
@@ -408,14 +409,23 @@
     .wk-onde-h p { margin: 0 0 6px; font-family: var(--d); font-weight: 700; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #1B8F3A; }
     .wk-home .wk-onde-h h3 { font-size: clamp(34px, 6vw, 52px); line-height: .98; margin: 0 0 8px; text-wrap: balance; }
     .wk-onde-h span { display: block; max-width: 560px; color: var(--txt); }
-    .wk-onde-h a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 4px; color: var(--ink); font-family: var(--d); font-weight: 600; font-size: 20px; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-    .wk-onde-h a:hover { background: var(--ink); color: #fff; }
-    .wk-onde-f { position: relative; overflow: hidden; border-radius: 4px; background: #0a1a2c; aspect-ratio: 4 / 3; }
-    .wk-onde-i { position: absolute; width: 230%; right: 0; top: -20%; aspect-ratio: 1774 / 887; }
+    .wk-onde-h a.wk-onde-ir { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 4px; color: var(--ink); font-family: var(--d); font-weight: 600; font-size: 20px; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+    .wk-onde-h a.wk-onde-ir:hover { background: var(--ink); color: #fff; }
+    .wk-onde-ir svg { flex: 0 0 auto; }
+    .wk-onde-h span a { color: inherit; text-decoration: none; }
+    .wk-onde-f { position: relative; overflow: hidden; border-radius: 4px; background: #9BBF6E; aspect-ratio: 4 / 3; }
+    .wk-onde-i { position: absolute; width: 200%; right: 0; top: -5%; aspect-ratio: 16 / 9; }
     .wk-onde-i img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .wk-onde-pin { position: absolute; left: 91.79%; top: 42.31%; }
+    .wk-onde-pin { position: absolute; left: 90.2%; top: 30%; }
+    .wk-onde-rota { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .wk-onde-rota .b { fill: none; stroke: rgba(13,43,77,.55); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+    .wk-onde-rota .l { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16 14; animation: wkRota 1.4s linear infinite; }
+    .wk-onde-rota .p { fill: #fff; stroke: rgba(13,43,77,.55); stroke-width: 3; stroke-linejoin: round; }
+    @keyframes wkRota { to { stroke-dashoffset: -30; } }
+    .wk-onde-ini { display: none; position: absolute; left: 38.6%; top: 2.2%; transform: translate(14px, 0); padding: 6px 10px; background: #fff; color: #0D2B4D; border-radius: 4px; font-family: var(--d); font-weight: 600; font-size: 15px; line-height: 1; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+    .wk-onde-selo { position: absolute; right: 12px; bottom: 12px; padding: 5px 10px; border-radius: 3px; background: rgba(13,43,77,.78); color: #fff; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; }
     .wk-onde-pin i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #58B947; border: 4px solid #fff; box-shadow: 0 0 0 0 rgba(88,185,71,.7); animation: wkPulso 2s infinite; }
-    .wk-onde-pin b { position: absolute; right: 22px; top: -19px; padding: 8px 14px; background: #0D2B4D; color: #fff; border-radius: 4px; font-family: var(--d); font-weight: 600; font-size: 20px; line-height: 1; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+    .wk-onde-pin b { position: absolute; left: 0; bottom: 22px; transform: translateX(-50%); padding: 8px 14px; background: #0D2B4D; color: #fff; border-radius: 4px; font-family: var(--d); font-weight: 600; font-size: 20px; line-height: 1; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
     @keyframes wkPulso { 70% { box-shadow: 0 0 0 18px rgba(88,185,71,0); } 100% { box-shadow: 0 0 0 0 rgba(88,185,71,0); } }
     .wk-onde-f button { position: absolute; left: 16px; bottom: 16px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 4px; background: #58B947; color: #0D2B4D; font-family: var(--d); font-weight: 700; font-size: 21px; letter-spacing: .5px; text-transform: uppercase; box-shadow: 0 8px 22px rgba(0,0,0,.3); }
     .wk-onde-f button:hover { background: #6BCB59; }
@@ -426,12 +436,14 @@
       .wk-etapas li { padding: 18px 20px; }
       .wk-etapas li + li { border-top: 0; border-left: 1px solid #E3E7EC; }
       .wk-onde { padding: 80px 0 88px; }
-      .wk-onde-f { aspect-ratio: 2 / 1; }
+      .wk-onde-f { aspect-ratio: 16 / 9; }
       .wk-onde-i { width: 100%; top: 0; }
+      .wk-onde-selo { right: 20px; bottom: 20px; font-size: 12px; }
+      .wk-onde-ini { display: block; }
       .wk-onde-f button { left: 24px; bottom: 24px; }
       .wk-onde-f.m3 { height: min(76vh, 620px); }
     }
-    @media (prefers-reduced-motion: reduce) { .wk-onde-pin i { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .wk-onde-pin i, .wk-onde-rota .l { animation: none; } }
     .ws-aceites { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .ws-aceites legend { float: left; width: 100%; padding: 0; font-weight: 700; font-size: 18px; }
     .ws-aceites .ws-ck span { font-size: 15.5px; line-height: 1.4; color: var(--txt); }
@@ -532,7 +544,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261230-13"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-14"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');
