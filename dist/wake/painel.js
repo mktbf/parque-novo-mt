@@ -1,5 +1,5 @@
 import { WAKE } from './config.js?v=20261228-3';
-import { agoraCuiaba, criarStore, formatarBRL, gerarHorarios, mascararCPF } from './store.js?v=20261230-1';
+import { agoraCuiaba, criarStore, formatarBRL, formatarCPF, formatarWhats, gerarHorarios, mascararCPF } from './store.js?v=20261230-2';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,7 +57,10 @@ function initPainel() {
   let revelados = new Set();
   let selecionada = null;
   let loaded = false;
+  let cadastros = [];
   let linkNovo = null; // link de acesso recém-criado: aparece uma vez só
+  let codNovo = null; // código de primeiro acesso do instrutor: aparece uma vez só
+  let soPromo = false; // cadastros: mostrar só quem aceitou receber promoções
 
   async function render(msg = '', isErr = false) {
     try {
@@ -75,7 +78,8 @@ function initPainel() {
     const reservas = await store.listarReservas(filtro);
     const bloqueios = await store.listarBloqueios();
     const todas = await store.listarReservas({});
-    const [pedidos, cupons, acessos] = store.modo === 'demo' ? [null, null, null] : await Promise.all([store.listarPedidos(), store.listarCupons(), store.listarAcessos()]);
+    const [pedidos, cupons, acessos, instrutores, pessoas] = store.modo === 'demo' ? [null, null, null, null, null] : await Promise.all([store.listarPedidos(), store.listarCupons(), store.listarAcessos(), store.listarInstrutores(), store.listarPessoas()]);
+    cadastros = pessoas || [];
     const pedidoDe = new Map((pedidos || []).map((p) => [p.id, p]));
     // Quem não pagou no prazo já soltou a vaga: mostra isso em vez de "pendente"
     const situacao = (r) => {
@@ -188,21 +192,21 @@ function initPainel() {
 
       ${acessos ? `<div class="wk-adm-grid">
         <div class="admin-card">
-          <div class="card-header"><h3>Acessos</h3></div>
+          <div class="card-header"><h3>Instrutores</h3></div>
           <div class="card-body">
-            <p style="font-size:13.5px;color:#475569">O instrutor vê nome, horário e check-in. Não vê CPF, telefone, e-mail nem valores.</p>
-            ${linkNovo ? `<div class="wk-adm-banner"><strong>Link de ${esc(linkNovo.nome)}.</strong> Copie agora, ele não aparece de novo.${linkNovo.papel === 'instrutor' ? ' Vale por 3 dias e libera um aparelho só.' : ' Quem tiver este link consegue reservar em modo de teste.'}<br><input type="text" readonly id="wk-link" value="${esc(linkNovo.url)}" style="width:100%;margin:8px 0;padding:8px"><button type="button" class="wk-adm-btn pri" id="wk-copia">Copiar link</button></div>` : ''}
-            <form id="wk-form-ac">
-              <div class="form-group"><label for="wk-a-papel">Tipo</label><select id="wk-a-papel"><option value="instrutor">Instrutor (faz check-in)</option><option value="teste">Teste (reserva com o site fechado)</option></select></div>
-              <div class="form-group"><label for="wk-a-nome">Nome de quem vai usar</label><input type="text" id="wk-a-nome" maxlength="60" placeholder="Ex.: Equipe do Gabriel, celular 1" required></div>
-              <div class="form-group"><label for="wk-a-dias">Vale por (dias)</label><input type="number" id="wk-a-dias" min="1" max="180" value="90" required></div>
-              <button type="submit" class="wk-adm-btn pri">Criar link</button>
+            <p style="font-size:13.5px;color:#475569">Cada instrutor entra no check-in com o CPF e a senha dele, e o sistema grava quem fez cada check-in. Ele vê nome, horário e check-in. Não vê CPF, telefone, e-mail nem valores.</p>
+            ${instrutores === null ? '<p class="wk-adm-msg err">O login do instrutor ainda não foi ligado no banco.</p>' : `
+            ${codNovo ? `<div class="wk-adm-banner"><strong>Código de ${esc(codNovo.nome)}: <span style="font-size:20px;letter-spacing:3px">${esc(codNovo.codigo)}</span></strong><br>Anote agora, ele não aparece de novo. Vale 7 dias. Passe para o instrutor: ele abre ${esc(location.origin)}/instrutor, toca em "Primeiro acesso ou esqueci a senha", digita o CPF, este código e cria a senha.</div>` : ''}
+            <form id="wk-form-inst">
+              <div class="form-group"><label for="wk-i-nome">Nome do instrutor</label><input type="text" id="wk-i-nome" maxlength="60" placeholder="Nome e sobrenome" required></div>
+              <div class="form-group"><label for="wk-i-cpf">CPF</label><input type="text" id="wk-i-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required></div>
+              <button type="submit" class="wk-adm-btn pri">Cadastrar instrutor</button>
             </form>
             <ul class="wk-adm-list">
-              ${acessos.filter((a) => !a.revogado_em && new Date(a.expira_em) > new Date()).map((a) => `
-                <li><span><strong>${esc(a.nome)}</strong> · ${a.papel === 'instrutor' ? 'Instrutor' : 'Teste'}<br><small>${a.papel === 'instrutor' && !a.ativado_em ? (new Date(a.convite_expira_em) > new Date() ? 'Convite ainda não usado' : 'Convite venceu sem uso') : a.ultimo_uso_em ? `Último uso ${esc(fmtAceite(a.ultimo_uso_em))}` : 'Ainda não usado'}</small></span>
-                <button type="button" class="wk-adm-btn danger" data-corta="${esc(a.id)}">Cortar acesso</button></li>`).join('') || '<li style="color:#64748b">Nenhum acesso ativo.</li>'}
-            </ul>
+              ${instrutores.map((a) => `
+                <li><span><strong>${esc(a.nome)}</strong> · ${esc(a.cpf)}<br><small>${!a.ativo ? 'Desativado' : a.tem_senha ? (a.ultimo_login_em ? `Último login em ${new Date(a.ultimo_login_em).toLocaleString('pt-BR', { timeZone: 'America/Cuiaba', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Senha criada') : (a.codigo_pendente ? 'Aguardando criar a senha' : 'Código vencido, gere outro')}</small></span>
+                <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${a.ativo ? `<button type="button" class="wk-adm-btn" data-inst-cod="${esc(a.id)}">${a.tem_senha ? 'Trocar senha' : 'Novo código'}</button>` : ''}<button type="button" class="wk-adm-btn ${a.ativo ? 'danger' : 'ok'}" data-inst-ativo="${esc(a.id)}" data-para="${a.ativo ? '0' : '1'}">${a.ativo ? 'Desativar' : 'Reativar'}</button></span></li>`).join('') || '<li style="color:#64748b">Nenhum instrutor cadastrado.</li>'}
+            </ul>`}
           </div>
         </div>
         <div class="admin-card">
@@ -221,6 +225,21 @@ function initPainel() {
                 <button type="button" class="wk-adm-btn${c.ativo ? ' danger' : ''}" data-cup="${esc(c.codigo)}" data-liga="${c.ativo ? '' : '1'}">${c.ativo ? 'Desligar' : 'Ligar'}</button></li>`).join('') || '<li style="color:#64748b">Nenhum cupom.</li>'}
             </ul>
           </div>
+        </div>
+      </div>` : ''}
+
+      ${pessoas ? `<div class="admin-card" style="margin-bottom:20px">
+        <div class="card-header"><h3>Cadastros (${pessoas.length})</h3></div>
+        <div class="card-body">
+          <p style="font-size:13.5px;color:#475569">Todo mundo que se cadastrou para reservar. Para divulgação e promoções, use só quem marcou que aceita receber: ${pessoas.filter((p) => p.marketing).length} de ${pessoas.length}.</p>
+          <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0">
+            <label style="font-size:13.5px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="wk-p-promo"${soPromo ? ' checked' : ''}> Mostrar só quem aceita promoções</label>
+            <button type="button" class="wk-adm-btn" id="wk-p-csv">Baixar planilha</button>
+          </p>
+          <div style="overflow-x:auto"><table class="wk-adm-table">
+            <thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Reservas</th><th>Promoções</th></tr></thead>
+            <tbody>${pessoas.filter((p) => !soPromo || p.marketing).map((p) => `<tr><td><strong>${esc(p.nome)}</strong><br><small>CPF ${esc(mascararCPF(p.cpf))}</small></td><td>${esc(formatarWhats(p.whatsapp))}</td><td>${esc(p.email)}</td><td>${esc(new Date(p.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' }))}</td><td>${esc(p.reservas)}</td><td>${p.marketing ? '<span class="wk-badge confirmada">aceita</span>' : '<span style="color:#64748b">não</span>'}</td></tr>`).join('') || '<tr><td colspan="6" style="color:#64748b">Nenhum cadastro.</td></tr>'}</tbody>
+          </table></div>
         </div>
       </div>` : ''}
 
@@ -382,21 +401,41 @@ function initPainel() {
       try { await navigator.clipboard.writeText(i.value); } catch { document.execCommand('copy'); }
       e.target.textContent = 'Copiado';
     });
-    root.querySelector('#wk-form-ac')?.addEventListener('submit', async (e) => {
+    const iCpf = root.querySelector('#wk-i-cpf');
+    iCpf?.addEventListener('input', () => { iCpf.value = formatarCPF(iCpf.value.replace(/\D/g, '').slice(0, 11)); });
+    root.querySelector('#wk-form-inst')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const papel = root.querySelector('#wk-a-papel').value, nome = root.querySelector('#wk-a-nome').value.trim();
-      const res = await store.criarAcesso(papel, nome, Number(root.querySelector('#wk-a-dias').value));
-      if (res.ok) linkNovo = { papel, nome, url: `${location.origin}${papel === 'instrutor' ? '/instrutor#acesso=' : '/reservawake#teste='}${res.codigo}` };
-      await render(res.ok ? 'Acesso criado. O link está em Acessos.' : res.mensagem, !res.ok);
-      root.querySelector('#wk-link')?.scrollIntoView({ block: 'center' });
+      const res = await store.criarInstrutor(root.querySelector('#wk-i-nome').value.trim(), iCpf.value);
+      codNovo = res.ok ? { nome: res.nome, codigo: res.codigo } : null;
+      await render(res.ok ? 'Instrutor cadastrado. O código de primeiro acesso está em Instrutores.' : res.mensagem, !res.ok);
+      root.querySelector('#wk-form-inst')?.scrollIntoView({ block: 'center' });
     });
-    root.querySelectorAll('[data-corta]').forEach((b) => {
+    root.querySelectorAll('[data-inst-cod]').forEach((b) => {
       b.addEventListener('click', async () => {
-        if (!confirm('Cortar este acesso? O aparelho para de funcionar na hora.')) return;
-        const res = await store.cortarAcesso(b.dataset.corta);
-        linkNovo = null;
-        render(res.ok ? 'Acesso cortado.' : res.mensagem, !res.ok);
+        if (!confirm('Gerar um código novo? A senha atual deste instrutor deixa de valer e ele cria outra com o código.')) return;
+        const res = await store.codigoInstrutor(b.dataset.instCod);
+        codNovo = res.ok ? { nome: res.nome, codigo: res.codigo } : null;
+        await render(res.ok ? 'Código novo gerado. Está em Instrutores.' : res.mensagem, !res.ok);
+        root.querySelector('#wk-form-inst')?.scrollIntoView({ block: 'center' });
       });
+    });
+    root.querySelectorAll('[data-inst-ativo]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const liga = b.dataset.para === '1';
+        if (!liga && !confirm('Desativar este instrutor? Ele sai do check-in na hora e não entra mais.')) return;
+        const res = await store.ativarInstrutor(b.dataset.instAtivo, liga);
+        codNovo = null;
+        render(res.ok ? (liga ? 'Instrutor reativado.' : 'Instrutor desativado.') : res.mensagem, !res.ok);
+      });
+    });
+    root.querySelector('#wk-p-promo')?.addEventListener('change', (e) => { soPromo = e.target.checked; render(); });
+    root.querySelector('#wk-p-csv')?.addEventListener('click', () => {
+      const cel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const linhas = [['Nome', 'CPF', 'Nascimento', 'WhatsApp', 'E-mail', 'Cadastro', 'Reservas', 'Aceita promoções', 'Aceitou em']]
+        .concat(cadastros.filter((p) => !soPromo || p.marketing).map((p) => [p.nome, formatarCPF(p.cpf), p.nascimento, p.whatsapp, p.email, String(p.criado_em).slice(0, 10), p.reservas, p.marketing ? 'sim' : 'não', p.marketing_em ? String(p.marketing_em).slice(0, 10) : '']));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.map((l) => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = `wake-park-cadastros${soPromo ? '-aceitam-promocoes' : ''}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     });
     root.querySelector('#wk-form-cup')?.addEventListener('submit', async (e) => {
       e.preventDefault();

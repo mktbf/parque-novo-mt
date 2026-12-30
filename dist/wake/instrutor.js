@@ -1,6 +1,6 @@
 // Check-in do Wake Park (/instrutor), para a equipe na beira do lago.
 // O banco só manda nome, horário e se é menor. Sem CPF, telefone, e-mail nem valores.
-import { agoraCuiaba, proximasDatas } from './store.js?v=20261228-3';
+import { agoraCuiaba, proximasDatas, formatarCPF, soDigitos, cpfValido } from './store.js?v=20261228-3';
 import { rpc, frase, guarda, ErroWake } from './api.js';
 import { esc, $, nomeDia, faixa, hora, quando, primeiro } from './comum.js';
 
@@ -11,17 +11,16 @@ class WakeInstrutor extends HTMLElement {
   async connectedCallback() {
     if (this.pronto) return;
     this.pronto = true;
-    this.d = null; this.grupo = []; this.id_ = ''; this.lista = {}; this.dia = null; this.codigo = ''; this.convite = '';
+    this.d = null; this.grupo = []; this.id_ = ''; this.lista = {}; this.dia = null; this.codigo = ''; this.login = { modo: 'entrar', cpf: '' };
     this.lerLink();
     addEventListener('hashchange', () => { if (this.lerLink()) this.comecar(); });
     // Atualiza a lista sozinha, sem mexer se a pessoa está no meio de um check-in
     setInterval(() => { if (this.d && !this.id_ && !this.ocupado && !document.hidden && !this.contains(document.activeElement)) this.carregar().then(() => this.pintar()).catch(() => {}); }, 30000);
     await this.comecar();
   }
-  // #acesso=... é o convite da equipe; #checkin=... é o QR Code do cliente
+  // #checkin=... é o QR Code do cliente. O antigo #acesso=... (convite) não vale mais: agora é login.
   lerLink() {
     const a = /^#acesso=([0-9a-f]{64})$/.exec(location.hash), c = /^#checkin=(WK[A-Z0-9]{4})$/.exec(location.hash);
-    if (a) this.convite = a[1];
     if (c) this.codigo = c[1];
     if (a || c) history.replaceState(null, '', location.pathname);
     return !!(a || c);
@@ -30,18 +29,6 @@ class WakeInstrutor extends HTMLElement {
   chama(nome, args) { return rpc(nome, { p_acesso: this.token, ...args }, { equipe: !this.token }); }
 
   async comecar() {
-    // O link de convite libera o aparelho sozinho, sem botão. Só mostra a tela se der erro.
-    if (this.convite) {
-      this.casca('<h2>Check-in</h2><p class="ws-p">Abrindo...</p>');
-      try {
-        const r = await rpc('wake_acesso_ativar', { p_convite: this.convite });
-        if (!r.ok) throw new ErroWake(r.erro);
-        guarda.por(K, r.token); this.convite = '';
-      } catch (e) {
-        // Aparelho já liberado antes (abriu o mesmo link de novo): segue direto
-        if (this.token) this.convite = ''; else return this.tConvite(frase(e));
-      }
-    }
     try {
       await this.carregar();
       if (this.codigo) { const c = this.codigo; this.codigo = ''; await this.buscar(c); this.pintar('', true); } else this.pintar();
@@ -53,26 +40,58 @@ class WakeInstrutor extends HTMLElement {
   semAcesso(e) {
     const cod = e && e.codigo;
     this.d = null;
-    if (cod === 'WAKE_ACESSO' && this.token) guarda.tirar(K);
+    const tinha = !!this.token;
+    if (cod === 'WAKE_ACESSO' && tinha) guarda.tirar(K);
     if (cod !== 'WAKE_ACESSO' && cod !== 'SEM_BANCO') {
       this.casca(`<h2>Check-in</h2><p class="ws-aviso err" role="alert">${esc(frase(e))}</p><button type="button" class="ws-b" data-de-novo>Tentar de novo</button>`);
       $(this, '[data-de-novo]').onclick = () => this.comecar();
       return;
     }
-    this.casca(this.codigo
-      ? `<h2>Reserva ${esc(this.codigo)}</h2><p class="ws-p">Este QR Code é lido pela equipe do Wake Park na sua chegada. Deixe ele aberto no celular e chegue 20 minutos antes, com documento com foto.</p><p class="ws-aviso">Você é da equipe? Abra antes o link de convite que o parque mandou.</p>`
-      : '<h2>Check-in</h2><p class="ws-p">Esta página é da equipe do Wake Park. Para liberar este celular, abra o link de convite que o parque mandou.</p>');
+    if (this.codigo && !this.querLogin) {
+      this.casca(`<h2>Reserva ${esc(this.codigo)}</h2><p class="ws-p">Este QR Code é lido pela equipe do Wake Park na sua chegada. Deixe ele aberto no celular e chegue 20 minutos antes, com documento com foto.</p><button type="button" class="ws-link" data-equipe>Sou da equipe, quero entrar</button>`);
+      $(this, '[data-equipe]').onclick = () => { this.querLogin = true; this.tLogin(); };
+      return;
+    }
+    this.tLogin(cod === 'WAKE_ACESSO' && tinha ? 'Seu login venceu. Entre de novo.' : '');
   }
-  tConvite(msg = '') {
-    this.casca(`<h2>Acesso do instrutor</h2><p class="ws-p">O convite vale para um aparelho só. Use o celular que vai ficar com a equipe na beira do lago.</p>${msg ? `<p class="ws-aviso err" role="alert">${esc(msg)}</p>` : ''}<button type="button" class="ws-b" data-libera>Tentar de novo</button>`);
-    $(this, '[data-libera]').onclick = async (ev) => {
-      ev.target.disabled = true;
+  // Login do instrutor: CPF e senha. No primeiro acesso, o código de 6 números que o parque passou.
+  tLogin(msg = '', erro = false) {
+    const L = this.login, novo = L.modo === 'primeiro';
+    this.casca(`<h2>${novo ? 'Criar senha' : 'Entrar'}</h2>
+      <p class="ws-p">${novo ? 'Use o código de 6 números que o parque te passou e escolha sua senha.' : 'Check-in do Wake Park. Entre com seu CPF e sua senha.'}</p>
+      <form class="ws-card" data-form="login" novalidate>
+        ${msg ? `<p class="ws-aviso${erro ? ' err' : ''}" role="${erro ? 'alert' : 'status'}">${esc(msg)}</p>` : ''}
+        <div class="ws-f"><label for="wi-cpf">CPF</label><input id="wi-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="username" value="${esc(formatarCPF(L.cpf))}"></div>
+        ${novo ? '<div class="ws-f"><label for="wi-codigo">Código do parque</label><input id="wi-codigo" inputmode="numeric" maxlength="6" placeholder="6 números" autocomplete="one-time-code"></div>' : ''}
+        <div class="ws-f"><label for="wi-senha">${novo ? 'Nova senha' : 'Senha'}</label><input id="wi-senha" type="password" maxlength="72" autocomplete="${novo ? 'new-password' : 'current-password'}"${novo ? ' placeholder="Pelo menos 6 caracteres"' : ''}></div>
+        ${novo ? '<div class="ws-f"><label for="wi-senha2">Repita a senha</label><input id="wi-senha2" type="password" maxlength="72" autocomplete="new-password"></div>' : ''}
+        <button class="ws-b">${novo ? 'Criar senha e entrar' : 'Entrar'}</button>
+        <button type="button" class="ws-link" data-troca>${novo ? 'Já tenho senha' : 'Primeiro acesso ou esqueci a senha'}</button>
+      </form>`);
+    const cpfEl = $(this, '#wi-cpf');
+    cpfEl.addEventListener('input', () => { L.cpf = soDigitos(cpfEl.value).slice(0, 11); cpfEl.value = formatarCPF(L.cpf); });
+    $(this, '[data-troca]').onclick = () => { L.modo = novo ? 'entrar' : 'primeiro'; this.tLogin(); };
+    $(this, '[data-form="login"]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const senha = $(this, '#wi-senha').value, cod = novo ? $(this, '#wi-codigo').value.trim() : '';
+      if (!cpfValido(L.cpf)) return this.tLogin('Confira o CPF.', true);
+      if (novo && !/^\d{6}$/.test(cod)) return this.tLogin('O código do parque tem 6 números.', true);
+      if (novo && senha.length < 6) return this.tLogin('A senha precisa ter pelo menos 6 caracteres.', true);
+      if (novo && senha !== $(this, '#wi-senha2').value) return this.tLogin('As duas senhas não estão iguais.', true);
+      if (!senha) return this.tLogin('Digite a senha.', true);
+      e.target.querySelector('.ws-b').disabled = true;
       try {
-        const r = await rpc('wake_acesso_ativar', { p_convite: this.convite });
-        if (!r.ok) throw new ErroWake(r.erro);
-        guarda.por(K, r.token); this.convite = ''; await this.comecar();
-      } catch (e) { this.tConvite(frase(e)); }
-    };
+        const r = novo ? await rpc('wake_inst_primeiro', { p_cpf: L.cpf, p_codigo: cod, p_senha: senha }) : await rpc('wake_inst_entrar', { p_cpf: L.cpf, p_senha: senha });
+        if (!r.ok) return this.tLogin(frase(r.erro), true);
+        guarda.por(K, r.token); L.modo = 'entrar'; this.querLogin = false; await this.comecar();
+      } catch (x) { this.tLogin(frase(x), true); }
+    });
+  }
+  async sair() {
+    const t = this.token;
+    guarda.tirar(K); this.d = null; this.id_ = ''; this.grupo = [];
+    try { if (t) await rpc('wake_inst_sair', { p_acesso: t }); } catch { /* sem rede: o login deste aparelho já foi apagado */ }
+    this.tLogin('Você saiu.');
   }
 
   async buscar(cod) {
@@ -135,9 +154,10 @@ class WakeInstrutor extends HTMLElement {
       <div class="ws-f"><label for="wi-dia">Dia</label><select id="wi-dia">${datas.map((x) => { const n = nomeDia(x); return `<option value="${x}"${x === this.dia ? ' selected' : ''}>${n.longo}, ${n.dia} ${n.mes}${x === d.hoje ? ' (hoje)' : ''}</option>`; }).join('')}</select></div>
       <p class="ws-res"><span>Faltam chegar: <strong>${at.length - chegaram}</strong></span><span>Chegaram: <strong>${chegaram}</strong></span><button type="button" class="ws-link in" data-atualiza>Atualizar</button></p>
       ${at.length ? `<div class="ws-ag">${[...new Set(at.map((x) => x.hora))].map((h) => { const g = at.filter((x) => x.hora === h); return `<section><header><strong>${faixa(h, d.duracaoMin)}</strong><span>${g[0].tipo === 'solo' ? 'Hora exclusiva' : `${g.length} de ${d.vagas} pessoas`}</span></header>${g.map((x) => `<article><div><strong>${esc(x.nome)}</strong> <span class="ws-st ck-${x.chegou_em ? 'chegou' : 'nao'}">${x.chegou_em ? 'Chegou' : 'Não chegou'}</span>${''}<br><small>${esc(x.codigo)}${x.menor ? ' · Menor de idade' : ''}</small></div><div><button type="button" class="ws-mini${x.chegou_em ? '' : ' ok'}" data-ficha="${esc(x.id)}">${x.chegou_em ? 'Abrir' : 'Fazer check-in'}</button></div></article>`).join('')}</section>`; }).join('')}</div>` : '<p class="ws-p">Nenhuma reserva neste dia.</p>'}
-      <p class="ws-p"><small>Você está como ${esc(d.quem)}.</small></p>`);
+      <p class="ws-p"><small>Você está como ${esc(d.quem === 'equipe' ? 'equipe (login do painel)' : d.quem)}.</small>${this.token ? ' <button type="button" class="ws-link in" data-sair>Sair</button>' : ''}</p>`);
     const on = (q, ev, fn) => this.querySelectorAll(q).forEach((b) => b.addEventListener(ev, (e) => fn(b, e)));
     const rever = (m) => { this.pintar(m); const f = $(this, '.ws-ficha'); if (f) { $(f, 'h3').focus({ preventScroll: true }); f.scrollIntoView({ block: 'start' }); } else $(this, '#wi-cod').focus(); };
+    on('[data-sair]', 'click', () => this.sair());
     on('[data-form="busca"]', 'submit', (_, e) => { e.preventDefault(); const c = $(this, '#wi-cod').value.trim().toUpperCase(); if (c) this.fazer(async () => { await this.buscar(c); rever(); }); });
     on('#wi-dia', 'change', (s) => this.fazer(async () => { this.dia = s.value; this.id_ = ''; this.erroBusca = ''; await this.carregar(); this.pintar(); $(this, '#wi-dia').focus(); }));
     on('[data-atualiza]', 'click', () => this.fazer(async () => { await this.carregar(); this.pintar(); }));

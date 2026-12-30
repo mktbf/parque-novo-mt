@@ -8,7 +8,7 @@ import {
 } from './store.js?v=20261228-3';
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
-import { B } from './banco.js?v=20261230-2';
+import { B } from './banco.js?v=20261230-3';
 
 // Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
 const DEMO = new URLSearchParams(location.search).has('exemplo');
@@ -142,7 +142,7 @@ function codigo(db) {
   return c;
 }
 
-const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '', lgpd: false }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, forma: 'pix', codigo: '', n: 1, eu: true, grupo: [] });
+const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '', lgpd: false, promo: false }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, forma: 'pix', codigo: '', n: 1, eu: true, grupo: [] });
 // Função (e não objeto) para o carrinho e o grupo nascerem vazios a cada nova reserva
 const sessaoNova = () => ({ tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, n: 1, eu: true, grupo: [] });
 const nomeTipo = (t) => (t === 'solo' ? 'Hora exclusiva' : 'Hora compartilhada');
@@ -323,6 +323,7 @@ class WakeSessaoTeste extends HTMLElement {
         <div class="ws-termo ws-priv" tabindex="0" role="region" aria-label="Como usamos seus dados">${PRIV.map(([t, x]) => `<p><b>${t}:</b> ${x}</p>`).join('')}</div>
         <label class="ws-ck"><input type="checkbox" name="lgpd"${f.lgpd ? ' checked' : ''}${this.s.erros.lgpd ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o uso dos meus dados.</strong>${menor ? ' Sou o responsável legal e aceito também pelo menor.' : ''}</span></label>
         ${this.s.erros.lgpd ? `<span class="ws-e" role="alert">${esc(this.s.erros.lgpd)}</span>` : ''}
+        <label class="ws-ck"><input type="checkbox" name="promo"${f.promo ? ' checked' : ''}><span>Quero receber novidades e promoções do Parque Novo Mato Grosso por e-mail e WhatsApp. <small>Opcional. Dá para cancelar quando quiser.</small></span></label>
         </fieldset>
         <button class="ws-b">Salvar e escolher a sessão</button>
         <button type="button" class="ws-link" data-ir="cpf">Voltar</button>

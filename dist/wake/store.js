@@ -718,6 +718,20 @@ function criarStoreSupabase() {
       return error ? { ok: false, mensagem: traduzirErro(error.message) } : data;
     },
     async cortarAcesso(id) { return grava(getClient().rpc('wake_admin_acesso_revogar', { p_id: id })); },
+    // Instrutores (login com CPF e senha) e cadastros dos clientes. null = o banco ainda não tem a etapa 4.
+    async listarInstrutores() { const { data, error } = await getClient().rpc('wake_admin_inst_listar'); return error ? null : (data || []); },
+    async criarInstrutor(nome, cpf) {
+      const { data, error } = await getClient().rpc('wake_admin_inst_criar', { p_nome: nome, p_cpf: cpf });
+      if (!error) return data;
+      const m = error.message || '';
+      return { ok: false, mensagem: /WAKE_INST_EXISTE/.test(m) ? 'Já existe instrutor com este CPF.' : /WAKE_DADOS: cpf/.test(m) ? 'Confira o CPF do instrutor.' : /WAKE_DADOS: nome/.test(m) ? 'Confira o nome do instrutor.' : traduzirErro(m) };
+    },
+    async codigoInstrutor(id) {
+      const { data, error } = await getClient().rpc('wake_admin_inst_codigo', { p_id: id });
+      return error ? { ok: false, mensagem: traduzirErro(error.message) } : data;
+    },
+    async ativarInstrutor(id, ativo) { return grava(getClient().rpc('wake_admin_inst_ativo', { p_id: id, p_ativo: ativo })); },
+    async listarPessoas() { const { data, error } = await getClient().rpc('wake_admin_pessoas'); return error ? null : (data || []); },
     async salvarConfig(cfg) {
       const client = getClient();
       const { error } = await client.from('wake_config').upsert({ id: 1, dados: cfg, atualizado_em: new Date().toISOString() });

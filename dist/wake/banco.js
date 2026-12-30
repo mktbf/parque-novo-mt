@@ -86,15 +86,18 @@ export const B = {
         if (!r.ok) return r.erro;
         guarda.por(K_CONTA, JSON.stringify({ cpf, token: r.token }));
       }
+      // Aceite de receber promoções (opcional). Se o banco ainda não tiver isso, o cadastro segue igual.
+      try { await rpc('wake_marketing', { p_token: this.conta.token, p_aceita: !!f.promo }); } catch { /* segue */ }
       await this.carregarConta();
       return '';
     } catch (x) { return this.falha(x); }
   },
   async carregarConta() {
     const k = this.conta, c = await rpc('wake_conta', { p_token: k.token });
+    let m = null; try { m = await rpc('wake_marketing', { p_token: k.token }); } catch { /* segue */ }
     const p = { cpf: k.cpf, nome: c.nome, nascimento: c.nascimento, whatsapp: c.whatsapp, email: c.email,
       resp_nome: c.resp_nome || '', resp_cpf: '', resp_parentesco: c.resp_parentesco || '', tem_resp: !!c.resp_nome,
-      aceite_dados: { versao: c.privacidade_versao || '' } };
+      aceite_dados: { versao: c.privacidade_versao || '' }, promo: !!(m && m.marketing) };
     this.espelho.pessoas = { [k.cpf]: p };
     const antes = this.meus;
     this.meus = (c.pedidos || []).flatMap((d) => this.linhas(d, p, antes));
