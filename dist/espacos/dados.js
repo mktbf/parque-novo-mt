@@ -343,8 +343,8 @@ window.PNMT_ESPACOS_BASE = [
   "y": 34,
   "lead": "Duas pistas de cabo sobre o lago.",
   "txt": [
-   "Projetado para os esportes aquáticos radicais, o Wake Park ocupa mais de trinta e cinco mil metros quadrados sobre o lago, com cabos suspensos em duas pistas.",
-   "Uma no formato vai e vem, ideal para quem está começando. Outra circular, com rampas e obstáculos para quem já domina a prancha.",
+   "Projetado para os esportes aquáticos, o Wake Park ocupa mais de trinta e cinco mil metros quadrados sobre o lago, com cabos suspensos em duas pistas.",
+   "Uma no formato 2D, ideal para quem está começando. Outra no formato Full, circular, com rampas e obstáculos para quem já domina a prancha.",
    "Ao lado, o Complexo Sunset reúne o Wake Bar, a Praça Sunset e um quiosque para ver o fim de tarde sobre a água. Do primeiro impulso à manobra perfeita, o lago é o palco."
   ],
   "d": [
@@ -358,7 +358,7 @@ window.PNMT_ESPACOS_BASE = [
    ],
    [
     "Formatos",
-    "Vai e vem e circular"
+    "2D e Full"
    ],
    [
     "Ao lado",
@@ -375,7 +375,7 @@ window.PNMT_ESPACOS_BASE = [
   "sec": [
    [
     "A estrutura",
-    "Duas pistas com cabos suspensos sobre o lago. Uma no formato vai e vem, ideal para iniciantes, e outra circular, com rampas e obstáculos para quem já domina a prancha."
+    "Duas pistas com cabos suspensos sobre o lago. Uma no formato 2D, ideal para iniciantes, e outra no formato Full, circular, com rampas e obstáculos para quem já domina a prancha."
    ],
    [
     "O que acontece aqui",

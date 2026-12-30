@@ -28,7 +28,7 @@ export const LAGO2D_CSS = `
 // valor: texto pronto (ex.: "R$ 90"). Sem valor, sai só o tempo e as regras.
 // 20 minutos na água por pessoa. A instrução é antes e não entra nesse tempo.
 const TEMPO = '20 min';
-const IDADE = 'A partir de 6 anos. Menor de 18 anda com o responsável presente.';
+const IDADE = 'A partir de 8 anos. Menor de 18 anda com o responsável presente.';
 export function lago2D({ valor = '', sessao = '', obs = '' } = {}) {
   return `<section class="l2" aria-label="Como funciona o Lago 2D">
     <figure class="l2-fig"><img src="/wake/visual/lago-2d.jpg" width="1500" height="888" alt="Imagem ilustrativa do Lago 2D: duas torres, uma em cada ponta, com um cabo no alto entre elas. O cabo puxa uma pessoa na prancha. Outras duas esperam a vez no deck.">

@@ -375,6 +375,12 @@
     .ws-eu { background: #F5F3EE; border-radius: 4px; padding: 14px 16px; }
     .ws-eu small { display: block; color: var(--txt); font-size: 15px; margin-top: 2px; }
     .ws-dl dd small { font-size: 14px; color: var(--txt); font-weight: 500; }
+    .ws-termo { max-height: 420px; overflow: auto; border: 1px solid #C5CCD4; border-radius: 4px; padding: 14px 16px; background: #FAFAF8; font-size: 15px; line-height: 1.5; color: #223447; }
+    .ws-termo p { margin: 0 0 10px; } .ws-termo p:last-child { margin: 0; }
+    .ws-termo ul { margin: -4px 0 10px; padding-left: 20px; display: grid; gap: 4px; }
+    .ws-termo b { color: var(--ink); }
+    .ws-termo:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    .ws-nota { font-size: 14px; color: var(--txt); margin-top: -8px; }
     .ws-aceites { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .ws-aceites legend { float: left; width: 100%; padding: 0; font-weight: 700; font-size: 18px; }
     .ws-aceites .ws-ck span { font-size: 15.5px; line-height: 1.4; color: var(--txt); }
@@ -384,35 +390,42 @@
     /* Termo impresso (A4). Só aparece na impressão. */
     #ws-print { display: none; }
     .tt-dem[hidden] { display: none !important; }
-    @page { size: A4; margin: 11mm 15mm; }
+    @page { size: A4; margin: 10mm 14mm; }
     @media print {
       body > *:not(#ws-print) { display: none !important; }
       body { background: #fff !important; }
-      #ws-print { display: block; color: #000; font: 10pt/1.35 var(--t); }
-      .tp { break-after: page; }
-      .tp:last-child { break-after: auto; }
-      .tp header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
-      .tp header img { display: block; height: 40pt; width: auto; margin-bottom: 2pt; }
-      .tp header span, .tp small { font-size: 8.5pt; color: #333; }
-      .tp header div + div { text-align: right; }
-      .tp header strong { display: block; font: 600 20pt/1 var(--d); letter-spacing: 1pt; }
-      .tp h1 { font: 600 17pt/1.1 var(--d); text-transform: uppercase; margin: 9pt 0 7pt; }
-      .tp h2 { font: 600 11.5pt/1.1 var(--d); text-transform: uppercase; margin: 8pt 0 2pt; }
-      .tp p, .tp ol { margin: 0; }
-      .tp ol { padding-left: 15pt; }
-      .tp-d { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; border: 1pt solid #000; padding: 4pt 9pt 7pt; }
-      .tp-d div { border-bottom: .6pt solid #999; padding: 3pt 0 1pt; }
-      .tp-d div.l { grid-column: 1 / -1; }
-      .tp-d small { display: block; }
-      .tp-d b { display: block; font-size: 11pt; min-height: 14pt; }
-      .tp-ck i { display: inline-block; width: 11pt; height: 11pt; border: 1pt solid #000; text-align: center; font: 700 9pt/11pt var(--t); margin: 0 3pt 0 0; vertical-align: -1.5pt; }
-      .tp-ck { margin-top: 4pt !important; }
-      .tp-ck i:nth-of-type(2) { margin-left: 14pt; }
-      .tp-on { margin-top: 8pt !important; font-size: 9pt; color: #333; }
-      .tp footer { margin-top: 14pt; break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 22pt; }
-      .tp-as span { display: block; border-bottom: 1pt solid #000; height: 26pt; }
-      .tp footer p { grid-column: 1 / -1; }
-      .tp-pv { font-size: 8.5pt; color: #555; }
+      #ws-print { display: block; color: #000; font: 9.5pt/1.3 var(--t); }
+      .tp-pg { break-after: page; position: relative; min-height: 271mm; display: flex; flex-direction: column; }
+      .tp:last-child .tp-pg:last-child { break-after: auto; }
+      .tp header { display: flex; align-items: center; gap: 12pt; border-bottom: 1.5pt solid #000; padding-bottom: 5pt; margin-bottom: 6pt; }
+      .tp header img { height: 38pt; width: auto; flex: 0 0 auto; }
+      .tp-tit { flex: 1; text-align: center; }
+      .tp-tit strong { display: block; font: 600 14pt/1.1 var(--d); text-transform: uppercase; }
+      .tp-tit span { display: block; font: 600 10pt/1.2 var(--d); text-transform: uppercase; letter-spacing: .4pt; }
+      .tp-tit small, .tp-res small { display: block; font-size: 7.5pt; color: #333; }
+      .tp-res { text-align: right; flex: 0 0 auto; }
+      .tp-res strong { display: block; font: 600 15pt/1 var(--d); letter-spacing: .8pt; }
+      .tp-t { width: 100%; border-collapse: collapse; margin: 0 0 6pt; }
+      .tp-t td, .tp-t th { border: .8pt solid #000; padding: 2.6pt 5pt; text-align: left; vertical-align: top; width: 50%; font-weight: 600; }
+      .tp-t td b { font-weight: 400; font-size: 10.5pt; }
+      .tp-t td i { display: inline-block; width: 70pt; }
+      .tp-t th { text-transform: uppercase; }
+      .tp-mod { text-align: center; font-weight: 700; margin: 0 0 5pt !important; }
+      .tp-mod i { display: inline-block; width: 16pt; }
+      .tp-tx p { margin: 0 0 3.5pt; text-align: justify; }
+      .tp-tx ul { margin: -1.5pt 0 3.5pt; padding: 0 0 0 11pt; list-style: "– "; }
+      .tp p { margin: 0; }
+      .tp-menor { margin-top: 4pt; }
+      .tp-menor td:first-child { width: 68%; } .tp-menor td:last-child { width: 32%; }
+      .tp-menor tr:last-child td { font-weight: 400; }
+      .tp-dec { font-weight: 700; text-align: center; margin: 6pt 0 5pt !important; }
+      .tp-loc { text-align: center; }
+      .tp-ass { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40pt; margin-top: 30pt; text-align: center; }
+      .tp-ass span { display: block; border-bottom: .8pt solid #000; }
+      .tp-ass b, .tp-ass small { display: block; }
+      .tp-ass b { margin-top: 2pt; }
+      .tp-on { margin-top: 10pt !important; font-size: 7.5pt; color: #333; }
+      .tp-pe { margin-top: auto; padding-top: 5pt; border-top: .6pt solid #000; display: flex; justify-content: space-between; font-size: 7.5pt; color: #333; }
     }
     @media (max-width: 480px) { .ws-passos:has(li:nth-child(5)) { font-size: 12.5px; gap: 4px; } }
   </style>
@@ -459,7 +472,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261230-8"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-9"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');

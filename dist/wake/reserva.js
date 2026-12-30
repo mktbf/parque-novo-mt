@@ -14,7 +14,7 @@ import {
   proximasDatas,
   soDigitos,
 } from './store.js?v=20261228-3';
-import { LAGO2D_CSS, lago2D } from './lago2d.js?v=2';
+import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

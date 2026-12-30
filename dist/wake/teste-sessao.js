@@ -5,29 +5,46 @@ import {
   soDigitos, cpfValido, formatarCPF, mascararCPF, formatarWhats, formatarBRL,
   normalizaNome, agoraCuiaba, idadeEm, proximasDatas, formatarDataCurta, AVISO_PRIVACIDADE,
 } from './store.js?v=20261228-3';
-import { LAGO2D_CSS, lago2D } from './lago2d.js?v=2';
+import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
 
 // Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
 const DEMO = new URLSearchParams(location.search).has('exemplo');
 export const CHAVE = DEMO ? 'pnmt_wake_exemplo_v6' : 'pnmt_wake_v6';
-const TERMO_VERSAO = 'PROVISÓRIO-03';
-// Regras: o mesmo texto vale para o aceite no site e para o termo impresso. Texto provisório, até a versão do jurídico.
-const REGRAS = [
-  'Wakeboard é esporte radical e tem risco de queda, impacto e lesão.',
-  'Colete e capacete fechados o tempo todo.',
-  'Ninguém entra na água depois de beber ou usar algo que tire o reflexo.',
-  'Obstáculo, só com liberação do instrutor.',
-  'A partir de 6 anos. Menor de 18 anos anda com o responsável presente.',
-  'Problema de saúde precisa ser avisado antes de entrar.',
-  'Cansou, sentiu dor ou câimbra: pare e chame a equipe.',
-  'O instrutor pode parar a sessão se houver risco.',
+const TERMO_VERSAO = '2.0 (29/12/2026)';
+// Termo de conhecimento de risco do Cable Park (texto da operação do Wake Park, versão 2.0 de 29/12/2026).
+// O mesmo texto vale para o aceite no site e para o termo impresso. Cada item: [título, texto, lista].
+const TERMO = [
+  ['1. A ATIVIDADE E SEUS RISCOS', 'No cable park, o praticante é puxado sobre a água por um cabo aéreo movido a motor. É um esporte de aventura e envolve riscos. Mesmo com a estrita observância de todas as normas de segurança, o praticante pode sofrer acidentes ou danos. Os principais riscos são: <b>queda em velocidade e impacto com a água; choque com obstáculos, deck, margem, fundo, equipamentos ou outros praticantes; tranco ou enrosco no cabo e no manete; cortes, contusões, entorses, luxações e fraturas; lesões na cabeça e na coluna; cansaço, cãibra e insolação; afogamento; e, em casos extremos, lesão permanente ou morte.</b>'],
+  ['2. EQUIPAMENTO DE SEGURANÇA', 'O uso de colete e capacete, fechados e ajustados, é <b>OBRIGATÓRIO</b> durante toda a atividade, para sua segurança e a dos demais participantes. Confira o equipamento com a equipe antes de entrar na água e avise se algo estiver solto, danificado ou do tamanho errado. Equipamento próprio só pode ser usado depois de liberado pela equipe.'],
+  ['3. QUEM NÃO PODE PARTICIPAR', '', [
+    'Gestantes.',
+    'Quem tiver consumido bebida alcoólica, drogas ou remédio que altere os reflexos ou o raciocínio.',
+    'Quem tiver problema cardíaco, respiratório, neurológico, de coluna ou articulação, prótese ou cirurgia recente, sem liberação médica.',
+    'Quem não atender aos limites de idade, altura e peso informados na recepção.',
+    'Menor de 18 anos sem este termo assinado pelo responsável legal e sem adulto responsável presente no local.']],
+  ['4. REGRAS NA ÁGUA', 'Antes do início, a equipe passa as instruções técnicas e de segurança. É obrigação do participante prestar atenção, esclarecer suas dúvidas e seguir rigorosamente as instruções.', [
+    'Saia somente ao sinal do operador e mantenha distância dos demais praticantes.',
+    '<b>Caiu? Solte o manete na hora</b>, afaste-se do cabo, levante o braço para mostrar que está bem e saia pela rota indicada, atento a quem vem atrás.',
+    'Nunca enrole o cabo ou o manete no corpo, nas mãos ou no colete, nem toque no cabo em movimento.',
+    'Não mergulhe de cabeça, não nade na pista e não passe por baixo dos obstáculos. Há trechos rasos.',
+    'Retire anéis, colares, relógio e objetos soltos. Câmera, só com liberação da equipe.',
+    'Cansaço, cãibra, dor, tontura ou pancada na cabeça: pare e avise a equipe imediatamente.']],
+  ['5. OBSTÁCULOS E MANOBRAS', 'Os obstáculos só podem ser usados com liberação da equipe, capacete, colete e prancha apropriada. É proibido usá-los com prancha de chinelo ou com quilhas. Evolua aos poucos e não tente manobras acima do seu nível.'],
+  ['6. CLIMA, ANIMAIS E SUSPENSÃO', 'O operador ou instrutor tem total autonomia para alterar, interromper ou cancelar a atividade quando, em sua análise, houver risco à integridade física de alguém, inclusive por vento, raios, chuva forte, condição da água ou falha do sistema. Ao aviso da equipe, saia da água imediatamente. Os horários estão sujeitos a variações. O parque fica em meio à natureza e pode haver animais como capivaras, jacarés, cobras, aranhas, abelhas, formigas e peixes como piranhas. Ao avistar algum deles, não se aproxime, saia da área e avise a equipe.'],
+  ['7. RECOMENDAMOS USAR OU LEVAR', 'Roupa de banho, bermuda ou shorts, camiseta (pode ser de manga longa, para proteger do sol), boné para usar fora da água, toalha, protetor solar e remédios de uso prescrito.'],
+  ['8. CANCELAMENTO OU NO SHOW', 'A sessão poderá ser remarcada com até 24h de antecedência, para crédito em outras atividades da empresa ou nova data em até 6 meses. Reembolso solicitado com até 3 dias de antecedência: 100% do valor pago. Após esse prazo não haverá devolução, como garantia de "no show", salvo em casos fortuitos ou de força maior. Nas compras pela internet ou telefone, vale também o prazo de arrependimento do art. 49 do Código de Defesa do Consumidor. Sessão suspensa pela equipe por clima, segurança ou falha do sistema será remarcada ou convertida em crédito pelo tempo não utilizado; não sendo possível, esse valor será devolvido. Quem for retirado da água por descumprir as regras não tem direito a remarcação ou devolução.'],
+  ['9. EMERGÊNCIA', 'Autorizo a equipe a prestar os primeiros socorros, acionar o SAMU (192) ou os Bombeiros (193) e avisar meu contato de emergência. O atendimento em hospital particular escolhido por mim ou por minha família é pago por mim, por minha família ou pelo plano de saúde, salvo quando a lei atribuir essa despesa à empresa.'],
+  ['10. RESPONSABILIDADES DO PARTICIPANTE', 'Jamais exceda seus limites em atitudes impulsivas, pois elas são as maiores causas de acidentes. A responsabilidade por não seguir as instruções da equipe, ou por tomar atitudes irresponsáveis e não autorizadas, é sua, assim como os riscos que assumir pela conduta não apropriada. Você responde pelas perdas e danos causados por sua culpa a si, a outras pessoas, às instalações e aos equipamentos, inclusive perda ou dano por mau uso do material emprestado ou alugado. Guarde seus pertences: a empresa não recebe objetos em depósito. Lembre-se de que sua integridade física também depende das ações que você praticar. Este termo informa os riscos próprios do esporte e não retira direitos garantidos por lei.'],
+  ['11. DADOS PESSOAIS E VALIDADE', 'Autorizo o uso dos meus dados, inclusive os de saúde, somente para cadastro, segurança, atendimento de emergência, seguro e cumprimento de obrigações legais (Lei 13.709/2018). Este termo vale para a data acima e para novas sessões em até 12 meses. Devo avisar a equipe e preencher novo termo se minha saúde ou qualquer informação mudar.'],
 ];
-const TXT_DADOS = 'Os dados informados são usados para a reserva, o check-in, o contato sobre a sessão e a segurança no parque.';
+const TERMO_IMG_T = '12. USO DE IMAGEM (opcional, não impede a participação)';
+const TERMO_IMG = 'o uso gratuito de fotos e vídeos meus, ou do menor que represento, feitos durante a atividade, na divulgação do Wake Park, do Parque Novo Mato Grosso e da Companhia da Aventura. Posso cancelar a autorização a qualquer momento, por escrito.';
+const termoTexto = (de, ate) => TERMO.slice(de, ate).map(([tt, tx, li]) => `<p><b>${tt}:</b> ${tx}</p>${li ? `<ul>${li.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('');
 const dataBR = (iso) => (/^\d{4}-\d{2}-\d{2}/.test(iso || '') ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const OBS = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
-const IDADE_MIN = 6;
-const PARENTESCOS = ['Mãe', 'Pai', 'Tutor legal'];
+const IDADE_MIN = 8;
+const PARENTESCOS = ['Mãe', 'Pai', 'Tutor ou guardião'];
 const novaPessoa = () => ({ nome: '', cpf: '', nascimento: '', resp: 'eu', resp_nome: '', resp_cpf: '', resp_parentesco: '' });
 const doisNomes = (n) => normalizaNome(n).split(' ').filter((x) => x.length > 1).length > 1;
 const um = (n) => String(n).trim().split(' ')[0];
@@ -139,8 +156,9 @@ class WakeSessaoTeste extends HTMLElement {
   respPadrao(p) { return this.ehMenor(p) ? p.resp_nome : p.nome; }
   andam(p = this.pessoa) {
     const pm = this.ehMenor(p), meu = { resp_nome: this.respPadrao(p), resp_cpf: pm ? p.resp_cpf : p.cpf };
-    return [...(this.euAndo ? [{ nome: p.nome, doc: p.cpf, nascimento: p.nascimento, resp_nome: pm ? p.resp_nome : '', resp_cpf: pm ? p.resp_cpf : '', resp_par: pm ? p.resp_parentesco : '', eu: true }] : []),
-      ...this.outros.map((g) => { const m = this.ehMenor(g), eu = g.resp === 'eu'; return { nome: g.nome.trim(), doc: soDigitos(g.cpf), nascimento: g.nascimento, resp_nome: m ? (eu ? meu.resp_nome : g.resp_nome.trim()) : '', resp_cpf: m ? soDigitos(eu ? meu.resp_cpf : g.resp_cpf) : '', resp_par: m ? g.resp_parentesco : '' }; })];
+    // tel/email: do cadastro. No cadastro de menor, são os do responsável.
+    return [...(this.euAndo ? [{ nome: p.nome, doc: p.cpf, nascimento: p.nascimento, resp_nome: pm ? p.resp_nome : '', resp_cpf: pm ? p.resp_cpf : '', resp_par: pm ? p.resp_parentesco : '', resp_tel: pm ? p.whatsapp : '', tel: pm ? '' : p.whatsapp, email: p.email, eu: true }] : []),
+      ...this.outros.map((g) => { const m = this.ehMenor(g), eu = g.resp === 'eu'; return { nome: g.nome.trim(), doc: soDigitos(g.cpf), nascimento: g.nascimento, resp_nome: m ? (eu ? meu.resp_nome : g.resp_nome.trim()) : '', resp_cpf: m ? soDigitos(eu ? meu.resp_cpf : g.resp_cpf) : '', resp_par: m ? g.resp_parentesco : '', resp_tel: m && eu ? p.whatsapp : '', tel: '', email: '' }; })];
   }
 
   pintar(foco) {
@@ -329,22 +347,24 @@ class WakeSessaoTeste extends HTMLElement {
   tTermo() {
     const p = this.pessoa, s = this.s, gente = this.andam(p), grupo = gente.length > 1, menor = !grupo && !!gente[0].resp_nome, temMenor = gente.some((g) => g.resp_nome);
     return `
-      <h2>${menor ? 'Termo do responsável' : 'Termo de responsabilidade'}</h2>
-      <p class="ws-p">${menor ? `${esc(um(gente[0].resp_nome))}, leia as regras antes de reservar para ${esc(um(gente[0].nome))}.` : grupo ? `${esc(um(p.nome))}, leia as regras e passe para quem vai com você: ${lista(gente.filter((g) => !g.eu).map((g) => esc(um(g.nome))))}.` : `${esc(um(p.nome))}, leia as regras antes de entrar na água.`}</p>
+      <h2>Termo de conhecimento de risco</h2>
+      <p class="ws-p">${menor ? `${esc(um(gente[0].resp_nome))}, leia o termo antes de reservar para ${esc(um(gente[0].nome))}.` : grupo ? `${esc(um(p.nome))}, leia o termo e passe as regras para quem vai com você: ${lista(gente.filter((g) => !g.eu).map((g) => esc(um(g.nome))))}.` : `${esc(um(p.nome))}, leia o termo antes de entrar na água.`}</p>
       <form class="ws-card" data-form="termo" novalidate>
-        <h3>Regulamento do Wake Park</h3>
-        <ul class="ws-regras">${REGRAS.map((x) => `<li>${x}</li>`).join('')}</ul>
-        <p class="ws-aviso">Texto provisório. A versão final vem do jurídico do parque.</p>
+        <h3>Cable Park, Lago 2D</h3>
+        <div class="ws-termo" tabindex="0" role="region" aria-label="Texto do termo de conhecimento de risco">
+          ${termoTexto(0, TERMO.length)}
+          <p><b>${TERMO_IMG_T}:</b> Autorizo ou não autorizo ${TERMO_IMG} A escolha é feita logo abaixo.</p>
+        </div>
+        <p class="ws-nota">Role o quadro para ler o termo inteiro. Versão ${TERMO_VERSAO}.</p>
         <fieldset class="ws-aceites"><legend>Seus aceites</legend>
-        <label class="ws-ck"><input type="checkbox" name="li"${s.li ? ' checked' : ''}${s.erros.li ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o regulamento e o termo de responsabilidade.</strong>${menor ? ' Autorizo a participação do menor.' : grupo ? ' Vou passar as regras para o grupo.' : ''}</span></label>
+        <label class="ws-ck"><input type="checkbox" name="li"${s.li ? ' checked' : ''}${s.erros.li ? ' aria-invalid="true"' : ''}><span><strong>Li e aceito o termo de conhecimento de risco.</strong>${menor ? ' Autorizo a participação do menor e expliquei a ele os riscos e as regras.' : grupo ? ' Vou passar as regras para o grupo.' : ''}</span></label>
         ${s.erros.li ? `<span class="ws-e" role="alert">${esc(s.erros.li)}</span>` : ''}
-        <label class="ws-ck"><input type="checkbox" name="dados"${s.dados ? ' checked' : ''}${s.erros.dados ? ' aria-invalid="true"' : ''}><span><strong>Aceito o uso dos dados.</strong> ${TXT_DADOS}${grupo ? ' Informei os dados das outras pessoas com a autorização delas.' : ''}</span></label>
+        <label class="ws-ck"><input type="checkbox" name="dados"${s.dados ? ' checked' : ''}${s.erros.dados ? ' aria-invalid="true"' : ''}><span><strong>Autorizo o uso dos dados (item 11).</strong> Somente para cadastro, segurança, atendimento de emergência, seguro e obrigações legais.${grupo ? ' Informei os dados das outras pessoas com a autorização delas.' : ''}</span></label>
         ${s.erros.dados ? `<span class="ws-e" role="alert">${esc(s.erros.dados)}</span>` : ''}
-        <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}${s.erros.imagem ? ' aria-invalid="true"' : ''}><span><strong>Autorizo o uso da ${menor ? 'imagem do menor' : 'minha imagem'}.</strong> Fotos e vídeos feitos no parque podem ser usados nas redes sociais e em materiais institucionais e de divulgação do Parque Novo Mato Grosso.${grupo ? ' Cada pessoa do grupo autoriza ao assinar o termo impresso.' : ''}</span></label>
-        ${s.erros.imagem ? `<span class="ws-e" role="alert">${esc(s.erros.imagem)}</span>` : ''}
+        <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}><span><strong>Autorizo o uso de imagem (item 12).</strong> Opcional, não impede a participação.${grupo ? ' Vale para você. As outras pessoas marcam no termo impresso.' : ''}</span></label>
         </fieldset>
         <details><summary>Como usamos seus dados</summary><div>${esc(AVISO_PRIVACIDADE)}</div></details>
-        <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>O aceite aqui vale como "li e aceito". ${menor ? `${esc(gente[0].resp_nome)} assina o termo impresso no check-in, antes de ${esc(um(gente[0].nome))} entrar na água. O termo já vem com os dados dos dois.` : grupo ? `No check-in, cada pessoa recebe o termo impresso com o nome e os dados dela. Cada adulto assina o seu.${temMenor ? ' Pelos menores, assina o responsável.' : ''}` : 'No check-in, você recebe o termo impresso com seu nome e seus dados e assina antes de entrar na água.'}</p></div>
+        <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>O aceite aqui vale como "li e aceito". ${menor ? `${esc(gente[0].resp_nome)} assina o termo impresso no check-in, antes de ${esc(um(gente[0].nome))} entrar na água. O termo já vem com os dados dos dois.` : grupo ? `No check-in, cada pessoa recebe o termo impresso com o nome e os dados dela. Cada adulto assina o seu.${temMenor ? ' Pelos menores, assina o responsável.' : ''}` : 'No check-in, você recebe o termo impresso com seu nome e seus dados e assina antes de entrar na água.'} A ficha de saúde e o contato de emergência são preenchidos na hora.</p></div>
         <button class="ws-b">Ir para o pagamento</button>
         <button type="button" class="ws-link" data-ir="${grupo ? 'quem' : 'sessao'}">${grupo ? 'Voltar' : 'Voltar e mudar o horário'}</button>
       </form>`;
@@ -431,7 +451,7 @@ class WakeSessaoTeste extends HTMLElement {
     const c = codigo(db);
     let q = 0;
     // Uma linha por pessoa em cada hora. Na hora exclusiva o valor fica na primeira pessoa.
-    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: s.imagem })));
+    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, resp_tel: g.resp_tel, tel: g.tel, email: g.email, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: g.eu || gente.length === 1 ? s.imagem : null })));
     gravar(db);
     this.ir('pronto', { codigo: c });
   }
@@ -521,9 +541,8 @@ class WakeSessaoTeste extends HTMLElement {
     on('[data-form="termo"]', 'submit', (_, e) => {
       e.preventDefault();
       const er = {};
-      if (!s.li) er.li = 'Marque que você leu e aceita o regulamento.';
-      if (!s.dados) er.dados = 'Marque o aceite do uso dos dados.';
-      if (!s.imagem) er.imagem = 'Marque a autorização de uso de imagem.';
+      if (!s.li) er.li = 'Marque que você leu e aceita o termo.';
+      if (!s.dados) er.dados = 'Marque a autorização do uso dos dados.';
       if (Object.keys(er).length) return this.erro(er);
       this.ir('pagamento', { termo_em: new Date().toISOString(), forma: 'pix' });
     });
@@ -539,35 +558,55 @@ if (!customElements.get('wake-sessao-teste')) customElements.define('wake-sessao
 // ===== Termo impresso: um por pessoa, com os dados da reserva. Assinado à mão no check-in =====
 export function termosHTML(rs, dia = '') {
   const chaves = [...new Set(rs.map((r) => `${r.codigo}|${r.nome}`))];
-  const linha = (rot, val, largo) => `<div${largo ? ' class="l"' : ''}><small>${rot}</small><b>${val ? esc(val) : '&nbsp;'}</b></div>`;
+  const cx = (on) => (on ? '(X)' : '(&nbsp;&nbsp;)');
+  const v = (x) => (x ? `<b>${esc(x)}</b>` : '');
+  const topo = (r, logo) => `<header>${logo ? '<img src="/wake/visual/logo-pb.png" alt="Parque Novo Mato Grosso">' : ''}<div class="tp-tit"><strong>Termo de conhecimento de risco – Cable Park</strong><span>Wake Park · Parque Novo Mato Grosso</span><small>Operação: Aventura Agência de Turismo Ltda</small></div><div class="tp-res"><small>Reserva</small><strong>${esc(r.codigo)}</strong></div></header>`;
+  const pe = (r, n) => `<div class="tp-pe"><span>Wake Park · Parque Novo Mato Grosso · Termo versão ${TERMO_VERSAO}</span><span>${esc(r.nome)} · Página ${n} de 2</span></div>`;
   return chaves.map((k) => {
     const meus = rs.filter((r) => `${r.codigo}|${r.nome}` === k).sort((a, b) => a.data.localeCompare(b.data) || a.hora - b.hora), r = meus[0];
-    const idade = idadeEm(r.nascimento, r.data), menor = !!r.resp_nome, quem = menor ? r.resp_nome : r.nome;
+    const idade = idadeEm(r.nascimento, r.data), menor = !!r.resp_nome, quem = menor ? r.resp_nome : r.nome, cpf = r.por ? r.doc : r.cpf;
+    const tel = r.tel ? formatarWhats(r.tel) : '', par = r.resp_par || '';
     return `<article class="tp">
-      <header><div><img src="/wake/visual/logo-pb.png" alt="Parque Novo Mato Grosso"><span>Wake Park · Lago 2D</span></div><div><small>Reserva</small><strong>${esc(r.codigo)}</strong></div></header>
-      <h1>Termo de responsabilidade e regulamento</h1>
-      <section class="tp-d">
-        ${linha('Quem vai andar', r.nome, true)}
-        ${linha('Nascimento', r.nascimento ? `${dataBR(r.nascimento)}${idade !== null ? ` (${idade} anos)` : ''}` : '')}
-        ${linha('CPF', (r.por ? r.doc : r.cpf) ? formatarCPF(r.por ? r.doc : r.cpf) : '')}
-        ${linha(meus.length > 1 ? 'Sessões' : 'Sessão', meus.map((x) => `${quando(x)} (${nomeTipo(x.tipo).toLowerCase()})`).join(' · '), true)}
-        ${menor ? `${linha('Responsável legal', r.resp_nome, true)}${linha('Parentesco', r.resp_par)}${linha('CPF do responsável', r.resp_cpf ? formatarCPF(r.resp_cpf) : '')}` : ''}
+      <section class="tp-pg">
+        ${topo(r, true)}
+        <table class="tp-t">
+          <tr><td>Data da atividade: ${v(dataBR(dia || r.data))}</td><td>Horário da sessão: ${v(`${meus.map((x) => faixa(x.hora)).join(' e ')} (${nomeTipo(r.tipo).toLowerCase()})`)}</td></tr>
+          <tr><td colspan="2">Nome: ${v(r.nome)}</td></tr>
+          <tr><td>CPF: ${v(cpf ? formatarCPF(cpf) : '')}</td><td>Data de nascimento: ${v(r.nascimento ? `${dataBR(r.nascimento)}${idade !== null ? ` (${idade} anos)` : ''}` : '')}</td></tr>
+          <tr><td>Telefone / WhatsApp: ${v(tel)}</td><td>CEP:</td></tr>
+          <tr><td colspan="2">Endereço:</td></tr>
+          <tr><td colspan="2">E-mail: ${v(r.email)}</td></tr>
+          <tr><td colspan="2">Contato de emergência (nome e telefone):</td></tr>
+          <tr><td>Altura: <i></i> Peso:</td><td>Sabe nadar? ${cx()} Sim ${cx()} Não</td></tr>
+          <tr><td colspan="2">Experiência no wakeboard: ${cx()} Primeira vez ${cx()} Iniciante ${cx()} Intermediário ${cx()} Avançado</td></tr>
+          <tr><td colspan="2">Alguma alergia ou problema cardíaco ou respiratório? ${cx()} Não ${cx()} Sim. Qual?</td></tr>
+          <tr><td colspan="2">Problema de coluna, articulação, epilepsia, cirurgia recente ou outro? ${cx()} Não ${cx()} Sim. Qual?</td></tr>
+          <tr><td colspan="2">Gestante? ${cx()} Não ${cx()} Sim</td></tr>
+        </table>
+        <p class="tp-mod">CABLE 2D ${cx(true)} <i></i> CABLE FULL SIZE ${cx()} <i></i> OBSTÁCULOS, só com liberação da equipe ${cx()}</p>
+        <div class="tp-tx">${termoTexto(0, 6)}</div>
+        ${pe(r, 1)}
       </section>
-      <h2>Regulamento</h2>
-      <ol>${REGRAS.map((x) => `<li>${x}</li>`).join('')}</ol>
-      <h2>Declaração</h2>
-      <p>${menor ? `Eu, ${esc(r.resp_nome)}, responsável legal por ${esc(r.nome)}, declaro que li e aceito o regulamento, conheço os riscos da atividade e autorizo a participação do menor. Vou acompanhar a sessão no parque.` : `Eu, ${esc(r.nome)}, declaro que li e aceito o regulamento, conheço os riscos da atividade e estou em condições de saúde para praticar.`}</p>
-      <h2>Dados pessoais</h2>
-      <p>${TXT_DADOS} Aceito esse uso.</p>
-      <h2>Direito de imagem</h2>
-      <p>Ao assinar este termo, autorizo o Parque Novo Mato Grosso a usar a imagem ${menor ? 'do menor' : 'de quem vai andar'}, em fotos e vídeos feitos no parque, nas redes sociais e em materiais institucionais e de divulgação.</p>
-      ${r.termo_em ? `<p class="tp-on">Aceite no site: ${esc(r.aceite_por || r.nome)}, em ${new Date(r.termo_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' })} às ${horaDe(r.termo_em)}. Versão ${esc(r.termo_versao || TERMO_VERSAO)}.</p>` : ''}
-      <footer>
-        <div class="tp-as"><span></span><small>Assinatura ${menor ? 'do responsável legal' : 'de quem vai andar'}: ${esc(quem)}</small></div>
-        <div class="tp-as"><span></span><small>Instrutor que conferiu o documento</small></div>
-        <p>Cuiabá, ${dataBR(dia || r.data)}.</p>
-        <p class="tp-pv">Texto provisório. A versão final vem do jurídico do parque.</p>
-      </footer>
+      <section class="tp-pg">
+        ${topo(r, false)}
+        <div class="tp-tx">${termoTexto(6, TERMO.length)}
+          <p><b>${TERMO_IMG_T}:</b> ${cx(r.imagem === true)} Autorizo ${cx(r.imagem === false)} Não autorizo ${TERMO_IMG}</p></div>
+        ${menor ? `<table class="tp-t tp-menor">
+          <tr><th colspan="2">Participante menor de 18 anos – preenchido pelo responsável legal</th></tr>
+          <tr><td>Responsável legal: ${v(r.resp_nome)}</td><td>CPF: ${v(r.resp_cpf ? formatarCPF(r.resp_cpf) : '')}</td></tr>
+          <tr><td>Vínculo: ${cx(par === 'Mãe')} Mãe ${cx(par === 'Pai')} Pai ${cx(/^Tutor/.test(par))} Tutor ou guardião</td><td>Telefone: ${v(r.resp_tel ? formatarWhats(r.resp_tel) : '')}</td></tr>
+          <tr><td>Adulto presente no local, se for outra pessoa:</td><td>CPF:</td></tr>
+          <tr><td colspan="2">Autorizo a participação do menor identificado neste termo, expliquei a ele os riscos e as regras e confirmo as informações de saúde.</td></tr>
+        </table>` : ''}
+        <p class="tp-dec">Declaro que li atentamente este termo, recebi as instruções de segurança, tirei minhas dúvidas, que as informações acima são verdadeiras e que aceito todas as condições.</p>
+        <p class="tp-loc">Wake Park – Parque Novo Mato Grosso, Cuiabá/MT – Data ${v(dataBR(dia || r.data))}</p>
+        <div class="tp-ass">
+          <div><span></span><b>Assinatura ${menor ? 'do responsável legal' : 'do participante'}</b><small>${esc(quem)}${menor ? ` (responsável por ${esc(r.nome)})` : ''}</small></div>
+          <div><span></span><b>Conferido pela equipe (nome e assinatura)</b><small>${cx()} Documento conferido ${cx()} Instruções dadas</small></div>
+        </div>
+        ${r.termo_em ? `<p class="tp-on">Aceite no site: ${esc(r.aceite_por || r.nome)}, em ${new Date(r.termo_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' })} às ${horaDe(r.termo_em)}.</p>` : ''}
+        ${pe(r, 2)}
+      </section>
     </article>`;
   }).join('');
 }
