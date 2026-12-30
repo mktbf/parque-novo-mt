@@ -102,14 +102,15 @@ function initPainel() {
       ${store.modo === 'demo' ? '<div class="wk-adm-banner"><strong>Homologação:</strong> dados fictícios salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</div>' : ''}
       ${msg ? `<p class="wk-adm-msg${isErr ? ' err' : ''}" role="status">${esc(msg)}</p>` : ''}
 
-      <div class="wk-adm-estado ${pub.aberto ? 'on' : 'off'}">
+      <div class="wk-adm-estado ${pub.aberto || cfg.semLink ? 'on' : 'off'}">
         <div>
-          <strong>${pub.aberto ? 'Reservas ABERTAS ao público' : 'Reservas FECHADAS ao público'}</strong>
-          <span>${pub.aberto ? 'Qualquer pessoa pode reservar pelo site.' : 'O site mostra "Reservas em breve". Só reserva quem abrir um link de teste, criado em Acessos, mais abaixo.'}</span>
+          <strong>${pub.aberto ? 'Reservas ABERTAS ao público' : cfg.semLink ? 'Reservas ABERTAS, ainda sem cobrança' : 'Reservas FECHADAS ao público'}</strong>
+          <span>${pub.aberto ? 'Qualquer pessoa pode reservar pelo site.' : cfg.semLink ? 'Qualquer pessoa reserva pelo site, sem link. O pagamento online ainda não cobra.' : 'O site mostra "Reservas em breve". Só reserva quem abrir um link de teste, criado em Acessos, mais abaixo.'}</span>
         </div>
         <div>
-          ${testes ? `<button type="button" class="wk-adm-btn danger" id="wk-limpar">Apagar ${testes} de teste</button>` : ''}
-          <button type="button" class="wk-adm-btn ${pub.aberto ? 'danger' : 'ok'}" id="wk-abrir">${pub.aberto ? 'Fechar reservas' : 'Abrir reservas ao público'}</button>
+          ${testes ? `<button type="button" class="wk-adm-btn danger" id="wk-limpar">Apagar ${testes} ${cfg.semLink ? 'sem cobrança' : 'de teste'}</button>` : ''}
+          ${pub.aberto ? '' : `<button type="button" class="wk-adm-btn ${cfg.semLink ? 'danger' : 'ok'}" id="wk-livre">${cfg.semLink ? 'Fechar reservas' : 'Abrir sem cobrança'}</button>`}
+          <button type="button" class="wk-adm-btn ${pub.aberto ? 'danger' : 'ok'}" id="wk-abrir">${pub.aberto ? 'Fechar reservas' : 'Abrir com cobrança'}</button>
         </div>
       </div>
 
@@ -153,7 +154,7 @@ function initPainel() {
                 ${reservas.length ? reservas.map((r) => `
                   <tr data-sel="${esc(r.id)}">
                     <td><strong>${esc(fmtData(r.data))}</strong><br>${esc(r.hora.slice(0, 5))}${r.tipo === 'solo' ? '<br><small>Hora exclusiva</small>' : ''}</td>
-                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}${pedidoDe.get(r.pedido_id)?.cupom ? ` · cupom ${esc(pedidoDe.get(r.pedido_id).cupom)}` : ''}</small>${store.modo !== 'demo' && r.ambiente === 'homologacao' ? '<br><span class="wk-badge teste">teste</span>' : ''}</td>
+                    <td><strong>${esc(r.codigo)}</strong><br><small>${esc(formatarBRL(r.valor_centavos))}${pedidoDe.get(r.pedido_id)?.cupom ? ` · cupom ${esc(pedidoDe.get(r.pedido_id).cupom)}` : ''}</small>${store.modo !== 'demo' && r.ambiente === 'homologacao' ? `<br><span class="wk-badge teste">${cfg.semLink ? 'sem cobrança' : 'teste'}</span>` : ''}</td>
                     <td>
                       <strong>${esc(r.nome)}</strong><br>
                       <small>CPF: ${revelados.has(r.id) ? esc(r.cpf) : esc(mascararCPF(r.cpf))}
@@ -311,6 +312,12 @@ function initPainel() {
       if (!confirm(aberto ? 'Fechar as reservas? O site volta a mostrar "Reservas em breve". As reservas já feitas continuam valendo.' : 'Abrir as reservas para o público agora?')) return;
       const res = await store.abrir(!aberto);
       render(res.ok ? (aberto ? 'Reservas fechadas.' : 'Reservas abertas ao público.') : res.mensagem, !res.ok);
+    });
+    root.querySelector('#wk-livre')?.addEventListener('click', async () => {
+      const liga = !cfg.semLink;
+      if (!confirm(liga ? 'Abrir as reservas para qualquer pessoa, sem link e sem cobrança?' : 'Fechar as reservas? Só quem tiver um link de acesso consegue reservar. As reservas já feitas continuam valendo.')) return;
+      const res = await store.salvarConfig({ ...cfg, semLink: liga });
+      render(res.ok ? (liga ? 'Reservas abertas, sem cobrança.' : 'Reservas fechadas.') : res.mensagem, !res.ok);
     });
     root.querySelector('#wk-limpar')?.addEventListener('click', async () => {
       if (!confirm('Apagar as reservas de teste? As reservas do público não são afetadas.')) return;

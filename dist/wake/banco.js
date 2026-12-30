@@ -35,7 +35,7 @@ export const B = {
     if (DEMO) return;
     let e;
     try { e = await rpc('wake_entrada', { p_acesso: this.acesso }); } catch (x) {
-      if (this.acesso) this.aviso = 'Sem conexão com o sistema do parque. Esta página está em demonstração. Recarregue para tentar de novo.';
+      this.aviso = 'Sem conexão com o sistema de reservas do parque. Recarregue a página antes de reservar.';
       return;
     }
     if (!e || !e.pode) {
