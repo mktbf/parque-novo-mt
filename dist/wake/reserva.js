@@ -695,7 +695,6 @@ class PnmtWakeReserva extends HTMLElement {
               <p>Escolha o dia, chame a turma e venha andar de wake com a gente.</p>
               <div class="wk-arte-a">
                 <a href="/reservawake" target="_blank" rel="noopener" aria-label="Reservar agora (abre em nova aba)">Reservar agora <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-                ${cfg ? `<span>A partir de <b>${esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, ''))}</b></span>` : ''}
               </div>
             </div>
           </div>`; // a reserva roda na página própria (/reservawake)

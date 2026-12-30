@@ -485,7 +485,7 @@ function pagina(s, inline){
   
   if($('#bk')) $('#bk').onclick = () => { location.hash = 'espacos'; };
   if(s.id==='wake'&&!inline){
-    import(new URL('../wake/reserva.js?v=wake-20261230-7', import.meta.url).href).catch(()=>{});
+    import(new URL('../wake/reserva.js?v=wake-20261230-8', import.meta.url).href).catch(()=>{});
     const rv = $('pnmt-wake-reserva'); if(rv) rv.addEventListener('pnmt-wake-estado', e => { const b = $('.wkr'); if(b && (e.detail.aberto || e.detail.equipe)) b.innerHTML = 'Reserve seu horário <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:8px;vertical-align:-2px"><path d="M12 5v14M5 12l7 7 7-7"/></svg>'; });
     const wb = $('.wkr'); if(wb) wb.onclick = () => { const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
   }
