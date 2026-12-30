@@ -14,6 +14,7 @@ import {
   proximasDatas,
   soDigitos,
 } from './store.js?v=20261228-3';
+import { LAGO2D_CSS, lago2D } from './lago2d.js?v=2';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,7 +156,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   .wk-card{border:0;box-shadow:none;padding:0}
   .wk-voucher{border:2px solid #000}
 }
-`;
+/* Mesmo padrão visual do restante do site: cantos retos e botão verde */
+.l2{margin-bottom:20px}
+.wk-card,.wk-demo,.wk-steps li,.wk-resumo,.wk-dia,.wk-slot,.wk-f input,.wk-f select,.wk-resp,.wk-termo-box,.wk-check,.wk-priv,.wk-rev-box,.wk-msg,.wk-btn,.wk-voucher,.wk-v-copy,.wk-v-inst,.wk-ver{border-radius:4px}
+.wk-card{border-top:4px solid #1B8F3A}
+.wk-btn-pri{background:var(--green,#58B947);color:#0D2B4D}
+.wk-btn-pri:hover:not(:disabled){background:#6BCB59}
+.wk-hd h2,.wk-step-t,.wk-btn{font-weight:600}
+@media print{.l2{display:none}}
+${LAGO2D_CSS}`;
 
 const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);
@@ -446,20 +455,7 @@ class PnmtWakeReserva extends HTMLElement {
     const umPorHora = Number(cfg.duracaoMin) === 60;
 
     return `
-      <h3 class="wk-step-t" tabindex="-1">1. Escolha a pista, o dia e o horário</h3>
-      <p class="wk-help">${esc(textoSessao(cfg))}.</p>
-      <div class="wk-pistas" role="group" aria-label="Pistas do Wake Park">
-        <div class="wk-pista sel">
-          <div class="wk-pista-top"><b>Lago 2D</b><span class="wk-tag">Disponível</span></div>
-          <small>${esc(textoSessao(cfg))} · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong></small>
-          <small style="margin-top:6px"><strong>Obs.:</strong> ${OBS_VALOR}</small>
-        </div>
-        <div class="wk-pista off" aria-disabled="true">
-          <div class="wk-pista-top"><b>Pista circular</b><span class="wk-tag fase">Próxima fase</span></div>
-          <small>${esc(cfg.fullCable?.texto || 'Reserva ainda não disponível.')}</small>
-        </div>
-      </div>
-
+      <h3 class="wk-step-t" tabindex="-1" style="margin-bottom:18px">1. Escolha o dia e o horário</h3>
       <p class="wk-lbl">Escolha o dia</p>
       <div class="wk-dias" role="group" aria-label="Datas disponíveis">
         ${datas.map((d) => {
@@ -663,7 +659,6 @@ class PnmtWakeReserva extends HTMLElement {
           <div>
             <span class="wk-ey">Reserva</span>
             <h2>Reserve seu horário no Wake Park.</h2>
-            ${cfg ? `<p class="wk-sub">Lago 2D · ${esc(textoSessao(cfg))} · <strong>${esc(formatarBRL(cfg.precoCentavos))}</strong> por pessoa</p>` : ''}
           </div>
         </div>
         ${this.teste
@@ -671,6 +666,7 @@ class PnmtWakeReserva extends HTMLElement {
           : !s.aberto
             ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. O que você reservar aqui entra no painel marcado como teste.</span></div>'
             : ''}
+        ${cfg && !s.loading && !s.voucher && s.passo === 1 ? lago2D({ valor: esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, '')), sessao: `${esc(textoSessao(cfg))}.`, obs: OBS_VALOR }) : ''}
         ${body}
       </div>
     `;

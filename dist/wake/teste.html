@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Teste da reserva do Wake Park | Parque Novo Mato Grosso</title>
+  <title>Reserva do Wake Park | Parque Novo Mato Grosso</title>
   <link rel="stylesheet" href="/fonts.css">
   <style>
     :root { --ink: #0D2B4D; --green: #58B947; --verde: #276B22; --line: #C3CAD3; --txt: #33475E; --d: 'Barlow Condensed', 'Arial Narrow', sans-serif; --t: 'Barlow', Arial, sans-serif; }
@@ -37,7 +37,7 @@
     .ws .ws-ey { font-family: var(--d); font-weight: 700; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--verde); margin-bottom: -10px; }
     .ws-card { background: #fff; border: 1px solid #D6DBE1; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
     .ws-card hr { width: 100%; border: 0; border-top: 1px solid #D6DBE1; margin: 4px 0 0; }
-    .ws-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 14px; font-weight: 600; color: #4C5A6A; }
+    .ws-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; font-weight: 600; color: #4C5A6A; }
     .ws-passos li { border-top: 4px solid #CDD3DA; padding-top: 8px; }
     .ws-passos li span { display: none; }
     .ws-passos li.ok { border-color: var(--green); }
@@ -324,6 +324,8 @@
     .wk-cpf { border: 1px solid #D6DBE1; border-top: 5px solid #1B8F3A; border-radius: 4px; box-shadow: 0 14px 34px rgba(13,43,77,.16); }
     .wk-cpf h3 { font-size: 36px; }
     .wk-cpf .ws-f input { border: 1.5px solid #6D8299; font-weight: 500; }
+    .wk-home .wk-lago { padding-top: 56px; }
+    .wk-lago h3 { letter-spacing: 0; }
     .wk-val { border-radius: 4px; } .wk-val.b { background: var(--ink); color: #fff; }
     .wk-precos img, .wk-seq img { border-radius: 0; }
     .wk-home .wk-obs, .wk-precos p { color: var(--txt); } .wk-precos .wk-val { color: var(--ink); } .wk-precos .wk-val.b { color: #fff; }
@@ -360,6 +362,59 @@
       .pk-nav { display: flex; } .pk-menu { display: none; }
     }
     @media (min-width: 1000px) { wake-sessao-teste > .ws-fim { min-height: 640px; } }
+      /* Quantas pessoas e quem vai andar */
+    .ws-qtd { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; background: #fff; border: 1px solid #D6DBE1; border-radius: 4px; padding: 14px 16px; }
+    .ws-qtd strong { display: block; font-size: 18px; }
+    .ws-qtd small { display: block; font-size: 15px; color: var(--txt); margin-top: 2px; }
+    .ws-step { display: flex; align-items: center; gap: 4px; }
+    .ws-step button { width: 48px; height: 48px; border-radius: 4px; border: 2px solid var(--ink); background: #fff; font-size: 26px; font-weight: 600; line-height: 1; color: var(--ink); }
+    .ws-step button:disabled { border-color: #C5CCD4; color: #9AA5B1; }
+    .ws-step output { min-width: 44px; text-align: center; font-family: var(--d); font-weight: 600; font-size: 34px; line-height: 1; }
+    .ws-gente { border: 0; margin: 0; padding: 18px 0 0; min-width: 0; border-top: 1px solid #D6DBE1; display: flex; flex-direction: column; gap: 14px; }
+    .ws-gente > legend { float: left; width: 100%; padding: 0; font-family: var(--d); font-weight: 600; font-size: 24px; line-height: 1.05; text-transform: uppercase; }
+    .ws-eu { background: #F5F3EE; border-radius: 4px; padding: 14px 16px; }
+    .ws-eu small { display: block; color: var(--txt); font-size: 15px; margin-top: 2px; }
+    .ws-dl dd small { font-size: 14px; color: var(--txt); font-weight: 500; }
+    .ws-aceites { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .ws-aceites legend { float: left; width: 100%; padding: 0; font-weight: 700; font-size: 18px; }
+    .ws-aceites .ws-ck span { font-size: 15.5px; line-height: 1.4; color: var(--txt); }
+    .ws-aceites .ws-ck strong { color: var(--ink); }
+    .ws-imp small { color: var(--txt); font-size: 14px; }
+    .ws-acoes { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+    /* Termo impresso (A4). Só aparece na impressão. */
+    #ws-print { display: none; }
+    .tt-dem[hidden] { display: none !important; }
+    @page { size: A4; margin: 14mm 15mm; }
+    @media print {
+      body > *:not(#ws-print) { display: none !important; }
+      body { background: #fff !important; }
+      #ws-print { display: block; color: #000; font: 10.5pt/1.4 var(--t); }
+      .tp { break-after: page; }
+      .tp:last-child { break-after: auto; }
+      .tp header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
+      .tp header img { display: block; height: 50pt; width: auto; margin-bottom: 3pt; }
+      .tp header span, .tp small { font-size: 8.5pt; color: #333; }
+      .tp header div + div { text-align: right; }
+      .tp header strong { display: block; font: 600 20pt/1 var(--d); letter-spacing: 1pt; }
+      .tp h1 { font: 600 19pt/1.1 var(--d); text-transform: uppercase; margin: 12pt 0 9pt; }
+      .tp h2 { font: 600 12pt/1.1 var(--d); text-transform: uppercase; margin: 11pt 0 3pt; }
+      .tp p, .tp ol { margin: 0; }
+      .tp ol { padding-left: 15pt; }
+      .tp-d { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; border: 1pt solid #000; padding: 4pt 9pt 7pt; }
+      .tp-d div { border-bottom: .6pt solid #999; padding: 5pt 0 2pt; }
+      .tp-d div.l { grid-column: 1 / -1; }
+      .tp-d small { display: block; }
+      .tp-d b { display: block; font-size: 11.5pt; min-height: 15pt; }
+      .tp-ck i { display: inline-block; width: 11pt; height: 11pt; border: 1pt solid #000; text-align: center; font: 700 9pt/11pt var(--t); margin: 0 3pt 0 0; vertical-align: -1.5pt; }
+      .tp-ck { margin-top: 4pt !important; }
+      .tp-ck i:nth-of-type(2) { margin-left: 14pt; }
+      .tp-on { margin-top: 8pt !important; font-size: 9pt; color: #333; }
+      .tp footer { margin-top: 26pt; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 22pt; }
+      .tp-as span { display: block; border-bottom: 1pt solid #000; height: 28pt; }
+      .tp footer p { grid-column: 1 / -1; }
+      .tp-pv { font-size: 8.5pt; color: #555; }
+    }
+    @media (max-width: 480px) { .ws-passos:has(li:nth-child(5)) { font-size: 12.5px; gap: 4px; } }
   </style>
 </head>
 <body>
@@ -367,21 +422,20 @@
     <nav class="pk-nav" aria-label="Navegação principal"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos" class=on>Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a></nav>
     <details class="pk-menu"><summary aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label="Menu"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos" class=on>Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a></nav></details>
   </div></header>
-  <div class="tt-dem"><div class="pk-w">
-    <strong class="tt-selo">Ambiente de teste</strong>
-    <p class="tt-nota">Pode mexer à vontade. Nada é cobrado, nenhuma reserva é real e os dados ficam só neste aparelho.</p>
+  <div class="tt-dem" id="tt-dem" hidden><div class="pk-w">
+    <strong class="tt-selo">Área da equipe</strong>
     <div class="tt-bar">
       <button type="button" class="on" data-aba="publico" aria-pressed="true">Público</button>
       <button type="button" data-aba="equipe" aria-pressed="false">Equipe</button>
       <button type="button" data-aba="instrutor" aria-pressed="false">Instrutor</button>
-      <button type="button" id="tt-reset">Recomeçar teste</button>
+      <button type="button" id="tt-reset">Apagar dados deste aparelho</button>
     </div>
   </div></div>
   <main class="tt">
     <section id="aba-publico"><wake-sessao-teste></wake-sessao-teste></section>
     <section id="aba-equipe" hidden></section>
     <section id="aba-instrutor" hidden></section>
-    <noscript>Para testar a reserva, ative o JavaScript do navegador.</noscript>
+    <noscript>Para reservar, ative o JavaScript do navegador.</noscript>
   </main>
   <footer class="pk-rodape">
     <a class="pk-end" href="https://www.google.com/maps/dir/?api=1&amp;destination=-15.4578,-56.0767" target="_blank" rel="noopener"><svg viewBox="0 0 30 38" width="26" height="33" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 35S3 21 3 13a12 12 0 0 1 24 0c0 8-12 22-12 22Z"/><circle cx="15" cy="13" r="4"/></svg><span><strong>AVENIDA PARQUE NOVO MATO GROSSO, S/N, CUIABÁ-MT</strong><b>Como chegar</b></span></a>
@@ -405,7 +459,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261229-3"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-4"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');
@@ -413,25 +467,26 @@
       function abrir(aba) {
         bts.forEach(function (x) { var on = x.dataset.aba === aba; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
         pub.hidden = aba !== 'publico';
+        document.getElementById('tt-dem').hidden = aba === 'publico' && !/[?&]exemplo/.test(location.search);
         Object.keys(outras).forEach(function (k) {
           var s = document.getElementById('aba-' + k);
           s.hidden = k !== aba; s.innerHTML = k === aba ? '<' + outras[k] + '></' + outras[k] + '>' : '';
         });
         if (aba === 'publico') { var w = pub.querySelector('wake-sessao-teste'); if (w && w.pintar) w.pintar(false); }
       }
-      function peloLink() { if (/^#(instrutor|checkin=)/.test(location.hash)) abrir('instrutor'); }
+      function peloLink() { if (/^#(instrutor|checkin=)/.test(location.hash)) abrir('instrutor'); else if (location.hash === '#equipe') abrir('equipe'); else if (/[?&]exemplo/.test(location.search)) document.getElementById('tt-dem').hidden = false; }
       bts.forEach(function (b) {
         b.addEventListener('click', function () {
-          history.replaceState(null, '', b.dataset.aba === 'instrutor' ? '#instrutor' : location.pathname);
+          history.replaceState(null, '', b.dataset.aba === 'publico' ? location.pathname + location.search : '#' + b.dataset.aba);
           abrir(b.dataset.aba);
         });
       });
       window.addEventListener('hashchange', peloLink);
       peloLink();
       document.getElementById('tt-reset').addEventListener('click', function () {
-        if (!confirm('Apagar os dados de teste deste aparelho e recomeçar?')) return;
-        try { localStorage.removeItem('pnmt_wake_demo_v4'); localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
-        history.replaceState(null, '', location.pathname); location.reload();
+        if (!confirm('Apagar as reservas salvas neste aparelho e recomeçar?')) return;
+        try { localStorage.removeItem('pnmt_wake_demo_v5'); localStorage.removeItem('pnmt_wake_demo_v4'); localStorage.removeItem('pnmt_wake_demo_v3'); localStorage.removeItem('pnmt_wake_demo_v2'); localStorage.removeItem('pnmt_wake_demo_v1'); } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search); location.reload();
       });
     })();
   </script>
