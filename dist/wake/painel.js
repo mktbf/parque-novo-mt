@@ -142,6 +142,7 @@ function initPainel() {
               </select>
             </label>
             <button type="button" class="wk-adm-btn pri" id="wk-f-go">Filtrar</button>
+            ${store.modo !== 'demo' ? '<button type="button" class="wk-adm-btn" id="wk-termos" title="Imprime o termo, já preenchido, de todas as reservas confirmadas da lista abaixo">Imprimir termos da lista</button>' : ''}
           </div>
           <div class="wk-adm-scroll">
             <table class="wk-adm-table">
@@ -325,6 +326,25 @@ function initPainel() {
       </div>
     `;
 
+    // Termos para assinar na chegada: um por pessoa, das reservas confirmadas que estão na lista
+    root.querySelector('#wk-termos')?.addEventListener('click', async (e) => {
+      const fichas = reservas.filter((r) => r.status === 'confirmada').map((r) => ({
+        codigo: pedidoDe.get(r.pedido_id)?.codigo || r.codigo, nome: r.nome, data: r.data, hora: parseInt(String(r.hora).slice(0, 2), 10), tipo: r.tipo,
+        nascimento: r.nascimento, cpf: r.cpf, tel: r.whatsapp, email: r.email,
+        resp_nome: r.menor ? r.resp_nome : null, resp_cpf: r.menor ? r.resp_cpf : null, resp_par: r.menor ? r.resp_parentesco : null, resp_tel: r.menor ? r.whatsapp : null,
+        imagem: pedidoDe.get(r.pedido_id)?.imagem_autorizada,
+      }));
+      if (!fichas.length) return render('Não há reserva confirmada na lista. Ajuste as datas e clique em Filtrar.', true);
+      e.target.disabled = true;
+      try {
+        const { termosHTML } = await import('./teste-sessao.js?v=20261230-18');
+        let el = document.getElementById('ws-print');
+        if (!el) { el = document.createElement('div'); el.id = 'ws-print'; document.body.append(el); }
+        el.innerHTML = termosHTML(fichas, '');
+        await Promise.all([...el.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
+        window.print();
+      } finally { e.target.disabled = false; }
+    });
     // Atalhos no topo: um botão para cada quadro da página (Reservas, Instrutores, Cupons, Cadastros...)
     const nav = root.querySelector('#wk-nav'), quadros = [...root.querySelectorAll('.card-header h3')].filter((h) => h.closest('.admin-card')?.style.display !== 'none');
     if (nav) {
