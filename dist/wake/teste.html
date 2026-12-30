@@ -385,6 +385,16 @@
     .ws-aceites .ws-nota { margin-top: 0; }
     .ws-qtd + .ws-eu { margin-top: -6px; }
     .ws-fim .ws-fim-l { color: #fff; align-self: flex-start; font-weight: 700; }
+    .ws-conta { background: #fff; border: 1px solid #D6DBE1; border-left: 5px solid #1B8F3A; border-radius: 4px; }
+    .ws-conta-eu { display: flex; align-items: center; gap: 14px; padding: 14px 16px; flex-wrap: wrap; }
+    .ws-conta-eu > span { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; background: #0D2B4D; color: #8FDB80; display: grid; place-items: center; font-family: var(--d); font-weight: 700; font-size: 26px; line-height: 1; text-transform: uppercase; }
+    .ws-conta-eu > div { flex: 1 1 160px; min-width: 0; }
+    .ws-conta-eu strong { display: block; font-family: var(--d); font-weight: 600; font-size: 26px; line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+    .ws-conta-eu small { display: block; font-size: 14.5px; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ws-conta .ws-mini { border-radius: 4px; border-color: var(--ink); color: var(--ink); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+    .ws-conta .ws-mini:hover { background: var(--ink); color: #fff; }
+    .ws-conta .ws-minhas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; border-top: 1px solid #E3E7EC; background: #F7F8FA; }
+    .ws-conta .ws-minhas > strong { font-size: 15px; font-weight: 700; color: var(--ink); }
     .wk-etapas { list-style: none; margin: 28px 0 0; padding: 0; display: grid; background: #fff; border: 1px solid #D6DBE1; border-radius: 4px; }
     .wk-etapas li { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
     .wk-etapas li + li { border-top: 1px solid #E3E7EC; }
@@ -522,7 +532,7 @@
           </div></div>
     <nav aria-label="Mais páginas"><a href="/#quem-somos">Onde Estamos</a><a href="/#espacos">Conheça os Espaços</a><a href="/#agenda">Agenda</a><a href="/#galeria">Galeria</a><a href="/#imprensa">Imprensa</a><a href="/#contato">Contato</a><a href="/#trabalhe-conosco">Trabalhe Conosco</a><a href="/#privacidade">Política de Privacidade</a></nav>
   </footer>
-  <script type="module" src="/wake/teste-sessao.js?v=20261230-12"></script>
+  <script type="module" src="/wake/teste-sessao.js?v=20261230-13"></script>
   <script>
     (function () {
       var bts = document.querySelectorAll('[data-aba]'), pub = document.getElementById('aba-publico');

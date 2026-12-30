@@ -168,29 +168,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .wk-hd h2,.wk-step-t,.wk-btn{font-weight:600}
 @media print{.l2{display:none}}
 
-.wk-cta{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:center;background:#0D2B4D;color:#fff;border-radius:4px;border-top:4px solid #58B947;padding:48px 52px}
-.wk-cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3}
-.wk-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0D2B4D 0%,rgba(13,43,77,.86) 48%,rgba(13,43,77,.45) 100%)}
-.wk-cta-t,.wk-cta-a{position:relative;z-index:1}
-.wk-cta .wk-ey{color:#8FDB80}
-.wk-cta .wk-ey::before{background:#58B947}
-.wk-cta h2{margin:10px 0 12px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:clamp(34px,4.4vw,52px);line-height:.98;text-transform:uppercase;color:#fff;text-wrap:balance}
-.wk-cta p{margin:0;max-width:520px;font-size:17px;line-height:1.45;color:#DCE4EC}
-.wk-cta ul{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;color:#DCE4EC}
-.wk-cta li b{display:block;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;line-height:1;color:#fff;text-transform:uppercase}
-.wk-cta-a{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.wk-cta-a a{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 40px;background:#58B947;color:#0D2B4D;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:background .15s,transform .15s}
-.wk-cta-a a:hover{background:#6BCB59;transform:translateY(-2px)}
-.wk-cta-a a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.wk-cta-a small{font-size:14px;color:#DCE4EC}
+.wk-arte{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,62%) 1fr;min-height:440px;border-radius:4px;background:#0D2B4D;color:#fff;box-shadow:0 18px 44px rgba(13,43,77,.18)}
+.wk-arte>img{position:absolute;inset:0 0 0 38%;width:62%;height:100%;object-fit:cover;object-position:28% 22%}
+.wk-arte-t{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:52px 15% 52px 56px;background:#0D2B4D;clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
+.wk-arte-t::after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:#58B947}
+.wk-arte .wk-ey{color:#8FDB80}
+.wk-arte .wk-ey::before{background:#58B947}
+.wk-arte h2{margin:0;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:800;font-size:clamp(52px,7vw,96px);line-height:.88;letter-spacing:-.5px;text-transform:uppercase;color:#fff}
+.wk-arte h2 em{display:block;font-style:normal;color:#58B947}
+.wk-arte p{margin:0;max-width:440px;font-size:19px;line-height:1.4;color:#E4EBF2}
+.wk-arte-a{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:8px}
+.wk-arte-a a{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 34px;background:#58B947;color:#0D2B4D;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:26px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.wk-arte-a a:hover{background:#6BCB59;transform:translateY(-2px)}
+.wk-arte-a a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wk-arte-a span{font-size:15px;line-height:1.2;color:#E4EBF2}
+.wk-arte-a span b{display:block;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:30px;line-height:1;color:#fff}
+.wk-arte-s{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #58B947;border-radius:4px;font-family:var(--d,'Barlow Condensed',sans-serif);font-weight:700;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;color:#8FDB80}
 @media (max-width:820px){
-  .wk-cta{grid-template-columns:1fr;padding:32px 22px}
-  .wk-cta::after{background:linear-gradient(180deg,rgba(13,43,77,.92),rgba(13,43,77,.8))}
-  .wk-cta-a{align-items:stretch}
-  .wk-cta-a a{width:100%;padding:0 20px}
+  .wk-arte{grid-template-columns:1fr;min-height:0}
+  .wk-arte>img{position:static;width:100%;height:210px;object-position:30% 20%}
+  .wk-arte-t{clip-path:none;padding:30px 22px 34px 30px}
+  .wk-arte p{font-size:17px}
+  .wk-arte-a{align-self:stretch}
+  .wk-arte-a a{width:100%;padding:0 18px;font-size:24px}
 }
-@media (prefers-reduced-motion:reduce){.wk-cta-a a{transition:none}.wk-cta-a a:hover{transform:none}}
-@media print{.wk-cta{display:none!important}}`;
+@media (prefers-reduced-motion:reduce){.wk-arte-a a{transition:none}.wk-arte-a a:hover{transform:none}}
+@media print{.wk-arte{display:none!important}}`;
 
 const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);
@@ -276,7 +279,7 @@ class PnmtWakeReserva extends HTMLElement {
       this.state.aberto = pub.aberto === true;
       if (!this.teste) {
         // Avisa a página (botão do topo) se o público já pode reservar
-        this.dispatchEvent(new CustomEvent('pnmt-wake-estado', { bubbles: true, composed: true, detail: { aberto: this.state.aberto } }));
+        this.dispatchEvent(new CustomEvent('pnmt-wake-estado', { bubbles: true, composed: true, detail: { aberto: this.state.aberto, equipe: pub.equipe === true } }));
         if (!pub.aberto && !pub.equipe) {
           this.state.fechado = true;
           this.state.loading = false;
@@ -661,7 +664,12 @@ class PnmtWakeReserva extends HTMLElement {
       const [t, p] = this.state.fechado
         ? ['Reservas em breve', 'O agendamento on-line do Lago 2D será aberto assim que a operação for liberada.']
         : ['Reservas indisponíveis no momento', 'Não foi possível carregar os horários. Atualize a página em alguns instantes.'];
-      this.root.innerHTML = `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park</span><h3>${t}</h3><p>${p}</p></div></div>`;
+      this.root.innerHTML = this.state.fechado
+        ? `<style>${CSS}</style><div class="wk"><div class="wk-arte">
+            <img src="/espacos/ft/wake-torres.jpg" alt="Torres e cabo do Wake Park, no Parque Novo Mato Grosso" loading="lazy">
+            <div class="wk-arte-t"><span class="wk-ey">Wake Park · Lago 2D</span><h2>Sua vez <em>na água.</em></h2><p>Logo você escolhe seu horário aqui e vem andar de wake com a gente.</p><span class="wk-arte-s">Reservas em breve</span></div>
+          </div></div>`
+        : `<style>${CSS}</style><div class="wk"><div class="wk-card wk-soon"><span class="wk-ey">Wake Park</span><h3>${t}</h3><p>${p}</p></div></div>`;
       return;
     }
 
@@ -671,17 +679,16 @@ class PnmtWakeReserva extends HTMLElement {
       ? `<div class="wk-card"><p style="margin:0;color:var(--mut,#6B7A8C)">Carregando horários...</p></div>`
       : s.voucher
         ? `<div class="wk-card">${this.renderVoucher()}</div>`
-        : `<div class="wk-cta">
-            <img src="/wake/visual/lago.jpg" alt="" loading="lazy">
-            <div class="wk-cta-t">
-              <span class="wk-ey">Reserva on-line</span>
-              <h2>Reserve seu horário no Wake Park.</h2>
-              <p>A reserva é feita na página do Wake Park. Lá você escolhe o dia e o horário, lê o termo e faz o pagamento.</p>
-              <ul>${cfg ? `<li><b>${esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, ''))}</b> por pessoa</li>` : ''}<li><b>20 min</b> na água</li><li><b>Sexta a domingo</b> no Lago 2D</li></ul>
-            </div>
-            <div class="wk-cta-a">
-              <a href="/reservawake" target="_blank" rel="noopener">Reservar agora <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-              <small>Abre a página de reservas em uma nova aba.</small>
+        : `<div class="wk-arte">
+            <img src="/espacos/ft/wake-torres.jpg" alt="Torres e cabo do Wake Park, no Parque Novo Mato Grosso" loading="lazy">
+            <div class="wk-arte-t">
+              <span class="wk-ey">Wake Park · Lago 2D</span>
+              <h2>Sua vez <em>na água.</em></h2>
+              <p>Escolha o dia, chame a turma e venha andar de wake com a gente.</p>
+              <div class="wk-arte-a">
+                <a href="/reservawake" target="_blank" rel="noopener" aria-label="Reservar meu horário (abre em nova aba)">Reservar meu horário <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                ${cfg ? `<span>A partir de <b>${esc(formatarBRL(cfg.precoCentavos).replace(/,00$/, ''))}</b></span>` : ''}
+              </div>
             </div>
           </div>`; // a reserva roda na página própria (/reservawake)
 

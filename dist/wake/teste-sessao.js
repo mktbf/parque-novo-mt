@@ -55,7 +55,9 @@ const IDADE_MIN = 8;
 const PARENTESCOS = ['Mãe', 'Pai', 'Tutor ou guardião'];
 const novaPessoa = () => ({ nome: '', cpf: '', nascimento: '', resp: 'eu', resp_nome: '', resp_cpf: '', resp_parentesco: '' });
 const doisNomes = (n) => normalizaNome(n).split(' ').filter((x) => x.length > 1).length > 1;
-const um = (n) => String(n).trim().split(' ')[0];
+// Nome com iniciais maiúsculas (quem digita tudo minúsculo ou tudo maiúsculo)
+const nomeBonito = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E) /g, (m) => m.toLowerCase());
+const um = (n) => nomeBonito(n).split(' ')[0];
 const lista = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}` : a[0] || '');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -137,7 +139,8 @@ function codigo(db) {
 }
 
 const vazio = () => ({ tela: 'cpf', cpf: '', msg: '', f: { nome: '', cpf: '', nascimento: '', whatsapp: '', email: '', resp_nome: '', resp_cpf: '', resp_parentesco: '', lgpd: false }, erros: {}, tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, forma: 'pix', codigo: '', n: 1, eu: true, grupo: [] });
-const sessaoNova = { tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, n: 1, eu: true, grupo: [] };
+// Função (e não objeto) para o carrinho e o grupo nascerem vazios a cada nova reserva
+const sessaoNova = () => ({ tipo: '', data: '', cart: [], cupom: '', cupomOk: false, cupomMsg: '', li: false, dados: false, imagem: false, n: 1, eu: true, grupo: [] });
 const nomeTipo = (t) => (t === 'solo' ? 'Hora exclusiva' : 'Hora compartilhada');
 const pessoas = (n) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
 const horasDe = (rs) => rs.filter((x, i) => rs.findIndex((y) => y.data === x.data && y.hora === x.hora) === i);
@@ -166,12 +169,12 @@ class WakeSessaoTeste extends HTMLElement {
   andam(p = this.pessoa) {
     const pm = this.ehMenor(p), meu = { resp_nome: this.respPadrao(p), resp_cpf: pm ? p.resp_cpf : p.cpf };
     // tel/email: do cadastro. No cadastro de menor, são os do responsável.
-    return [...(this.euAndo ? [{ nome: p.nome, doc: p.cpf, nascimento: p.nascimento, resp_nome: pm ? p.resp_nome : '', resp_cpf: pm ? p.resp_cpf : '', resp_par: pm ? p.resp_parentesco : '', resp_tel: pm ? p.whatsapp : '', tel: pm ? '' : p.whatsapp, email: p.email, eu: true }] : []),
-      ...this.outros.map((g) => { const m = this.ehMenor(g), eu = g.resp === 'eu'; return { nome: g.nome.trim(), doc: soDigitos(g.cpf), nascimento: g.nascimento, resp_nome: m ? (eu ? meu.resp_nome : g.resp_nome.trim()) : '', resp_cpf: m ? soDigitos(eu ? meu.resp_cpf : g.resp_cpf) : '', resp_par: m ? g.resp_parentesco : '', resp_tel: m && eu ? p.whatsapp : '', tel: '', email: '' }; })];
+    return [...(this.euAndo ? [{ nome: nomeBonito(p.nome), doc: p.cpf, nascimento: p.nascimento, resp_nome: pm ? p.resp_nome : '', resp_cpf: pm ? p.resp_cpf : '', resp_par: pm ? p.resp_parentesco : '', resp_tel: pm ? p.whatsapp : '', tel: pm ? '' : p.whatsapp, email: p.email, eu: true }] : []),
+      ...this.outros.map((g) => { const m = this.ehMenor(g), eu = g.resp === 'eu'; return { nome: nomeBonito(g.nome), doc: soDigitos(g.cpf), nascimento: g.nascimento, resp_nome: m ? (eu ? meu.resp_nome : nomeBonito(g.resp_nome)) : '', resp_cpf: m ? soDigitos(eu ? meu.resp_cpf : g.resp_cpf) : '', resp_par: m ? g.resp_parentesco : '', resp_tel: m && eu ? p.whatsapp : '', tel: '', email: '' }; })];
   }
 
   pintar(foco) {
-    if (this.s.tela === 'pronto' && !ler().reservas.some((r) => r.codigo === this.s.codigo && r.status !== 'cancelada')) Object.assign(this.s, sessaoNova, { tela: 'sessao', msg: 'Sua reserva foi cancelada pela equipe. Escolha outro horário.' });
+    if (this.s.tela === 'pronto' && !ler().reservas.some((r) => r.codigo === this.s.codigo && r.status !== 'cancelada')) Object.assign(this.s, sessaoNova(), { tela: 'sessao', msg: 'Sua reserva foi cancelada pela equipe. Escolha outro horário.' });
     const T = { cpf: this.tCpf, cadastro: this.tCadastro, sessao: this.tSessao, quem: this.tQuem, termo: this.tTermo, pagamento: this.tPagamento, asaas: this.tAsaas, pronto: this.tPronto };
     const ordem = ['cadastro', 'sessao', ...(this.pedeQuem ? ['quem'] : []), 'termo', 'pagamento'];
     const n = ordem.indexOf(this.s.tela === 'asaas' ? 'pagamento' : this.s.tela) + 1;
@@ -266,8 +269,11 @@ class WakeSessaoTeste extends HTMLElement {
     const dia = s.data ? nomeDia(s.data) : null;
     return `
       <div class="ws-col">
-      <p class="ws-ola">E aí, ${esc(p.nome.split(' ')[0])}. <button type="button" class="ws-link in" data-editar>Editar cadastro</button></p>
-      ${this.minhas(db)}
+      <div class="ws-conta">
+        <div class="ws-conta-eu"><span aria-hidden="true">${esc(um(p.nome)[0] || '')}</span><div><strong>Olá, ${esc(um(p.nome))}</strong><small>${esc(nomeBonito(p.nome))}</small></div>
+          <button type="button" class="ws-mini" data-editar>Editar cadastro</button></div>
+        ${this.minhas(db)}
+      </div>
       <p class="ws-ey">Lago 2D</p>
       <h2>Como você quer andar?</h2>
       ${s.msg ? `<p class="ws-aviso err" role="alert">${esc(s.msg)}</p>` : ''}
@@ -291,7 +297,7 @@ class WakeSessaoTeste extends HTMLElement {
 
   minhas(db) {
     const hoje = agoraCuiaba().dataISO, cods = [...new Set(db.reservas.filter((r) => r.cpf && r.cpf === soDigitos(this.s.cpf) && r.status !== 'cancelada' && r.data >= hoje).map((r) => r.codigo))];
-    return cods.length ? `<div class="ws-res ws-minhas"><strong>Suas reservas</strong><div>${cods.map((c) => `<button type="button" class="ws-mini" data-ver="${esc(c)}">Ver QR Code ${esc(c)}</button>`).join('')}</div></div>` : '';
+    return cods.length ? `<div class="ws-minhas"><strong>Suas reservas</strong><div>${cods.map((c) => `<button type="button" class="ws-mini" data-ver="${esc(c)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v1"/></svg>${esc(c)} · Ver QR Code</button>`).join('')}</div></div>` : '';
   }
 
   carrinho(p) {
@@ -486,7 +492,7 @@ class WakeSessaoTeste extends HTMLElement {
       e.preventDefault();
       if (!cpfValido(s.cpf)) return this.erro({ cpf: 'CPF inválido. Confira os números.' });
       if (this.pessoa && this.pessoa.aceite_dados?.versao !== PRIV_VERSAO) { s.f = { ...vazio().f, ...this.pessoa, lgpd: false }; return this.ir('cadastro', { msg: 'Confira seus dados e aceite o uso dos dados para continuar.' }); }
-      if (this.pessoa) return this.ir('sessao', { ...sessaoNova });
+      if (this.pessoa) return this.ir('sessao', sessaoNova());
       s.f = { ...vazio().f, cpf: soDigitos(s.cpf) };
       this.ir('cadastro', { msg: 'Não achamos cadastro com esse CPF. Preencha abaixo, é rápido.' });
     });
@@ -534,13 +540,13 @@ class WakeSessaoTeste extends HTMLElement {
       e.preventDefault();
       const er = this.validarCadastro();
       if (Object.keys(er).length) return this.erro(er);
-      const db = ler(), cpf = soDigitos(s.f.cpf), f = { ...s.f, cpf, nome: s.f.nome.trim(), email: s.f.email.trim(), resp_nome: s.f.resp_nome.trim() };
+      const db = ler(), cpf = soDigitos(s.f.cpf), f = { ...s.f, cpf, nome: nomeBonito(s.f.nome), email: s.f.email.trim(), resp_nome: nomeBonito(s.f.resp_nome) };
       if (!this.ehMenor(f)) Object.assign(f, { resp_nome: '', resp_cpf: '', resp_parentesco: '' });
       const ja = db.pessoas[cpf]?.aceite_dados;
       f.aceite_dados = ja && ja.versao === PRIV_VERSAO ? ja : { versao: PRIV_VERSAO, em: new Date().toISOString() };
       delete f.lgpd;
       db.pessoas[cpf] = f; gravar(db);
-      this.ir('sessao', soDigitos(s.cpf) === cpf ? { cpf, li: false, dados: false } : { ...sessaoNova, cpf });
+      this.ir('sessao', soDigitos(s.cpf) === cpf ? { cpf, li: false, dados: false } : { ...sessaoNova(), cpf });
     });
     on('[data-editar]', 'click', () => { s.f = { ...this.pessoa, lgpd: this.pessoa.aceite_dados?.versao === PRIV_VERSAO }; this.ir('cadastro'); });
     on('[data-tipo]', 'click', (b) => { s.tipo = b.dataset.tipo; s.msg = ''; this.manter(`[data-tipo="${s.tipo}"]`); });
@@ -576,7 +582,7 @@ class WakeSessaoTeste extends HTMLElement {
     on('[data-forma]', 'click', (b) => { s.forma = b.dataset.forma; this.manter(`[data-forma="${s.forma}"]`); });
     on('[data-pagar]', 'click', () => this.ir('asaas'));
     on('[data-aprovar]', 'click', () => this.aprovar());
-    on('[data-nova]', 'click', () => this.ir('sessao', { ...sessaoNova }));
+    on('[data-nova]', 'click', () => this.ir('sessao', sessaoNova()));
     on('[data-pdf]', 'click', () => imprimirVoucher(ler().reservas.filter((x) => x.codigo === s.codigo && x.status !== 'cancelada')));
   }
   manter(sel) { this.pintar(false); $(this, sel)?.focus({ preventScroll: true }); }

@@ -485,9 +485,10 @@ function pagina(s, inline){
   
   if($('#bk')) $('#bk').onclick = () => { location.hash = 'espacos'; };
   if(s.id==='wake'&&!inline){
-    import(new URL('../wake/reserva.js?v=wake-20261230-4', import.meta.url).href).catch(()=>{});
-    const rv = $('pnmt-wake-reserva'); if(rv) rv.addEventListener('pnmt-wake-estado', e => { const b = $('.wkr'); if(b && e.detail.aberto) b.textContent = 'Reservar horário'; });
-    const wb = $('.wkr'); if(wb) wb.onclick = () => { const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
+    import(new URL('../wake/reserva.js?v=wake-20261230-5', import.meta.url).href).catch(()=>{});
+    let wkOk = false;
+    const rv = $('pnmt-wake-reserva'); if(rv) rv.addEventListener('pnmt-wake-estado', e => { const b = $('.wkr'); wkOk = !!(e.detail.aberto || e.detail.equipe); if(b && wkOk) b.innerHTML = 'Reservar meu horário <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:8px;vertical-align:-2px"><path d="M7 17 17 7M8 7h9v9"/></svg>'; });
+    const wb = $('.wkr'); if(wb) wb.onclick = () => { if(wkOk) return void window.open('/reservawake', '_blank', 'noopener'); const t = $('#s-reserva'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
   }
   $$('[data-go]').forEach(b => b.onclick = () => inline ? abrirX(S.find(o => o.id===b.dataset.go)) : (location.hash = 'espaco/' + SITE[b.dataset.go]));
   $$('[data-ag]').forEach(b => b.onclick = () => location.hash = 'agenda');
