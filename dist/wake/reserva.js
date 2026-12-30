@@ -198,6 +198,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media (prefers-reduced-motion:reduce){.wk-arte-a a{transition:none}.wk-arte-a a:hover{transform:none}}
 @media print{.wk-arte{display:none!important}}`;
 
+// Site de teste (Vercel): o botão da reserva aparece para todos. A reserva em /reservawake é de demonstração.
+// A abertura de verdade continua travada no painel (termo definitivo, pagamento etc.). Para esconder de novo, troque para false.
+const BOTAO_PARA_TODOS = true;
+
 const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);
 const textoSessao = (cfg) => (Number(cfg.vagasPorHorario) > 1
@@ -282,9 +286,10 @@ class PnmtWakeReserva extends HTMLElement {
       this.state.aberto = pub.aberto === true;
       if (!this.teste) {
         // Avisa a página (botão do topo) se o público já pode reservar
-        this.dispatchEvent(new CustomEvent('pnmt-wake-estado', { bubbles: true, composed: true, detail: { aberto: this.state.aberto, equipe: pub.equipe === true } }));
+        this.dispatchEvent(new CustomEvent('pnmt-wake-estado', { bubbles: true, composed: true, detail: { aberto: this.state.aberto || BOTAO_PARA_TODOS, equipe: pub.equipe === true } }));
         if (!pub.aberto && !pub.equipe) {
-          this.state.fechado = true;
+          // Visitante com as reservas fechadas no painel
+          if (BOTAO_PARA_TODOS) { this.state.vitrine = true; this.state.config = pub.config || null; } else this.state.fechado = true;
           this.state.loading = false;
           this.render();
           return;
@@ -701,8 +706,8 @@ class PnmtWakeReserva extends HTMLElement {
         ${s.loading || s.voucher ? '<div class="wk-hd"><div><span class="wk-ey">Reserva</span><h2>Reserve seu horário no Wake Park.</h2></div></div>' : ''}
         ${this.teste
           ? '<div class="wk-demo" role="note"><b>Ambiente de teste:</b><span>Dados fictícios, salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</span></div>'
-          : !s.aberto
-            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>as reservas estão fechadas ao público. Quem visita o site vê “Reservas em breve”, sem o botão.</span></div>'
+          : !s.aberto && !s.vitrine
+            ? '<div class="wk-demo" role="note"><b>Só a equipe vê isto:</b><span>o botão já aparece para todos, mas a reserva ainda é de demonstração. A abertura de verdade segue fechada no painel.</span></div>'
             : ''}
         ${body}
       </div>
