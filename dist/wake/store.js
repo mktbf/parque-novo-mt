@@ -731,6 +731,14 @@ function criarStoreSupabase() {
       return error ? { ok: false, mensagem: traduzirErro(error.message) } : data;
     },
     async ativarInstrutor(id, ativo) { return grava(getClient().rpc('wake_admin_inst_ativo', { p_id: id, p_ativo: ativo })); },
+    async apagarReserva(id) {
+      const { error } = await getClient().rpc('wake_admin_reserva_apagar', { p_id: id });
+      return error ? { ok: false, mensagem: /WAKE_RESERVA_PAGA/.test(error.message) ? 'Esta reserva foi paga. Ela não se apaga: use Cancelar.' : traduzirErro(error.message) } : { ok: true };
+    },
+    async apagarPessoa(id) {
+      const { error } = await getClient().rpc('wake_admin_pessoa_apagar', { p_id: id });
+      return error ? { ok: false, mensagem: /WAKE_RESERVA_PAGA/.test(error.message) ? 'Esta pessoa tem reserva paga. O cadastro não pode ser apagado.' : traduzirErro(error.message) } : { ok: true };
+    },
     async listarPessoas() { const { data, error } = await getClient().rpc('wake_admin_pessoas'); return error ? null : (data || []); },
     async salvarConfig(cfg) {
       const client = getClient();

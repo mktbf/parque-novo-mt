@@ -1,5 +1,5 @@
 import { WAKE } from './config.js?v=20261228-3';
-import { agoraCuiaba, criarStore, formatarBRL, formatarCPF, formatarWhats, gerarHorarios, mascararCPF } from './store.js?v=20261230-2';
+import { agoraCuiaba, criarStore, formatarBRL, formatarCPF, formatarWhats, gerarHorarios, mascararCPF } from './store.js?v=20261230-3';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -106,6 +106,7 @@ function initPainel() {
       ${store.modo === 'demo' ? '<div class="wk-adm-banner"><strong>Homologação:</strong> dados fictícios salvos só neste navegador. Nenhuma reserva é real e nada é cobrado.</div>' : ''}
       ${msg ? `<p class="wk-adm-msg${isErr ? ' err' : ''}" role="status">${esc(msg)}</p>` : ''}
 
+      <nav id="wk-nav" aria-label="Ir para" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px"></nav>
       <div class="wk-adm-estado ${pub.aberto || cfg.semLink ? 'on' : 'off'}">
         <div>
           <strong>${pub.aberto ? 'Reservas ABERTAS ao público' : cfg.semLink ? 'Reservas ABERTAS, ainda sem cobrança' : 'Reservas FECHADAS ao público'}</strong>
@@ -181,6 +182,7 @@ function initPainel() {
                       ${r.status !== 'confirmada' ? `<button type="button" class="wk-adm-btn ok" data-st="confirmada" data-id="${esc(r.id)}">Confirmar</button>` : ''}
                       ${r.status !== 'cancelada' && !r.checkin_em ? `<button type="button" class="wk-adm-btn danger" data-st="cancelada" data-id="${esc(r.id)}">Cancelar</button>` : ''}
                       <a class="wk-adm-btn" href="${esc(linkWhats(r))}" target="_blank" rel="noopener">WhatsApp</a>
+                      ${store.modo !== 'demo' && r.ambiente === 'homologacao' ? `<button type="button" class="wk-adm-btn danger" data-apaga-res="${esc(r.id)}">Apagar</button>` : ''}
                     </td>
                   </tr>
                 `).join('') : '<tr><td colspan="6" style="color:#64748b">Nenhuma reserva neste período.</td></tr>'}
@@ -237,8 +239,8 @@ function initPainel() {
             <button type="button" class="wk-adm-btn" id="wk-p-csv">Baixar planilha</button>
           </p>
           <div style="overflow-x:auto"><table class="wk-adm-table">
-            <thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Reservas</th><th>Promoções</th></tr></thead>
-            <tbody>${pessoas.filter((p) => !soPromo || p.marketing).map((p) => `<tr><td><strong>${esc(p.nome)}</strong><br><small>CPF ${esc(mascararCPF(p.cpf))}</small></td><td>${esc(formatarWhats(p.whatsapp))}</td><td>${esc(p.email)}</td><td>${esc(new Date(p.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' }))}</td><td>${esc(p.reservas)}</td><td>${p.marketing ? '<span class="wk-badge confirmada">aceita</span>' : '<span style="color:#64748b">não</span>'}</td></tr>`).join('') || '<tr><td colspan="6" style="color:#64748b">Nenhum cadastro.</td></tr>'}</tbody>
+            <thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Reservas</th><th>Promoções</th><th></th></tr></thead>
+            <tbody>${pessoas.filter((p) => !soPromo || p.marketing).map((p) => `<tr><td><strong>${esc(p.nome)}</strong><br><small>CPF ${esc(mascararCPF(p.cpf))}</small></td><td>${esc(formatarWhats(p.whatsapp))}</td><td>${esc(p.email)}</td><td>${esc(new Date(p.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' }))}</td><td>${esc(p.reservas)}</td><td>${p.marketing ? '<span class="wk-badge confirmada">aceita</span>' : '<span style="color:#64748b">não</span>'}</td><td><button type="button" class="wk-adm-btn danger" data-apaga-pes="${esc(p.id)}">Apagar</button></td></tr>`).join('') || '<tr><td colspan="7" style="color:#64748b">Nenhum cadastro.</td></tr>'}</tbody>
           </table></div>
         </div>
       </div>` : ''}
@@ -267,7 +269,7 @@ function initPainel() {
           </div>
         </div>
 
-        <div class="admin-card">
+        <div class="admin-card"${WAKE.agendaGoogle ? '' : ' style="display:none"'}>
           <div class="card-header"><h3>Google Agenda (operação)</h3></div>
           <div class="card-body">
             <p><strong>Status:</strong> ${WAKE.agendaGoogle ? 'Ativa' : 'Desativada'}</p>
@@ -323,6 +325,15 @@ function initPainel() {
       </div>
     `;
 
+    // Atalhos no topo: um botão para cada quadro da página (Reservas, Instrutores, Cupons, Cadastros...)
+    const nav = root.querySelector('#wk-nav'), quadros = [...root.querySelectorAll('.card-header h3')].filter((h) => h.closest('.admin-card')?.style.display !== 'none');
+    if (nav) {
+      nav.innerHTML = '<span style="font-size:12.5px;color:#64748b;margin-right:4px">Ir para:</span>' + quadros.map((h, i) => `<button type="button" class="wk-adm-btn" data-vai="${i}">${esc(h.textContent.replace(/\s*\(\d+\)$/, ''))}</button>`).join('');
+      nav.querySelectorAll('[data-vai]').forEach((bt) => bt.addEventListener('click', () => {
+        const alvo = quadros[Number(bt.dataset.vai)].closest('.admin-card') || quadros[Number(bt.dataset.vai)];
+        alvo.style.scrollMarginTop = '130px'; alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    }
     bind(cfg, pub.aberto);
   }
 
@@ -426,6 +437,20 @@ function initPainel() {
         const res = await store.ativarInstrutor(b.dataset.instAtivo, liga);
         codNovo = null;
         render(res.ok ? (liga ? 'Instrutor reativado.' : 'Instrutor desativado.') : res.mensagem, !res.ok);
+      });
+    });
+    root.querySelectorAll('[data-apaga-res]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!confirm('Apagar esta reserva de vez? Apaga o pedido inteiro (todas as pessoas dele) e o horário volta para a agenda. Não dá para desfazer.')) return;
+        const res = await store.apagarReserva(b.dataset.apagaRes);
+        render(res.ok ? 'Reserva apagada.' : res.mensagem, !res.ok);
+      });
+    });
+    root.querySelectorAll('[data-apaga-pes]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!confirm('Apagar este cadastro de vez? As reservas sem cobrança desta pessoa também são apagadas. Não dá para desfazer.')) return;
+        const res = await store.apagarPessoa(b.dataset.apagaPes);
+        render(res.ok ? 'Cadastro apagado.' : res.mensagem, !res.ok);
       });
     });
     root.querySelector('#wk-p-promo')?.addEventListener('change', (e) => { soPromo = e.target.checked; render(); });
