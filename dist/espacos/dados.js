@@ -39,7 +39,11 @@ window.PNMT_ESPACOS_BASE = [
   "f": [
    "v-autodromo",
    "autodromo-1",
-   "autodromo-3"
+   "autodromo-3",
+   "cur-autodromo-1",
+   "cur-autodromo-2",
+   "cur-autodromo-3",
+   "cur-autodromo-4"
   ],
   "n": [
    [
@@ -115,7 +119,9 @@ window.PNMT_ESPACOS_BASE = [
   "f": [
    "v-motocross-1",
    "motocross-noite-1",
-   "motocross-noite-2"
+   "motocross-noite-2",
+   "cur-motocross-1",
+   "cur-motocross-2"
   ],
   "hero": "motocross-noite-2",
   "n": [
@@ -241,7 +247,9 @@ window.PNMT_ESPACOS_BASE = [
   "v": [],
   "f": [
    "sel-bmx-capa",
-   "v-bmx"
+   "v-bmx",
+   "cur-bmx-1",
+   "cur-bmx-2"
   ],
   "n": [
    [
@@ -486,7 +494,12 @@ window.PNMT_ESPACOS_BASE = [
    "familia-4",
    "familia-6",
    "roda-4",
-   "sel-familia-capa"
+   "sel-familia-capa",
+   "cur-familia-1",
+   "cur-familia-2",
+   "cur-familia-3",
+   "cur-familia-4",
+   "cur-familia-5"
   ],
   "px": 73.96,
   "py": 43.66,
@@ -544,7 +557,12 @@ window.PNMT_ESPACOS_BASE = [
    "vila-1",
    "vila-3",
    "vila-4",
-   "vila-6"
+   "vila-6",
+   "cur-vila-1",
+   "cur-vila-2",
+   "cur-vila-3",
+   "cur-vila-4",
+   "cur-vila-5"
   ],
   "px": 57.46,
   "py": 37.14,
@@ -824,7 +842,12 @@ window.PNMT_ESPACOS_BASE = [
    "v-arena-2",
    "v-arena-1",
    "arena-sol-2",
-   "arena-noite"
+   "arena-noite",
+   "cur-arena-1",
+   "cur-arena-2",
+   "cur-arena-3",
+   "cur-arena-4",
+   "cur-arena-5"
   ],
   "hero": "arena-sol-2",
   "n": [
@@ -955,7 +978,9 @@ window.PNMT_ESPACOS_BASE = [
    "v-casa",
    "casa-1",
    "casa-2",
-   "casa-3"
+   "casa-3",
+   "cur-casa-1",
+   "cur-casa-2"
   ],
   "px": 62.6,
   "py": 34.6,
@@ -1012,7 +1037,9 @@ window.PNMT_ESPACOS_BASE = [
   "f": [
    "v-agroplace",
    "circular-1",
-   "circular-2"
+   "circular-2",
+   "cur-agroplace-1",
+   "cur-agroplace-2"
   ],
   "px": 68.31,
   "py": 33.51,
@@ -1126,7 +1153,9 @@ window.PNMT_ESPACOS_BASE = [
    "sel-circo-capa",
    "v-circo",
    "roda-3",
-   "orla-1"
+   "orla-1",
+   "cur-circo-1",
+   "cur-circo-2"
   ],
   "px": 83.93,
   "py": 44.69,
