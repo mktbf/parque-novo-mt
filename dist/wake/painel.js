@@ -337,7 +337,7 @@ function initPainel() {
       if (!fichas.length) return render('Não há reserva confirmada na lista. Ajuste as datas e clique em Filtrar.', true);
       e.target.disabled = true;
       try {
-        const { termosHTML } = await import('./teste-sessao.js?v=20261230-18');
+        const { termosHTML } = await import('./teste-sessao.js?v=20261230-19');
         let el = document.getElementById('ws-print');
         if (!el) { el = document.createElement('div'); el.id = 'ws-print'; document.body.append(el); }
         el.innerHTML = termosHTML(fichas, '');
@@ -476,8 +476,8 @@ function initPainel() {
     root.querySelector('#wk-p-promo')?.addEventListener('change', (e) => { soPromo = e.target.checked; render(); });
     root.querySelector('#wk-p-csv')?.addEventListener('click', () => {
       const cel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const linhas = [['Nome', 'CPF', 'Nascimento', 'WhatsApp', 'E-mail', 'Cadastro', 'Reservas', 'Aceita promoções', 'Aceitou em']]
-        .concat(cadastros.filter((p) => !soPromo || p.marketing).map((p) => [p.nome, formatarCPF(p.cpf), p.nascimento, p.whatsapp, p.email, String(p.criado_em).slice(0, 10), p.reservas, p.marketing ? 'sim' : 'não', p.marketing_em ? String(p.marketing_em).slice(0, 10) : '']));
+      const linhas = [['Nome', 'WhatsApp', 'E-mail', 'Cadastro', 'Reservas', 'Aceita promoções', 'Aceitou em']]
+        .concat(cadastros.filter((p) => !soPromo || p.marketing).map((p) => [p.nome, p.whatsapp, p.email, String(p.criado_em).slice(0, 10), p.reservas, p.marketing ? 'sim' : 'não', p.marketing_em ? String(p.marketing_em).slice(0, 10) : '']));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.map((l) => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
       a.download = `wake-park-cadastros${soPromo ? '-aceitam-promocoes' : ''}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);

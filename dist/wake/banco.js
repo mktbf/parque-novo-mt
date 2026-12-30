@@ -39,12 +39,13 @@ export const B = {
       return;
     }
     if (!e || !e.pode) {
-      if (this.acesso) { guarda.tirar(K_TESTE); guarda.tirar(K_CONTA); this.aviso = 'Seu link de teste venceu ou foi cortado. Esta página está em demonstração. Peça um link novo para o parque.'; }
+      if (this.acesso) { guarda.tirar(K_TESTE); guarda.tirar(K_CONTA); }
+      this.aviso = 'As reservas online do Wake Park ainda não estão abertas. Volte em breve.';
       return;
     }
     const c = e.config || {}, h = (t) => parseInt(String(t || '0').slice(0, 2), 10);
     if (Number(c.duracaoMin) !== 60 || !e.termo || e.termo.versao !== termoVersao) {
-      this.aviso = 'O sistema do parque mudou e esta página precisa ser atualizada. Por enquanto ela está em demonstração.';
+      this.aviso = 'O sistema de reservas foi atualizado. Recarregue a página para reservar.';
       return;
     }
     this.espelho = {
@@ -52,7 +53,7 @@ export const B = {
         antecedenciaMinHoras: c.antecedenciaMinHoras, diasAFrente: c.diasAFrente, idadeMinima: c.idadeMinima || 8, cupom: { codigo: '', pct: 0 } },
       pessoas: {}, bloqueios: [], reservas: [],
     };
-    this.real = true; this.teste = !!e.teste;
+    this.real = true; this.teste = !!e.teste; this.simulado = e.pagamento === 'simulado';
   },
 
   falha(x) { this.msg = frase(x); return String((x && x.codigo) || 'FALHA'); },

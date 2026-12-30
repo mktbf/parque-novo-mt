@@ -8,7 +8,7 @@ import {
 } from './store.js?v=20261228-3';
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
-import { B } from './banco.js?v=20261230-3';
+import { B } from './banco.js?v=20261230-4';
 
 // Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
 const DEMO = new URLSearchParams(location.search).has('exemplo');
@@ -155,7 +155,7 @@ class WakeSessaoTeste extends HTMLElement {
     if (!this.s) this.s = vazio();
     this.pintar(false);
     // Confere com o banco se este aparelho reserva de verdade. Se sim, pinta de novo já ligado.
-    if (!B.pronto) B.iniciar(TERMO_VERSAO).then(() => { if (this.isConnected && (B.real || B.aviso)) this.pintar(false); });
+    if (!B.pronto) B.iniciar(TERMO_VERSAO).then(() => { if (this.isConnected) this.pintar(false); });
   }
   espera(sim) { this.classList.toggle('ws-ocupado', sim); this.setAttribute('aria-busy', String(sim)); }
   faixaModo() {
@@ -228,6 +228,8 @@ class WakeSessaoTeste extends HTMLElement {
   }
 
   pintar(foco) {
+    // Fora do modo de exemplo (?exemplo), a reserva só anda com o sistema do parque respondendo
+    if (!DEMO && B.pronto && !B.real && this.s.tela !== 'cpf') { this.s.tela = 'cpf'; this.s.msg = ''; }
     if (this.s.tela === 'pronto' && !ler().reservas.some((r) => r.codigo === this.s.codigo && r.status !== 'cancelada')) Object.assign(this.s, sessaoNova(), { tela: 'sessao', msg: 'Sua reserva foi cancelada pela equipe. Escolha outro horário.' });
     const T = { cpf: this.tCpf, entrar: this.tEntrar, cadastro: this.tCadastro, sessao: this.tSessao, quem: this.tQuem, termo: this.tTermo, pagamento: this.tPagamento, asaas: this.tAsaas, pronto: this.tPronto };
     const ordem = ['cadastro', 'sessao', ...(this.pedeQuem ? ['quem'] : []), 'termo', 'pagamento'];
@@ -505,7 +507,7 @@ class WakeSessaoTeste extends HTMLElement {
     const zap = soDigitos((p || r).whatsapp || '').length === 11 ? `55${soDigitos((p || r).whatsapp)}` : '';
     const txt = `Wake Park, Lago 2D\nParque Novo Mato Grosso\nReserva ${r.codigo}\n${horas.map(quando).join('\n')}\n${gente.map((g) => g.nome).join(', ')}\nChegue 20 minutos antes, no Complexo Sunset, com documento com foto. Informe o número da reserva na chegada.`;
     return `
-      <div class="ws-f1"><p class="ws-ey">Pagamento confirmado</p>
+      <div class="ws-f1"><p class="ws-ey">${B.real && B.simulado ? 'Reserva confirmada' : 'Pagamento confirmado'}</p>
       <h2 class="ws-t1">Tá marcado, ${esc(um((p || r).nome))}</h2></div>
       <div class="ws-card">
         <div class="ws-qr">${qrSVG(linkCheckin(rs), `QR Code da reserva ${r.codigo}`)}<div><small>Número da reserva</small><strong class="ws-cod">${esc(r.codigo)}</strong><p class="ws-p">Mostre o QR Code ou diga o número na chegada.</p></div></div>
@@ -513,7 +515,7 @@ class WakeSessaoTeste extends HTMLElement {
           ${horas.map((x) => `<div><dt>${nomeTipo(x.tipo)}</dt><dd>${quando(x)}</dd></div>`).join('')}
           <div><dt>Pista</dt><dd>Lago 2D</dd></div>
           <div><dt>Quem anda</dt><dd>${gente.map((g) => `${esc(g.nome)}${g.resp_nome ? `<br><small>Responsável: ${esc(g.resp_nome)}</small>` : ''}`).join('<br>')}</dd></div>
-          <div><dt>Valor pago</dt><dd>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${esc(r.forma)})</dd></div>
+          <div><dt>${B.real && B.simulado ? 'Valor' : 'Valor pago'}</dt><dd>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${B.real && B.simulado ? 'sem cobrança por enquanto' : esc(r.forma)})</dd></div>
         </dl>
       </div>
       <div class="ws-f2"><h3>No dia</h3>
@@ -580,6 +582,7 @@ class WakeSessaoTeste extends HTMLElement {
       if (!cpfValido(s.cpf)) return this.erro({ cpf: 'CPF inválido. Confira os números.' });
       if (!B.pronto) { this.espera(true); await B.iniciar(TERMO_VERSAO); this.espera(false); }
       if (B.real) return this.entrarReal();
+      if (!DEMO) return this.erro({ cpf: B.aviso || 'As reservas online ainda não estão abertas.' });
       if (this.pessoa && this.pessoa.aceite_dados?.versao !== PRIV_VERSAO) { s.f = { ...vazio().f, ...this.pessoa, lgpd: false }; return this.ir('cadastro', { msg: 'Confira seus dados e aceite o uso dos dados para continuar.' }); }
       if (this.pessoa) return this.ir('sessao', sessaoNova());
       s.f = { ...vazio().f, cpf: soDigitos(s.cpf) };
@@ -750,7 +753,7 @@ function imprimirVoucher(rs) {
         ${horas.map((x) => `<tr><td>${nomeTipo(x.tipo)}</td><td><b>${quando(x)}</b></td></tr>`).join('')}
         <tr><td>Pista</td><td><b>Lago 2D</b></td></tr>
         <tr><td>Quem anda</td><td><b>${gente.map((g) => `${esc(g.nome)}${g.resp_nome ? ` (responsável: ${esc(g.resp_nome)})` : ''}`).join('<br>')}</b></td></tr>
-        <tr><td>Valor pago</td><td><b>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${esc(r.forma)})</b></td></tr>
+        <tr><td>${B.real && B.simulado ? 'Valor' : 'Valor pago'}</td><td><b>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${B.real && B.simulado ? 'sem cobrança por enquanto' : esc(r.forma)})</b></td></tr>
       </table></div>
     <h4>No dia</h4>
     <ul><li>Chegue 20 minutos antes, no Complexo Sunset.</li><li>Leve documento com foto e este comprovante.</li><li>O instrutor faz o check-in e entrega o termo impresso para assinar.${menor ? ' O responsável precisa ir junto para assinar pelo menor.' : ''}</li><li>A instrução é antes e não conta no seu tempo. São 20 minutos na água para cada pessoa.</li></ul>

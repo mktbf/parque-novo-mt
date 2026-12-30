@@ -183,7 +183,7 @@ class WakeInstrutor extends HTMLElement {
     on('[data-termo]', 'click', () => this.fazer(async () => {
       const x = await this.chama('wake_inst_termo', { p_id: r.id });
       if (!x.ok) return this.pintar(frase(x.erro), false, true);
-      const { termosHTML } = await import('./teste-sessao.js?v=20261230-18');
+      const { termosHTML } = await import('./teste-sessao.js?v=20261230-19');
       let el = document.getElementById('ws-print');
       if (!el) { el = document.createElement('div'); el.id = 'ws-print'; document.body.append(el); }
       el.innerHTML = termosHTML(x.fichas, r.data);
