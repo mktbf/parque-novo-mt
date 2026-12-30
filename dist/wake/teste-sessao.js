@@ -8,7 +8,7 @@ import {
 } from './store.js?v=20261228-3';
 import { LAGO2D_CSS, lago2D } from './lago2d.js?v=3';
 import { qrcode } from './qrcode.js?v=1';
-import { B } from './banco.js?v=20261230-4';
+import { B } from './banco.js?v=20261230-5';
 
 // Com ?exemplo no endereço entram reservas e botões de exemplo, guardados à parte (conferência interna).
 const DEMO = new URLSearchParams(location.search).has('exemplo');
@@ -150,12 +150,37 @@ const pessoas = (n) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
 const horasDe = (rs) => rs.filter((x, i) => rs.findIndex((y) => y.data === x.data && y.hora === x.hora) === i);
 const genteDe = (rs) => rs.filter((x, i) => rs.findIndex((y) => y.nome === x.nome) === i);
 
+// Reserva feita sem cobrança (pagamento ainda não ligado) ou paga de verdade pelo Asaas
+const semCobranca = (cod) => B.real && ((B.modos && B.modos[cod]) || (B.simulado ? 'simulado' : 'asaas')) === 'simulado';
+
 class WakeSessaoTeste extends HTMLElement {
   connectedCallback() {
     if (!this.s) this.s = vazio();
     this.pintar(false);
     // Confere com o banco se este aparelho reserva de verdade. Se sim, pinta de novo já ligado.
-    if (!B.pronto) B.iniciar(TERMO_VERSAO).then(() => { if (this.isConnected) this.pintar(false); });
+    // Volta da página de pagamento do Asaas: /reservawake#pago=WKXXXX
+    const volta = () => {
+      const mp = /^#pago=(WK[A-Z0-9]{4})$/.exec(location.hash);
+      if (!mp) return false;
+      this.voltou = mp[1]; history.replaceState(null, '', location.pathname + location.search); return true;
+    };
+    const segue = () => { if (!this.isConnected) return; if (this.voltou && B.real && B.conta) return this.voltaDoPagamento(); this.pintar(false); };
+    if (!this.ouveVolta) { this.ouveVolta = true; addEventListener('hashchange', () => { if (volta()) B.iniciar(TERMO_VERSAO).then(segue); }); }
+    if (volta() || !B.pronto) B.iniciar(TERMO_VERSAO).then(segue);
+  }
+  async voltaDoPagamento() {
+    const cod = this.voltou; this.voltou = '';
+    this.s.cpf = B.conta.cpf; this.espera(true);
+    let pago = false, semVaga = false;
+    for (let i = 0; i < 6 && !pago && !semVaga; i++) { // até uns 20 segundos: a confirmação do Pix pode levar um instante
+      const c = await B.conferir(cod); pago = !!c.pago; semVaga = !!c.sem_vaga;
+      if (c.erro === 'WAKE_SESSAO' || c.erro === 'WAKE_PEDIDO') break;
+      if (!pago && !semVaga && i < 5) await new Promise((r) => setTimeout(r, window.PNMT_WAKE_ESPERA || 3500));
+    }
+    try { await B.carregarConta(); await B.carregarAgenda(); } catch { /* segue: a mensagem abaixo orienta */ }
+    this.espera(false);
+    if (pago) return this.ir('pronto', { codigo: cod, pedido: '' });
+    this.ir('cpf', { msg: semVaga ? 'Recebemos seu pagamento, mas o horário já tinha sido ocupado. O valor será devolvido. Fale com a equipe do parque.' : 'Ainda não recebemos a confirmação do pagamento. Se você já pagou, entre com seu CPF daqui a pouco para ver a reserva.' });
   }
   espera(sim) { this.classList.toggle('ws-ocupado', sim); this.setAttribute('aria-busy', String(sim)); }
   faixaModo() {
@@ -186,7 +211,16 @@ class WakeSessaoTeste extends HTMLElement {
     const s = this.s, k = this.conta();
     this.espera(true);
     const r = await B.pedir({ n: s.n, eu: s.eu, imagem: s.eu && s.imagem, cupom: s.cupomOk ? s.cupom : '', outros: this.outros.map((g) => ({ ...g, nome: nomeBonito(g.nome), resp_nome: nomeBonito(g.resp_nome) })), itens: k.itens, total: k.total, termo: TERMO_VERSAO });
-    if (r.ok) { this.espera(false); return this.ir('asaas', { pedido: r.pedido.codigo }); }
+    if (r.ok) {
+      // Com o Asaas ligado, a pessoa vai para a página de pagamento do Asaas e volta para cá com a reserva confirmada
+      const g = await B.cobrar(r.pedido.codigo, s.forma);
+      if (g.ok && g.url) { location.href = g.url; return; }
+      this.espera(false);
+      if (g.ok && g.pago) return this.ir('pronto', { codigo: r.pedido.codigo, pedido: '' });
+      if (g.erro === 'PAGAMENTO_NAO_CONFIGURADO' && B.simulado) return this.ir('asaas', { pedido: r.pedido.codigo });
+      await B.desistir(r.pedido.codigo);
+      return this.ir('pagamento', { msg: g.erro === 'PAGAMENTO_VALOR' ? 'Este valor é baixo demais para pagar online. Fale com a equipe do parque.' : 'Não deu para abrir o pagamento agora. Tente de novo em instantes.' });
+    }
     if (r.erro === 'WAKE_ESGOTADO') {
       await B.carregarAgenda(); this.espera(false);
       const fora = (i) => r.itens.some((x) => x.data === i.data && x.hora === i.hora);
@@ -251,6 +285,7 @@ class WakeSessaoTeste extends HTMLElement {
       </section>
       <div class="wk-w wk-sobe"><form class="wk-cpf" data-form="cpf" novalidate>
         <h3>Garanta sua hora</h3>
+        ${this.s.msg ? `<p class="ws-aviso" role="status" style="flex-basis:100%;width:100%;grid-column:1/-1;margin:0 0 4px">${esc(this.s.msg)}</p>` : ''}
         ${this.campo('cpf', 'Seu CPF', this.s.cpf, 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"')}
         <button class="ws-b">Escolher horário</button>
         <button type="button" class="ws-link" data-ir="cadastro">Primeira vez? Faça o cadastro</button>
@@ -507,7 +542,7 @@ class WakeSessaoTeste extends HTMLElement {
     const zap = soDigitos((p || r).whatsapp || '').length === 11 ? `55${soDigitos((p || r).whatsapp)}` : '';
     const txt = `Wake Park, Lago 2D\nParque Novo Mato Grosso\nReserva ${r.codigo}\n${horas.map(quando).join('\n')}\n${gente.map((g) => g.nome).join(', ')}\nChegue 20 minutos antes, no Complexo Sunset, com documento com foto. Informe o número da reserva na chegada.`;
     return `
-      <div class="ws-f1"><p class="ws-ey">${B.real && B.simulado ? 'Reserva confirmada' : 'Pagamento confirmado'}</p>
+      <div class="ws-f1"><p class="ws-ey">${semCobranca(this.s.codigo) ? 'Reserva confirmada' : 'Pagamento confirmado'}</p>
       <h2 class="ws-t1">Tá marcado, ${esc(um((p || r).nome))}</h2></div>
       <div class="ws-card">
         <div class="ws-qr">${qrSVG(linkCheckin(rs), `QR Code da reserva ${r.codigo}`)}<div><small>Número da reserva</small><strong class="ws-cod">${esc(r.codigo)}</strong><p class="ws-p">Mostre o QR Code ou diga o número na chegada.</p></div></div>
@@ -515,7 +550,7 @@ class WakeSessaoTeste extends HTMLElement {
           ${horas.map((x) => `<div><dt>${nomeTipo(x.tipo)}</dt><dd>${quando(x)}</dd></div>`).join('')}
           <div><dt>Pista</dt><dd>Lago 2D</dd></div>
           <div><dt>Quem anda</dt><dd>${gente.map((g) => `${esc(g.nome)}${g.resp_nome ? `<br><small>Responsável: ${esc(g.resp_nome)}</small>` : ''}`).join('<br>')}</dd></div>
-          <div><dt>${B.real && B.simulado ? 'Valor' : 'Valor pago'}</dt><dd>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${B.real && B.simulado ? 'sem cobrança por enquanto' : esc(r.forma)})</dd></div>
+          <div><dt>${semCobranca(this.s.codigo) ? 'Valor' : 'Valor pago'}</dt><dd>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${semCobranca(this.s.codigo) ? 'sem cobrança por enquanto' : esc(r.forma)})</dd></div>
         </dl>
       </div>
       <div class="ws-f2"><h3>No dia</h3>
@@ -753,7 +788,7 @@ function imprimirVoucher(rs) {
         ${horas.map((x) => `<tr><td>${nomeTipo(x.tipo)}</td><td><b>${quando(x)}</b></td></tr>`).join('')}
         <tr><td>Pista</td><td><b>Lago 2D</b></td></tr>
         <tr><td>Quem anda</td><td><b>${gente.map((g) => `${esc(g.nome)}${g.resp_nome ? ` (responsável: ${esc(g.resp_nome)})` : ''}`).join('<br>')}</b></td></tr>
-        <tr><td>${B.real && B.simulado ? 'Valor' : 'Valor pago'}</td><td><b>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${B.real && B.simulado ? 'sem cobrança por enquanto' : esc(r.forma)})</b></td></tr>
+        <tr><td>${semCobranca(r.codigo) ? 'Valor' : 'Valor pago'}</td><td><b>${formatarBRL(rs.reduce((t, x) => t + x.valor, 0))} (${semCobranca(r.codigo) ? 'sem cobrança por enquanto' : esc(r.forma)})</b></td></tr>
       </table></div>
     <h4>No dia</h4>
     <ul><li>Chegue 20 minutos antes, no Complexo Sunset.</li><li>Leve documento com foto e este comprovante.</li><li>O instrutor faz o check-in e entrega o termo impresso para assinar.${menor ? ' O responsável precisa ir junto para assinar pelo menor.' : ''}</li><li>A instrução é antes e não conta no seu tempo. São 20 minutos na água para cada pessoa.</li></ul>

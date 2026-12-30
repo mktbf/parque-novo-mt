@@ -100,6 +100,8 @@ export const B = {
       resp_nome: c.resp_nome || '', resp_cpf: '', resp_parentesco: c.resp_parentesco || '', tem_resp: !!c.resp_nome,
       aceite_dados: { versao: c.privacidade_versao || '' }, promo: !!(m && m.marketing) };
     this.espelho.pessoas = { [k.cpf]: p };
+    // Como cada pedido foi pago: 'asaas' (cobrado de verdade) ou 'simulado' (sem cobrança)
+    this.modos = Object.fromEntries((c.pedidos || []).map((d) => [d.codigo, d.pagamento]));
     const antes = this.meus;
     this.meus = (c.pedidos || []).flatMap((d) => this.linhas(d, p, antes));
     this.montar();
@@ -153,6 +155,16 @@ export const B = {
       if (r.ok) return { ok: true, pedido: r.pedido };
       return { ok: false, erro: r.erro, itens: (r.itens || []).map((x) => ({ data: x.data, hora: parseInt(x.hora, 10) })), msg: frase(r.erro) };
     } catch (x) { const erro = this.falha(x); return { ok: false, erro, itens: [], msg: this.msg }; }
+  },
+  // Cobrança de verdade, pelo Asaas. Sem as chaves no servidor, volta PAGAMENTO_NAO_CONFIGURADO e o site segue sem cobrar.
+  cobrar(codigo, forma) { return this.api({ token: this.token, codigo, forma }); },
+  conferir(codigo) { return this.api({ token: this.token, codigo, conferir: true }); },
+  async api(corpo) {
+    try {
+      const r = await fetch(`${window.PNMT_WAKE_API || ''}/api/wake-pagar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      const j = await r.json().catch(() => null);
+      return j || { ok: false, erro: r.status === 404 ? 'PAGAMENTO_NAO_CONFIGURADO' : 'PAGAMENTO_FALHOU' };
+    } catch { return { ok: false, erro: 'PAGAMENTO_FALHOU' }; }
   },
   async pagar(codigo, forma, gente) {
     try {
