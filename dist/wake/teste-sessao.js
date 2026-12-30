@@ -159,7 +159,6 @@ class WakeSessaoTeste extends HTMLElement {
   }
   espera(sim) { this.classList.toggle('ws-ocupado', sim); this.setAttribute('aria-busy', String(sim)); }
   faixaModo() {
-    if (B.real && B.teste) return '<p class="ws-modo"><span><strong>Teste valendo.</strong> A reserva fica gravada no sistema do parque. O pagamento é simulado e nada é cobrado.</span><button type="button" data-sair-teste>Sair do teste</button></p>';
     return B.aviso ? `<p class="ws-modo av"><span>${esc(B.aviso)}</span></p>` : '';
   }
   // Entra com o CPF: se este aparelho já entrou, segue; senão, confirma nascimento e celular
