@@ -340,7 +340,8 @@ class WakeSessaoTeste extends HTMLElement {
         ${s.erros.li ? `<span class="ws-e" role="alert">${esc(s.erros.li)}</span>` : ''}
         <label class="ws-ck"><input type="checkbox" name="dados"${s.dados ? ' checked' : ''}${s.erros.dados ? ' aria-invalid="true"' : ''}><span><strong>Aceito o uso dos dados.</strong> ${TXT_DADOS}${grupo ? ' Informei os dados das outras pessoas com a autorização delas.' : ''}</span></label>
         ${s.erros.dados ? `<span class="ws-e" role="alert">${esc(s.erros.dados)}</span>` : ''}
-        <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}><span><strong>Autorizo o uso da ${menor ? 'imagem do menor' : 'minha imagem'}.</strong> Fotos e vídeos feitos no parque podem entrar em conteúdo institucional e de divulgação do Parque Novo Mato Grosso. Opcional.${grupo ? ' Vale para você. As outras pessoas marcam no termo impresso.' : ''}</span></label>
+        <label class="ws-ck"><input type="checkbox" name="imagem"${s.imagem ? ' checked' : ''}${s.erros.imagem ? ' aria-invalid="true"' : ''}><span><strong>Autorizo o uso da ${menor ? 'imagem do menor' : 'minha imagem'}.</strong> Fotos e vídeos feitos no parque podem ser usados nas redes sociais e em materiais institucionais e de divulgação do Parque Novo Mato Grosso.${grupo ? ' Cada pessoa do grupo autoriza ao assinar o termo impresso.' : ''}</span></label>
+        ${s.erros.imagem ? `<span class="ws-e" role="alert">${esc(s.erros.imagem)}</span>` : ''}
         </fieldset>
         <details><summary>Como usamos seus dados</summary><div>${esc(AVISO_PRIVACIDADE)}</div></details>
         <div class="ws-assina"><strong>A assinatura é na chegada</strong><p>O aceite aqui vale como "li e aceito". ${menor ? `${esc(gente[0].resp_nome)} assina o termo impresso no check-in, antes de ${esc(um(gente[0].nome))} entrar na água. O termo já vem com os dados dos dois.` : grupo ? `No check-in, cada pessoa recebe o termo impresso com o nome e os dados dela. Cada adulto assina o seu.${temMenor ? ' Pelos menores, assina o responsável.' : ''}` : 'No check-in, você recebe o termo impresso com seu nome e seus dados e assina antes de entrar na água.'}</p></div>
@@ -430,7 +431,7 @@ class WakeSessaoTeste extends HTMLElement {
     const c = codigo(db);
     let q = 0;
     // Uma linha por pessoa em cada hora. Na hora exclusiva o valor fica na primeira pessoa.
-    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: g.eu || gente.length === 1 ? s.imagem : null })));
+    k.itens.forEach((i) => gente.forEach((g, j) => db.reservas.push({ id: `${c}-${++q}`, codigo: c, cpf, nome: g.nome, por: g.eu ? '' : p.nome, doc: g.doc, nascimento: g.nascimento, resp_nome: g.resp_nome, resp_cpf: g.resp_cpf, resp_par: g.resp_par, aceite_por: p.nome, whatsapp: p.whatsapp, data: i.data, hora: i.hora, tipo: i.tipo, valor: i.tipo === 'solo' ? (j ? 0 : i.valor) : Math.round(i.valor / gente.length), cupom: s.cupomOk ? s.cupom : '', status: 'paga', forma: { pix: 'Pix', cartao: 'Cartão' }[s.forma], termo_em: s.termo_em, termo_versao: TERMO_VERSAO, dados: s.dados, imagem: s.imagem })));
     gravar(db);
     this.ir('pronto', { codigo: c });
   }
@@ -522,6 +523,7 @@ class WakeSessaoTeste extends HTMLElement {
       const er = {};
       if (!s.li) er.li = 'Marque que você leu e aceita o regulamento.';
       if (!s.dados) er.dados = 'Marque o aceite do uso dos dados.';
+      if (!s.imagem) er.imagem = 'Marque a autorização de uso de imagem.';
       if (Object.keys(er).length) return this.erro(er);
       this.ir('pagamento', { termo_em: new Date().toISOString(), forma: 'pix' });
     });
@@ -538,7 +540,6 @@ if (!customElements.get('wake-sessao-teste')) customElements.define('wake-sessao
 export function termosHTML(rs, dia = '') {
   const chaves = [...new Set(rs.map((r) => `${r.codigo}|${r.nome}`))];
   const linha = (rot, val, largo) => `<div${largo ? ' class="l"' : ''}><small>${rot}</small><b>${val ? esc(val) : '&nbsp;'}</b></div>`;
-  const marca = (on) => `<i>${on ? 'X' : '&nbsp;'}</i>`;
   return chaves.map((k) => {
     const meus = rs.filter((r) => `${r.codigo}|${r.nome}` === k).sort((a, b) => a.data.localeCompare(b.data) || a.hora - b.hora), r = meus[0];
     const idade = idadeEm(r.nascimento, r.data), menor = !!r.resp_nome, quem = menor ? r.resp_nome : r.nome;
@@ -559,8 +560,7 @@ export function termosHTML(rs, dia = '') {
       <h2>Dados pessoais</h2>
       <p>${TXT_DADOS} Aceito esse uso.</p>
       <h2>Direito de imagem</h2>
-      <p>Uso da imagem ${menor ? 'do menor' : 'de quem vai andar'}, em fotos e vídeos feitos no parque, em conteúdo institucional e de divulgação do Parque Novo Mato Grosso.</p>
-      <p class="tp-ck">${marca(r.imagem === true)} Autorizo. ${marca(r.imagem === false)} Não autorizo.</p>
+      <p>Ao assinar este termo, autorizo o Parque Novo Mato Grosso a usar a imagem ${menor ? 'do menor' : 'de quem vai andar'}, em fotos e vídeos feitos no parque, nas redes sociais e em materiais institucionais e de divulgação.</p>
       ${r.termo_em ? `<p class="tp-on">Aceite no site: ${esc(r.aceite_por || r.nome)}, em ${new Date(r.termo_em).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba' })} às ${horaDe(r.termo_em)}. Versão ${esc(r.termo_versao || TERMO_VERSAO)}.</p>` : ''}
       <footer>
         <div class="tp-as"><span></span><small>Assinatura ${menor ? 'do responsável legal' : 'de quem vai andar'}: ${esc(quem)}</small></div>
@@ -597,7 +597,7 @@ class WakeEquipeTeste extends HTMLElement {
         const x = situacao(db, this.dia, h);
         const est = x.bloqueado ? 'Bloqueado' : x.exclusiva ? 'Hora exclusiva' : x.encerrado ? 'Encerrado' : x.livres === 0 ? 'Lotado' : `${x.livres} de ${c.vagas} vagas livres`;
         return `<section><header><strong>${faixa(h)}</strong><span>${est}</span>${x.rs.length ? '' : `<button type="button" class="ws-mini" data-bloq="${h}">${x.bloqueado ? 'Desbloquear' : 'Bloquear'}</button>`}</header>
-          ${x.rs.map((r) => `<article><div><strong>${esc(r.nome)}</strong> <span class="ws-st">Pago</span> <span class="ws-st ck-${r.ck || 'nao'}">${ETAPAS[r.ck || '']}</span><br><small>${esc(r.codigo)} · ${r.valor || r.tipo !== 'solo' ? formatarBRL(r.valor) : 'Mesma hora exclusiva'} · ${esc(r.forma)}${r.cupom ? ` · Cupom ${esc(r.cupom)}` : ''}${r.por ? ` · Reserva de ${esc(r.por)}` : r.cpf ? ` · CPF ${esc(mascararCPF(r.cpf))}` : ''}</small><br><small>${r.ck === 'chegou' ? `Termo assinado na chegada${r.resp_nome ? ` por ${esc(r.resp_nome)}` : ''}` : 'Termo impresso: assina na chegada'} · Imagem: ${r.imagem == null ? 'marca no termo' : r.imagem ? 'autorizada' : 'não autorizada'}</small></div>
+          ${x.rs.map((r) => `<article><div><strong>${esc(r.nome)}</strong> <span class="ws-st">Pago</span> <span class="ws-st ck-${r.ck || 'nao'}">${ETAPAS[r.ck || '']}</span><br><small>${esc(r.codigo)} · ${r.valor || r.tipo !== 'solo' ? formatarBRL(r.valor) : 'Mesma hora exclusiva'} · ${esc(r.forma)}${r.cupom ? ` · Cupom ${esc(r.cupom)}` : ''}${r.por ? ` · Reserva de ${esc(r.por)}` : r.cpf ? ` · CPF ${esc(mascararCPF(r.cpf))}` : ''}</small><br><small>${r.ck === 'chegou' ? `Termo assinado na chegada${r.resp_nome ? ` por ${esc(r.resp_nome)}` : ''}` : 'Termo impresso: assina na chegada'}</small></div>
             <div class="ws-acoes">${r.cpf ? `<button type="button" class="ws-mini" data-imp="${esc(r.id)}">Imprimir termo</button>` : ''}<button type="button" class="ws-mini" data-canc="${esc(r.id)}">Cancelar</button></div></article>`).join('')}</section>`;
       }).join('')}</div>
       <form class="ws-card" novalidate><h3>Valores e cupom</h3>
