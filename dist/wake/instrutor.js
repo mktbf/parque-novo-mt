@@ -128,6 +128,7 @@ class WakeInstrutor extends HTMLElement {
       ${this.grupo.length > 1 ? `<div class="ws-chips">${this.grupo.map((y) => `<button type="button" class="ws-mini${y.id === r.id ? ' ok' : ''}" data-ficha="${esc(y.id)}" aria-pressed="${y.id === r.id}">${nomeDia(y.data).dia} ${nomeDia(y.data).mes}, ${hora(y.hora)}</button>`).join('')}</div>` : ''}
       <p class="ws-quando">${quando(r, d.duracaoMin)}</p>
       <div class="ws-chips"><span class="ws-st${st[1]}">${st[0]}</span>${r.menor ? '<span class="ws-st ck-chegou">Menor de idade</span>' : ''}</div>
+      ${r.situacao === 'confirmada' ? '<p class="ws-p"><button type="button" class="ws-mini" data-termo>Imprimir o termo</button></p>' : ''}
       ${r.situacao !== 'confirmada' ? `<p class="ws-aviso err">${r.situacao === 'cancelada' ? 'Reserva cancelada.' : 'Reserva sem pagamento.'} Não libere a entrada.</p>`
       : r.chegou_em ? `<p class="ws-feito">Check-in feito às ${horaDe(r.chegou_em)}</p><button type="button" class="ws-link" data-desfaz>Desfazer check-in</button>`
       : outroDia && !r.teste ? `<p class="ws-aviso err">Esta sessão é de ${x.longo.toLowerCase()}, ${x.dia} ${x.mes}. O check-in só abre no dia.</p>`
@@ -178,6 +179,17 @@ class WakeInstrutor extends HTMLElement {
         rever(`Check-in feito: ${r.nome}.`);
       });
     });
+    // Termo impresso para assinar na chegada, já com os dados de quem vai andar
+    on('[data-termo]', 'click', () => this.fazer(async () => {
+      const x = await this.chama('wake_inst_termo', { p_id: r.id });
+      if (!x.ok) return this.pintar(frase(x.erro), false, true);
+      const { termosHTML } = await import('./teste-sessao.js?v=20261230-18');
+      let el = document.getElementById('ws-print');
+      if (!el) { el = document.createElement('div'); el.id = 'ws-print'; document.body.append(el); }
+      el.innerHTML = termosHTML(x.fichas, r.data);
+      await Promise.all([...el.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
+      window.print();
+    }));
     on('[data-desfaz]', 'click', () => this.fazer(async () => {
       const x = await this.chama('wake_inst_desfazer', { p_id: r.id });
       if (!x.ok) return this.pintar(frase(x.erro), false, true);
