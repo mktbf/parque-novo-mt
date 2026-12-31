@@ -4,6 +4,9 @@ import { origemOk, dentroDoLimite, MUITOS } from './_guarda.js';
 // Recebe os formularios do site (contato, evento, visita, imprensa, newsletter)
 // e envia cada um por e-mail para a caixa do parque, pela mesma conta Gmail usada no Trabalhe Conosco.
 const DESTINO = process.env.FORM_DESTINO || 'comunicacao@parquenovomt.com';
+// Pedido de evento vai para a comunicacao e tambem para o comercial (31/12/2026).
+const COMERCIAL = process.env.FORM_COMERCIAL || 'comercial@parquenovomt.com';
+const destinoPara = (kind) => (kind === 'evento' ? [...new Set([DESTINO, COMERCIAL])].join(', ') : DESTINO);
 const TITULOS = {
   contato: 'Contato pelo site',
   evento: 'Pedido de evento pelo site',
@@ -39,7 +42,7 @@ export default async function handler(req, res) {
     const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
     await transporter.sendMail({
       from: `"Site Parque Novo MT" <${user}>`,
-      to: DESTINO,
+      to: destinoPara(kind),
       replyTo: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
       subject: `${titulo}: ${nome}`,
       html,
