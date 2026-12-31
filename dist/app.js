@@ -1253,14 +1253,14 @@ async function updateAgenda() {
         'Contato',
         T('contato.foto')
       ) +
-      `<section class="wrap" style="padding-bottom:0"><span class="kicker">COMO PODEMOS AJUDAR?</span><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px"><button class="button" type="button" onclick="var f=document.querySelector('.service-form');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-170,behavior:'smooth'})">Quero realizar um evento</button><a class="button secondary" href="#imprensa">Sou da imprensa</a><a class="button secondary" href="#outros-assuntos">Outros assuntos</a></div></section><section class="wrap service-layout"><div class="service-copy"><span class="kicker">QUERO REALIZAR MEU EVENTO</span><h2>Shows, feiras,<br>competições e<br>grandes encontros.</h2><p>Conte o que você quer fazer. A nossa equipe retorna com a melhor estrutura para o seu formato, do espaço à operação.</p><p>Se preferir, escreva para <a href="mailto:comercial@parquenovomt.com" style="font-weight:600;text-decoration:underline">comercial@parquenovomt.com</a>.</p></div>${eventForm()}<div class="service-map">${eventMapCard()}</div></section><section class="wrap" style="padding-top:0"><h2>Outros caminhos.</h2><div class="contact-paths"><a href="#visitar"><h3>Quero visitar o parque.</h3><p>Visitas guiadas para grupos escolares, de turismo e corporativos.</p><span>Ir para visitas ↗</span></a><a href="#imprensa"><h3>Pauta e entrevista.</h3><p>Solicitações da imprensa e acesso ao material oficial.</p><span>Ir para imprensa ↗</span></a><a href="#outros-assuntos"><h3>Vamos conversar.</h3><p>Fornecedores, propostas comerciais, parcerias e assuntos institucionais.</p><span>Outros assuntos ↗</span></a></div></section>`
+      `<section class="wrap" style="padding-bottom:0"><span class="kicker">COMO PODEMOS AJUDAR?</span><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px"><button class="button" type="button" onclick="var f=document.querySelector('.service-form');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-170,behavior:'smooth'})">Quero realizar um evento</button><a class="button secondary" href="#imprensa">Sou da imprensa</a><a class="button secondary" href="#outros-assuntos">Fale conosco</a></div></section><section class="wrap service-layout"><div class="service-copy"><span class="kicker">QUERO REALIZAR MEU EVENTO</span><h2>Shows, feiras,<br>competições e<br>grandes encontros.</h2><p>Conte o que você quer fazer. A nossa equipe retorna com a melhor estrutura para o seu formato, do espaço à operação.</p><p>Se preferir, escreva para <a href="mailto:comercial@parquenovomt.com" style="font-weight:600;text-decoration:underline">comercial@parquenovomt.com</a>.</p></div>${eventForm()}<div class="service-map">${eventMapCard()}</div></section><section class="wrap" style="padding-top:0"><h2>Outros caminhos.</h2><div class="contact-paths"><a href="#visitar"><h3>Quero visitar o parque.</h3><p>Visitas guiadas para grupos escolares, de turismo e corporativos.</p><span>Ir para visitas ↗</span></a><a href="#imprensa"><h3>Pauta e entrevista.</h3><p>Solicitações da imprensa e acesso ao material oficial.</p><span>Ir para imprensa ↗</span></a><a href="#outros-assuntos"><h3>Vamos conversar.</h3><p>Dúvidas, fornecedores, parcerias e assuntos institucionais.</p><span>Fale conosco ↗</span></a></div></section>`
     );
   }
 
   function otherContact() {
     return (
-      intro('Vamos conversar.', 'Fornecedores, parcerias e institucional.', 'Outros assuntos') +
-      `<section class="wrap service-layout"><div class="service-copy"><h2>Novas conexões<br>começam aqui.</h2><p>Propostas comerciais, parcerias e assuntos institucionais também chegam por este canal.</p>${external(config.instagram, 'Acompanhe o parque')}</div><div class="service-form"><h3>Como podemos ajudar?</h3><form data-form="contato">${field('nome', 'Nome')}${field('empresa', 'Empresa ou instituição', 'text', null, false)}${field('telefone', 'Telefone', 'tel')}${field('email', 'E-mail', 'email')}${field('assunto', 'Assunto', 'text', ['Fornecedor', 'Parceria', 'Institucional', 'Outro'])}<div class="full">${field('mensagem', 'Mensagem', 'textarea')}</div>${formEnd('contato', 'Enviar solicitação')}</form></div></section>`
+      intro('Vamos conversar.', 'Dúvidas, fornecedores, parcerias e institucional.', 'Fale conosco') +
+      `<section class="wrap service-layout"><div class="service-copy"><h2>Novas conexões<br>começam aqui.</h2><p>Dúvidas, fornecedores, parcerias e assuntos institucionais chegam por este canal.</p><p>Quer realizar um evento? <a href="#contato?tipo=evento" style="font-weight:600;text-decoration:underline">Fale com o nosso comercial</a>.</p>${external(config.instagram, 'Acompanhe o parque')}</div><div class="service-form"><h3>Como podemos ajudar?</h3><form data-form="contato">${field('nome', 'Nome')}${field('empresa', 'Empresa ou instituição', 'text', null, false)}${field('telefone', 'Telefone', 'tel')}${field('email', 'E-mail', 'email')}${field('assunto', 'Assunto', 'text', ['Dúvida', 'Fornecedor', 'Parceria', 'Institucional', 'Outro'])}<div class="full">${field('mensagem', 'Mensagem', 'textarea')}</div>${formEnd('contato', 'Enviar solicitação')}</form></div></section>`
     );
   }
 
@@ -1846,7 +1846,7 @@ function credits() {
       'trabalhe-conosco': 'Trabalhe Conosco',
       'contato': 'Contato',
       'evento': 'Realize seu evento',
-      'outros-assuntos': 'Outros assuntos',
+      'outros-assuntos': 'Fale conosco',
       'creditos': 'Créditos',
       'privacidade': 'Política de Privacidade',
     };
@@ -2159,7 +2159,7 @@ function credits() {
       ...(VISITAS_ATIVAS ? [['Quero visitar', 'visitar', 'visitas turismo escolas grupos agendamento']] : []),
       ['Contato e eventos', 'contato', 'shows eventos realização orçamento'],
       ['Trabalhe Conosco', 'trabalhe-conosco', 'vagas empregos carreiras currículo oportunidades banco talentos processo seletivo'],
-      ['Outros assuntos', 'outros-assuntos', 'comercial fornecedores parcerias'],
+      ['Fale conosco', 'outros-assuntos', 'fale conosco duvidas fornecedores parcerias institucional outros assuntos'],
     ].map(([name, id, extra]) => ({ name, id, category: 'Página', searchContent: extra }));
 
     const spaceItems = data.spaces.map((s) => ({
