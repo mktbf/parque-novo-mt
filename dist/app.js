@@ -857,6 +857,25 @@ async function updateAgenda() {
     return introHtml + newsHtml + galleryHtml + videosHtml + footerHtml;
   }
   
+  // Corpo da matéria (31/12/2026): texto, foto no meio do texto, assinatura e fotos do fim.
+  // n.fotos = [{ src, legenda }]: a 1ª entra depois do 2º parágrafo, as outras vão para o fim.
+  function newsCorpo(n) {
+    const pars = (Array.isArray(n.fullText) && n.fullText.length ? n.fullText : [n.description]).filter(Boolean);
+    const fotos = (Array.isArray(n.fotos) ? n.fotos : []).filter((f) => f && f.src);
+    const grupo = 'noticia-' + n.id;
+    const botao = (f, i) => `<button type="button" class="lb-trigger" data-lb="${esc(grupo)}" data-lb-src="${esc(asset(f.src))}" data-lb-title="${esc(n.title || 'Imagem')}" data-lb-caption="${esc(f.legenda || '')}" aria-label="Ampliar foto ${i + 1}"><img src="${esc(asset(f.src))}" alt="${esc(f.legenda || n.title || 'Foto')}" loading="lazy"></button>`;
+    const figura = (f, i) => `<figure class="news-figure">${botao(f, i)}${f.legenda ? `<figcaption>${esc(f.legenda)}</figcaption>` : ''}</figure>`;
+    const depoisDe = Math.min(1, pars.length - 1);
+    let html = pars.map((p, i) => `<p>${esc(p)}</p>` + (fotos.length && i === depoisDe ? figura(fotos[0], 0) : '')).join('');
+    if (!pars.length && fotos.length) html += figura(fotos[0], 0);
+    const a = n.assinatura || {};
+    if (a.nome || a.cargo) html += `<div class="news-assinatura">${a.nome ? `<strong>${esc(a.nome)}</strong>` : ''}${a.cargo ? `<span>${esc(a.cargo)}</span>` : ''}</div>`;
+    const resto = fotos.slice(1);
+    if (resto.length === 1) html += `<div class="news-fotos"><span class="kicker">Foto da matéria</span>${figura(resto[0], 1)}</div>`;
+    else if (resto.length > 1) html += `<div class="news-fotos"><span class="kicker">Fotos da matéria</span><div class="news-fotos-grid">${resto.map((f, i) => botao(f, i + 1)).join('')}</div></div>`;
+    return html;
+  }
+
   function newsArticle(id) {
     const n = data.news?.find(x => x.id === id);
     if (!n) return notFound();
@@ -876,7 +895,7 @@ async function updateAgenda() {
     return (
       hero +
       `<section class="wrap detail-layout">
-        <article class="prose">${n.fullText ? n.fullText.map(p => `<p>${esc(p)}</p>`).join('') : `<p>${esc(n.description)}</p>`}</article>
+        <article class="prose news-prose">${newsCorpo(n)}</article>
         <aside class="detail-aside">
           <span class="kicker">ASSESSORIA DE IMPRENSA</span>
           <h3>Fale com a equipe.</h3>

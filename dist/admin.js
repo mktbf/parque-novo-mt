@@ -824,6 +824,42 @@
     return id;
   }
 
+  // Fotos extras da matéria: a 1ª entra no meio do texto, as outras no fim.
+  let newsFotos = [];
+  function renderNewsFotos() {
+    const el = document.getElementById('news-fotos-lista');
+    if (!el) return;
+    el.innerHTML = newsFotos.map((f, i) => `
+      <div class="news-foto-item" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <img src="${esc(resolveImgUrl(f.src))}" alt="" style="width:84px;height:60px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#e9eef2;">
+        <div style="flex:1 1 auto;min-width:0;">
+          <small style="display:block;margin-bottom:4px;color:#6B6B6B;">${i === 0 ? 'No meio do texto' : 'No fim da matéria'}</small>
+          <input type="text" data-foto-legenda="${i}" value="${esc(f.legenda || '')}" placeholder="Legenda (opcional). Ex: Público na Arena Show. Foto: Divulgação" style="width:100%;">
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-foto-subir="${i}" title="Subir"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-foto-descer="${i}" title="Descer"${i === newsFotos.length - 1 ? ' disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-foto-tirar="${i}" title="Tirar esta foto">✕</button>
+      </div>`).join('');
+  }
+  function moverNewsFoto(de, para) {
+    if (de < 0 || de >= newsFotos.length || para < 0 || para >= newsFotos.length) return;
+    const [x] = newsFotos.splice(de, 1);
+    newsFotos.splice(para, 0, x);
+    renderNewsFotos();
+  }
+  function tirarNewsFoto(i) {
+    if (i < 0 || i >= newsFotos.length) return;
+    newsFotos.splice(i, 1);
+    renderNewsFotos();
+  }
+  function legendaNewsFoto(i, texto) {
+    if (newsFotos[i]) newsFotos[i].legenda = texto;
+  }
+  function adicionarNewsFoto(url) {
+    newsFotos.push({ src: url, legenda: '' });
+    renderNewsFotos();
+  }
+
   function openNewsModal(newsIdx = null) {
     const data = adminStore.getData();
     const form = document.getElementById('form-news');
@@ -844,11 +880,16 @@
       document.getElementById('news-desc').value = n.description || '';
       document.getElementById('news-foto').value = n.image || '';
       document.getElementById('news-full').value = Array.isArray(n.fullText) ? n.fullText.join('\n\n') : '';
+      newsFotos = Array.isArray(n.fotos) ? n.fotos.filter((f) => f && f.src).map((f) => ({ src: f.src, legenda: f.legenda || '' })) : [];
+      document.getElementById('news-ass-nome').value = (n.assinatura && n.assinatura.nome) || '';
+      document.getElementById('news-ass-cargo').value = (n.assinatura && n.assinatura.cargo) || '';
     } else {
       titleEl.textContent = 'Cadastrar Nova Notícia';
       origIdEl.value = '';
+      newsFotos = [];
     }
     updateMediaPreview('news-foto-preview', document.getElementById('news-foto').value);
+    renderNewsFotos();
     modalNews.showModal();
   }
 
@@ -877,6 +918,13 @@
     };
     if (paragrafos.length) newsObj.fullText = paragrafos;
     else delete newsObj.fullText;
+    const fotos = newsFotos.filter((f) => f && f.src).map((f) => ({ src: f.src, legenda: (f.legenda || '').trim() }));
+    if (fotos.length) newsObj.fotos = fotos;
+    else delete newsObj.fotos;
+    const assNome = document.getElementById('news-ass-nome').value.trim();
+    const assCargo = document.getElementById('news-ass-cargo').value.trim();
+    if (assNome || assCargo) newsObj.assinatura = { nome: assNome, cargo: assCargo };
+    else delete newsObj.assinatura;
     if (!newsObj.id) newsObj.id = gerarIdNoticia(titulo, data.news);
 
     if (anterior) {
@@ -1496,7 +1544,34 @@
     const ligarUpload = ligarUploadCampo;
     ligarUpload('pagina-capa-file', 'pagina-capa-foto', 'pagina-capa-preview', 'Foto de capa carregada!');
     ligarUpload('event-foto-file', 'event-foto', 'event-foto-preview', 'Foto do evento carregada!');
-    ligarUpload('news-foto-file', 'news-foto', 'news-foto-preview', 'Foto da matéria carregada!');
+    ligarUpload('news-foto-file', 'news-foto', 'news-foto-preview', 'Foto de capa carregada!');
+    document.getElementById('news-fotos-file')?.addEventListener('change', async (ev) => {
+      const arquivos = [...(ev.target.files || [])];
+      if (!arquivos.length) return;
+      try {
+        showToast(arquivos.length > 1 ? 'Enviando as fotos...' : 'Enviando a foto...');
+        for (const file of arquivos) {
+          const url = await adminStore.uploadMedia(file);
+          adicionarNewsFoto(url);
+        }
+        showToast(arquivos.length > 1 ? 'Fotos carregadas!' : 'Foto carregada!');
+      } catch (err) {
+        showToast('Erro ao carregar a foto: ' + err.message, 'error');
+      }
+      ev.target.value = '';
+    });
+    const listaNewsFotos = document.getElementById('news-fotos-lista');
+    listaNewsFotos?.addEventListener('input', (ev) => {
+      const i = ev.target.dataset ? ev.target.dataset.fotoLegenda : undefined;
+      if (i !== undefined) legendaNewsFoto(Number(i), ev.target.value);
+    });
+    listaNewsFotos?.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.fotoSubir !== undefined) moverNewsFoto(Number(b.dataset.fotoSubir), Number(b.dataset.fotoSubir) - 1);
+      else if (b.dataset.fotoDescer !== undefined) moverNewsFoto(Number(b.dataset.fotoDescer), Number(b.dataset.fotoDescer) + 1);
+      else if (b.dataset.fotoTirar !== undefined) tirarNewsFoto(Number(b.dataset.fotoTirar));
+    });
     ligarUpload('card-file', 'card-image', 'card-preview', 'Foto do card carregada!');
     document.getElementById('form-job')?.addEventListener('submit', handleJobSubmit);
     document.getElementById('job-image')?.addEventListener('input', (ev) => updateMediaPreview('job-preview-box', ev.target.value));
