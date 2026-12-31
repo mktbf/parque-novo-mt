@@ -927,13 +927,32 @@
               <input type="text" id="news-source" required placeholder="Ex: Band, G1, Primeira Página">
             </div>
             <div class="form-group col-6">
-              <label for="news-url">Link da Matéria *</label>
-              <input type="url" id="news-url" required placeholder="https://...">
+              <label for="news-url">Link da matéria original <small>(opcional)</small></label>
+              <input type="url" id="news-url" placeholder="https://...">
             </div>
           </div>
           <div class="form-group">
             <label for="news-desc">Resumo / Descrição *</label>
             <textarea id="news-desc" rows="3" required placeholder="Breve resumo da matéria..."></textarea>
+            <p class="form-help">Aparece no card da página Imprensa.</p>
+          </div>
+          <div class="form-group">
+            <label>Foto da matéria <small>(opcional; sem foto, usa uma vista aérea do parque)</small></label>
+            <div class="media-upload-widget">
+              <div class="media-preview" id="news-foto-preview"></div>
+              <div class="media-actions">
+                <label class="btn btn-secondary btn-sm file-upload-btn">
+                  <span>📁 Selecionar Imagem</span>
+                  <input type="file" accept="image/*" id="news-foto-file">
+                </label>
+                <input type="text" id="news-foto" class="url-input" placeholder="URL da foto">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="news-full">Texto completo <small>(opcional)</small></label>
+            <textarea id="news-full" rows="10" placeholder="Cole aqui o texto da matéria. Dê Enter para separar os parágrafos."></textarea>
+            <p class="form-help">É o que aparece em "Ler matéria completa". Se ficar vazio, a página mostra só o resumo.</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
@@ -1016,7 +1035,7 @@
     <script charset="utf-8" src="supabase.js?v=auth-20261123-1"></script>
     <script charset="utf-8" src="espacos/dados.js?v=fotos-20261123-1"></script>
     <script charset="utf-8" src="admin-data.js?v=painel-20261123-4"></script>
-    <script charset="utf-8" src="admin.js?v=refino-20261123-1"></script>
+    <script charset="utf-8" src="admin.js?v=noticias-20261231-1"></script>
     <link rel="stylesheet" href="wake/painel.css?v=20261230-1">
     <link rel="stylesheet" href="wake/termo-print.css?v=1">
     <script type="module" src="wake/painel.js?v=20261230-6"></script>

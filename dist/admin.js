@@ -811,6 +811,19 @@
     `;
   }
 
+  // Endereço da matéria no site (#noticia/<id>), criado a partir do título.
+  function gerarIdNoticia(titulo, lista) {
+    const base = String(titulo || 'noticia')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+      .slice(0, 60).replace(/-+$/g, '') || 'noticia';
+    const usados = new Set((lista || []).map((n) => n && n.id).filter(Boolean));
+    let id = base;
+    let i = 2;
+    while (usados.has(id)) { id = base + '-' + i; i += 1; }
+    return id;
+  }
+
   function openNewsModal(newsIdx = null) {
     const data = adminStore.getData();
     const form = document.getElementById('form-news');
@@ -829,10 +842,13 @@
       document.getElementById('news-source').value = n.source || '';
       document.getElementById('news-url').value = n.url || '';
       document.getElementById('news-desc').value = n.description || '';
+      document.getElementById('news-foto').value = n.image || '';
+      document.getElementById('news-full').value = Array.isArray(n.fullText) ? n.fullText.join('\n\n') : '';
     } else {
       titleEl.textContent = 'Cadastrar Nova Notícia';
       origIdEl.value = '';
     }
+    updateMediaPreview('news-foto-preview', document.getElementById('news-foto').value);
     modalNews.showModal();
   }
 
@@ -842,16 +858,28 @@
     data.news = data.news || [];
     const origIdx = document.getElementById('news-index').value;
 
+    const anterior = origIdx !== '' && data.news[origIdx] ? data.news[origIdx] : null;
+    const titulo = document.getElementById('news-title').value.trim();
+    const foto = document.getElementById('news-foto').value.trim();
+    const paragrafos = document.getElementById('news-full').value
+      .split(/\r?\n/).map((p) => p.trim()).filter(Boolean);
+
+    // Ao editar, mantém o que o formulário não mostra (endereço da matéria, galeria, espaço ligado).
     const newsObj = {
-      title: document.getElementById('news-title').value.trim(),
+      ...(anterior || {}),
+      title: titulo,
       category: document.getElementById('news-category').value.trim(),
       date: document.getElementById('news-date').value,
       source: document.getElementById('news-source').value.trim(),
       url: document.getElementById('news-url').value.trim(),
       description: document.getElementById('news-desc').value.trim(),
+      image: foto || (anterior && anterior.image) || 'espacos/ft/aerial-por-do-sol.jpg',
     };
+    if (paragrafos.length) newsObj.fullText = paragrafos;
+    else delete newsObj.fullText;
+    if (!newsObj.id) newsObj.id = gerarIdNoticia(titulo, data.news);
 
-    if (origIdx !== '') {
+    if (anterior) {
       data.news[origIdx] = newsObj;
     } else {
       data.news.unshift(newsObj);
@@ -1468,6 +1496,7 @@
     const ligarUpload = ligarUploadCampo;
     ligarUpload('pagina-capa-file', 'pagina-capa-foto', 'pagina-capa-preview', 'Foto de capa carregada!');
     ligarUpload('event-foto-file', 'event-foto', 'event-foto-preview', 'Foto do evento carregada!');
+    ligarUpload('news-foto-file', 'news-foto', 'news-foto-preview', 'Foto da matéria carregada!');
     ligarUpload('card-file', 'card-image', 'card-preview', 'Foto do card carregada!');
     document.getElementById('form-job')?.addEventListener('submit', handleJobSubmit);
     document.getElementById('job-image')?.addEventListener('input', (ev) => updateMediaPreview('job-preview-box', ev.target.value));
