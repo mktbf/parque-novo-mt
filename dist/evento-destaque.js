@@ -5,7 +5,7 @@
    Para o próximo evento, troque os dados abaixo. Para voltar ao normal, ponha ativo: false. */
 (function () {
   var D = {
-    ativo: true,
+    ativo: false,
     popup: false, // false: não abre o popup na home (o card e a agenda continuam)
     exclusivoAgenda: true,
     id: 'natal-no-parque-2026',

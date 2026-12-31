@@ -200,7 +200,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
 // Site de teste (Vercel): o botão da reserva aparece para todos. A reserva em /reservawake é de demonstração.
 // A abertura de verdade continua travada no painel (termo definitivo, pagamento etc.). Para esconder de novo, troque para false.
-const BOTAO_PARA_TODOS = true;
+const BOTAO_PARA_TODOS = false;
 
 const OBS_VALOR = 'O valor é individual. Os equipamentos de iniciante estão inclusos.';
 const textoDuracao = (min) => (Number(min) % 60 === 0 ? `${Number(min) / 60} ${Number(min) === 60 ? 'hora' : 'horas'}` : `${min} minutos`);

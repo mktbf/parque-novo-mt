@@ -300,7 +300,7 @@
       upcoming.push({ nome: c.nome, foto: c.foto, espaco: c.local, dataInicio: todayStr, _label: c.dataLabel, _destaque: true, _link: c.link });
     }
 
-    if (!upcoming.length) return '';
+    if (!upcoming.length) upcoming.push({ nome: 'Em breve, a programação do novo ano.', foto: 'espacos/ft/autodromo-noite.jpg', espaco: 'Parque Novo Mato Grosso', dataInicio: todayStr, _label: 'Agenda 2027', _destaque: true, _embreve: true });
 
     const feat = upcoming[0];
     const featParts = formatEventDateParts(feat.dataInicio);
@@ -316,7 +316,7 @@
       })
       .join('');
 
-    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">Saiba mais e como chegar <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
+    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">${feat._embreve ? 'Veja o que já aconteceu' : 'Saiba mais e como chegar'} <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
   }
 
   function brandWheelBlock() {
@@ -553,13 +553,13 @@ async function updateAgenda() {
           <span class="stat-lbl">eventos realizados em 2026</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num">${confirmedDec}</span>
-          <span class="stat-lbl">${confirmedDec === 1 ? 'próximo evento confirmado' : 'próximos eventos confirmados'}</span>
+          <span class="stat-num">${confirmedDec === 0 ? '2027' : confirmedDec}</span>
+          <span class="stat-lbl">${confirmedDec === 0 ? 'agenda em breve' : (confirmedDec === 1 ? 'próximo evento confirmado' : 'próximos eventos confirmados')}</span>
         </div>
       </div>
       <div class="agenda-tabs">
         <button class="agenda-tab ${state.agendaPeriod === 'upcoming' ? 'active' : ''}" data-period="upcoming">
-          Próximos eventos (${events.filter(e => !e.isPast).length})
+          Próximos eventos ${events.some(e => !e.isPast) ? '(' + events.filter(e => !e.isPast).length + ')' : '· em breve'}
         </button>
         <button class="agenda-tab ${state.agendaPeriod === 'past' ? 'active' : ''}" data-period="past">
           Já aconteceu (${events.filter(e => e.isPast).length})
@@ -582,8 +582,8 @@ async function updateAgenda() {
   if (state.agendaPeriod === 'upcoming') {
     if (list.length === 0) {
       contentHtml = `<div class="empty-state wrap">
-        <span class="kicker">NOVOS ENCONTROS VÊM AÍ</span>
-        <h3>A próxima experiência está a caminho.</h3>
+        <span class="kicker">AGENDA 2027 · EM BREVE</span>
+        <h3>A agenda 2027 chega em breve.</h3>
         <button class="button secondary" data-period="past">Ver o que já aconteceu</button>
       </div>`;
     } else {
@@ -802,7 +802,7 @@ async function updateAgenda() {
             <div>${field('veiculo', 'Ve&iacute;culo')}</div>
             <div>${field('email', 'E-mail', 'email')}</div>
             <div>${field('telefone', 'Telefone', 'tel')}</div>
-            <div>${field('tipo', 'Tipo de solicita&ccedil;&atilde;o', 'text', ['Entrevista', 'Visita t&eacute;cnica', 'Credenciamento', 'Informa&ccedil;&otilde;es'])}</div>
+            <div>${field('tipo', 'Tipo de solicita&ccedil;&atilde;o', 'text', ['Entrevista', 'Visita técnica', 'Credenciamento', 'Informações'])}</div>
             <div>${field('editoria', 'Editoria (opcional)', 'text', null, false)}</div>
             
             <div style="grid-column: 1 / -1;">${field('prazo', 'Prazo de fechamento', 'date', null, false)}</div>
@@ -1627,7 +1627,7 @@ async function updateAgenda() {
     return css + 
       intro(esc(T('trabalhe.titulo')), esc(T('trabalhe.subtitulo')), 'Trabalhe Conosco', T('trabalhe.foto')).replace('</section>', 
       `<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px;">
-          <button class="button" style="background-color: #1B8F3A; color: white; border: none; white-space: nowrap;" onclick="document.querySelector('.jobs-board').scrollIntoView({behavior:'smooth'})">Ver vagas abertas (${jobsCount})</button>
+          <button class="button" style="background-color: #1B8F3A; color: white; border: none; white-space: nowrap;${jobsCount ? '' : ' display:none;'}" onclick="document.querySelector('.jobs-board').scrollIntoView({behavior:'smooth'})">Ver vagas abertas (${jobsCount})</button>
           <button class="button light" style="white-space: nowrap; border: 1px solid white;" onclick="window.scrollToForm('Banco de talentos (candidatura espontânea)', null)">Cadastrar no Banco de Talentos &nearr;</button>
         </div></section>`) + 
       `<section class="wrap">
@@ -1639,7 +1639,7 @@ async function updateAgenda() {
           <div class="hiw-card"><div class="hiw-num">3</div><p>Nosso time de Gente & Gestão entrará em contato quando surgirem vagas compatíveis com seu perfil.</p></div>
         </div>
       </section>
-      <section class="wrap jobs-board" style="padding-top: 0;">
+      <section class="wrap jobs-board" style="padding-top: 0;${jobsCount ? '' : ' display:none;'}">
         ${heading('OPORTUNIDADES', `${jobsCount} vagas abertas`, 'Oportunidades presenciais e operacionais em Cuiabá-MT.')}
         ${jobsCount > 0 ? `
           <div class="jobs-grid">
