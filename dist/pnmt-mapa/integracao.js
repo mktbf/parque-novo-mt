@@ -16,6 +16,9 @@ const mapPages = fetch(new URL('./rotas.json?v=portal-ux-20260914-2', import.met
   })
   .catch(() => new Map());
 
+// true: as páginas de espaço que ainda usam o layout antigo (Pórtico e Estacionamentos) não mostram mais o bloco "em 3D".
+const SEM_3D_NAS_PAGINAS_DE_ESPACO = true;
+
 async function insertMap() {
   const main = document.getElementById('main');
   if (!main || main.querySelector('pnmt-explore, pnmt-mapa-real, pnmt-espacos')) return;
@@ -26,7 +29,7 @@ async function insertMap() {
     if (!anchor || !main.querySelector('#space-results')) return;
   } else {
     const match = /^espaco\/([a-z0-9-]+)$/.exec(route);
-    if (!match) return;
+    if (!match || SEM_3D_NAS_PAGINAS_DE_ESPACO) return;
     space = window.PNMT_CONTENT?.spaces?.find(item => item.id === match[1]);
     const details = main.querySelector('.detail-layout');
     if (!space || !details) return;
