@@ -83,6 +83,18 @@
   <link rel="stylesheet" href="evento-destaque.css?v=video-20261203-1">
   <link rel="stylesheet" href="sutil.css?v=20261230-1">
   <link rel="stylesheet" href="home-filtros.css?v=20261227-1">
+    <!-- Google Analytics (mesma conta do hotsite do Natal). Só carrega no domínio oficial, para os testes no endereço da Vercel não entrarem na conta. -->
+    <script>
+      if (/(^|\.)parquenovomt\.com$/.test(location.hostname)) {
+        var gaTag = document.createElement('script'); gaTag.async = true; gaTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-8B6FHNEFR5'; document.head.appendChild(gaTag);
+        window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date()); gtag('config', 'G-8B6FHNEFR5');
+        // O site troca de página pelo # do endereço: avisa o Analytics a cada troca, com um endereço legível (ex.: /imprensa, /espaco/wake-park).
+        window.addEventListener('hashchange', function () {
+          setTimeout(function () { gtag('event', 'page_view', { page_location: location.origin + '/' + location.hash.replace(/^#\/?/, ''), page_title: document.title }); }, 700);
+        });
+      }
+    </script>
 </head>
   <body>
     <script charset="utf-8" src="vinheta.js?v=20261203-1"></script>

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { origemOk, dentroDoLimite, MUITOS } from './_guarda.js';
 
 const MAX_BYTES = 3 * 1024 * 1024;
 const EXT_OK = ['pdf', 'doc', 'docx'];
@@ -6,6 +7,7 @@ const esc = (s) => String(s ?? '').slice(0, 4000).replace(/[&<>"]/g, (c) => ({ '
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Metodo nao permitido' });
+  if (!origemOk(req)) return res.status(403).json({ ok: false, error: 'Origem nao permitida' });
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) return res.status(500).json({ ok: false, error: 'Envio nao configurado' });
@@ -20,8 +22,15 @@ export default async function handler(req, res) {
       if (!EXT_OK.includes(ext)) return res.status(400).json({ ok: false, error: 'Formato de arquivo nao aceito' });
       const buf = Buffer.from(String(body.cv.data), 'base64');
       if (buf.length > MAX_BYTES) return res.status(400).json({ ok: false, error: 'Arquivo maior que 3 MB' });
-      attachments.push({ filename: name, content: buf });
+      // Confere se o arquivo e mesmo PDF ou Word, e nao outro tipo com a extensao trocada.
+      const ini = buf.subarray(0, 1024);
+      const ehPdf = ini.includes('%PDF');
+      const ehZip = ini[0] === 0x50 && ini[1] === 0x4b;
+      const ehOle = ini[0] === 0xd0 && ini[1] === 0xcf && ini[2] === 0x11 && ini[3] === 0xe0;
+      if (!((ext === 'pdf' && ehPdf) || (ext === 'docx' && ehZip) || (ext === 'doc' && (ehOle || ehZip)))) return res.status(400).json({ ok: false, error: 'Arquivo invalido' });
+      attachments.push({ filename: name.replace(/[^\w.\- ()\u00C0-\u00FF]/g, '_'), content: buf });
     }
+    if (!dentroDoLimite(req)) return res.status(429).json(MUITOS);
     const nome = String(fields.nome || fields.name || 'Candidato').slice(0, 120);
     const vaga = String(fields.vaga_interesse || 'Banco de talentos').slice(0, 120);
     const emailCand = String(fields.email || '').trim();

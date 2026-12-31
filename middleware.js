@@ -12,6 +12,10 @@ const HOSTS_OFICIAIS = new Set([
 ]);
 
 const segue = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
+// Endereços de teste (.vercel.app): seguem funcionando, mas pedem aos buscadores para não aparecerem no Google.
+const segueSemBusca = () => new Response(null, { headers: { 'x-middleware-next': '1', 'x-robots-tag': 'noindex, nofollow' } });
+// Arquivos de teste e cópias antigas que não devem abrir no domínio oficial.
+const SO_TESTE = (c) => c === '/abertura-teste.html' || c.startsWith('/pnmt-mapa-backup-');
 
 const PAGINAS_DO_NATAL = new Set(['/natal2026', '/natal2026/', '/natalnoparque', '/natalnoparque/', '/natalnoparque/index.html']);
 const PAGINAS_DA_RESERVA = new Set(['/reservawake', '/reservawake/', '/wake-teste', '/wake/teste.html']);
@@ -60,13 +64,17 @@ Evento encerrado em 30 de dezembro de 2026.
 
 export default function middleware(request) {
   const url = new URL(request.url);
-  if (!HOSTS_OFICIAIS.has(url.hostname)) return segue();
+  if (!HOSTS_OFICIAIS.has(url.hostname)) {
+    if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return segueSemBusca();
+  }
 
   const caminho = url.pathname;
   if (ARQUIVOS_TEXTO[caminho]) {
     const [tipo, corpo] = ARQUIVOS_TEXTO[caminho];
     return new Response(corpo, { headers: { 'content-type': tipo + '; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
   }
+  if (SO_TESTE(caminho)) return new Response('Pagina nao encontrada', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   // O Natal no Parque terminou: os endereços antigos do hotsite levam para a página inicial.
   if (PAGINAS_DO_NATAL.has(caminho)) return Response.redirect(new URL('/', url), 302);
   // Reserva do Wake Park ainda fechada ao público no domínio oficial.

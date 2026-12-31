@@ -316,7 +316,7 @@
       })
       .join('');
 
-    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">${feat._embreve ? 'Veja o que já aconteceu' : 'Saiba mais e como chegar'} <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
+    return `<section class="reference-home-events" aria-label="Próximos eventos"><div class="reference-home-events-inner"><div class="reference-home-events-head"><div class="reference-home-events-titles"><div class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>AGENDA DO PARQUE</span></div><h2><strong>Próximos</strong> eventos</h2></div><a class="reference-home-events-all" href="#agenda">Ver agenda completa <span aria-hidden="true">→</span></a></div><div class="reference-home-events-grid"><article class="reference-event-featured"><img src="${asset(featPhoto)}" alt="${esc(feat.espaco)}" loading="lazy">${isToday ? '<span class="reference-event-featured-today">HOJE</span>' : ''}<div class="reference-event-featured-body"><p class="reference-event-featured-date">${esc(feat._label || (featParts.fullLabel + ' · ' + feat.espaco))}</p><h3>${esc(feat.nome)}</h3><p class="reference-event-featured-loc">${pinSvg}<span>${esc(feat.espaco)}</span></p><a class="reference-event-featured-cta" href="#agenda">${feat._embreve ? 'Acompanhe a agenda' : 'Saiba mais e como chegar'} <span aria-hidden="true">→</span></a></div></article><div class="reference-events-list">${rowsHtml}${nextFour.length < 4 ? `<div class="reference-events-promo"><span class="reference-home-events-kicker"><span class="reference-home-events-bar" aria-hidden="true"></span><span>REALIZE NO PARQUE</span></span><h4>Seu evento pode ser o próximo da agenda.</h4><p>Shows, competições, feiras e encontros corporativos.</p><div class="reference-events-promo-actions"><a class="reference-event-featured-cta" href="#contato">Quero realizar meu evento <span aria-hidden="true">→</span></a><a class="reference-events-promo-link" href="#agenda">Ver o que já aconteceu</a></div></div>` : ''}</div></div></div></section>`;
   }
 
   function brandWheelBlock() {
@@ -488,6 +488,9 @@ window.downloadICS = function(eventId) {
 }
 
 
+// true: enquanto não houver evento futuro confirmado, a página da Agenda mostra só "em breve" (sem a lista do que já aconteceu).
+const AGENDA_SO_EM_BREVE = true;
+
 async function updateAgenda() {
   const root = document.getElementById('agenda-root');
   if (!root) return;
@@ -507,7 +510,7 @@ async function updateAgenda() {
 
   if (!window.agendaInit) {
     const hasFuture = events.some(e => !e.isPast);
-    state.agendaPeriod = hasFuture ? 'upcoming' : 'past';
+    state.agendaPeriod = (hasFuture || AGENDA_SO_EM_BREVE) ? 'upcoming' : 'past';
     state.agendaFilter = 'Todos';
     window.agendaInit = true;
     window.lastAgendaPeriod = state.agendaPeriod;
@@ -518,6 +521,8 @@ async function updateAgenda() {
     window.lastAgendaPeriod = state.agendaPeriod;
   }
 
+  const soBreve = AGENDA_SO_EM_BREVE && !events.some(e => !e.isPast);
+  if (soBreve) state.agendaPeriod = 'upcoming';
   const currentTabEvents = events.filter(e => state.agendaPeriod === 'upcoming' ? !e.isPast : e.isPast);
   
   if (state.agendaPeriod === 'upcoming') {
@@ -547,7 +552,7 @@ async function updateAgenda() {
         <h1>${esc(T('agenda.titulo'))}</h1>
         <p>${esc(T('agenda.subtitulo'))}</p>
       </div>
-      <div class="agenda-hero-stats">
+      <div class="agenda-hero-stats"${soBreve ? ' style="display:none"' : ''}>
         <div class="stat-box">
           <span class="stat-num green-lime">${realized2026}</span>
           <span class="stat-lbl">eventos realizados em 2026</span>
@@ -557,7 +562,7 @@ async function updateAgenda() {
           <span class="stat-lbl">${confirmedDec === 0 ? 'agenda em breve' : (confirmedDec === 1 ? 'próximo evento confirmado' : 'próximos eventos confirmados')}</span>
         </div>
       </div>
-      <div class="agenda-tabs">
+      <div class="agenda-tabs"${soBreve ? ' style="display:none"' : ''}>
         <button class="agenda-tab ${state.agendaPeriod === 'upcoming' ? 'active' : ''}" data-period="upcoming">
           Próximos eventos ${events.some(e => !e.isPast) ? '(' + events.filter(e => !e.isPast).length + ')' : '· em breve'}
         </button>
@@ -569,7 +574,7 @@ async function updateAgenda() {
   `;
 
   const filtersHtml = `
-    <div class="agenda-filters wrap">
+    <div class="agenda-filters wrap"${soBreve ? ' style="display:none"' : ''}>
       ${availableCats.map(c => {
         const count = c === 'Todos' ? currentTabEvents.length : currentTabEvents.filter(e => e.categoria === c).length;
         return `<button class="filter ${state.agendaFilter === c ? 'active' : ''}" data-filter="agenda" data-value="${c}">${c} (${count})</button>`;
@@ -584,7 +589,7 @@ async function updateAgenda() {
       contentHtml = `<div class="empty-state wrap">
         <span class="kicker">AGENDA 2027 · EM BREVE</span>
         <h3>A agenda 2027 chega em breve.</h3>
-        <button class="button secondary" data-period="past">Ver o que já aconteceu</button>
+        ${soBreve ? '' : '<button class="button secondary" data-period="past">Ver o que já aconteceu</button>'}
       </div>`;
     } else {
       const nextEvent = list[0];
@@ -686,7 +691,7 @@ async function updateAgenda() {
 
         listHtml += `
           <article class="past-card">
-            <img src="${asset('spaces/' + (e.slugEspaco || 'parque-da-familia'))}.webp" alt="${e.espaco}" class="past-card-img" onerror="this.src='${asset('gallery/parque-da-familia-01.jpg')}'">
+            <img src="${esc(asset(e.foto || eventSpacePhoto(e.espaco)))}" alt="${esc(e.espaco)}" class="past-card-img" loading="lazy" onerror="this.onerror=null;this.src='espacos/ft/aerial-por-do-sol.jpg'">
             <div class="past-card-content">
               <span class="past-date">${dayStr} ${shortMonth} ${e.parsedStart.getFullYear()}</span>
               <span class="past-category">${e.categoria}</span>

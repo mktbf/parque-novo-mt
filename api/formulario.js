@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { origemOk, dentroDoLimite, MUITOS } from './_guarda.js';
 
 // Recebe os formularios do site (contato, evento, visita, imprensa, newsletter)
 // e envia cada um por e-mail para a caixa do parque, pela mesma conta Gmail usada no Trabalhe Conosco.
@@ -14,6 +15,7 @@ const esc = (s) => String(s ?? '').slice(0, 4000).replace(/[&<>"]/g, (c) => ({ '
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Metodo nao permitido' });
+  if (!origemOk(req)) return res.status(403).json({ ok: false, error: 'Origem nao permitida' });
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) return res.status(500).json({ ok: false, error: 'Envio nao configurado' });
@@ -26,6 +28,7 @@ export default async function handler(req, res) {
     if (kind === 'trabalhe-conosco') return res.status(200).json({ ok: true });
     const entries = Object.entries(fields).filter(([k, v]) => k !== '_gotcha_honey' && typeof v !== 'object').slice(0, 40);
     if (!entries.length) return res.status(400).json({ ok: false, error: 'Formulario vazio' });
+    if (!dentroDoLimite(req)) return res.status(429).json(MUITOS);
     const nome = String(fields.nome || fields.name || 'Sem nome').slice(0, 120);
     const email = String(fields.email || '').trim();
     const rows = entries
