@@ -519,7 +519,7 @@ function pagina(s, inline){
         <button class="fva" data-k="0">Ver ${fotosG.length>1?'as '+fotosG.length+' fotos':'a foto'} ${ARROW}</button></div></div></section>` : ''}
   <section class="wrap onde pg" id="s-onde" style="--c:${g.cor}">
     <div class="m3h rv"><div>${ey('onde','Onde fica')}<h2>Veja no mapa 3D.</h2></div><a class="fs3" href="${u3d}" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div>
-    <div class="m3f m3p rv" id="m3f"><img src="${u('mapa3d.jpg')}" alt="Maquete 3D do parque" loading="lazy"><button class="m3go" id="m3go" data-src="${u3d}&vista=simples" data-t="Mapa 3D: ${s.nome}">Ver onde fica no mapa 3D</button></div>
+    <div class="m3f m3p rv" id="m3f"><img src="${u('onde/'+s.id+'.webp')}" alt="Onde fica: ${s.nome}" loading="lazy" onerror="this.onerror=null;this.src='${u('mapa3d.jpg')}'"><button class="m3go" id="m3go" data-src="${u3d}&vista=simples" data-t="Mapa 3D: ${s.nome}">Ver onde fica no mapa 3D</button></div>
   </section>
   ${evs.length ? `<section class="ag pg" id="s-agenda"><div class="wrap rv"><div class="agh"><div>${ey('agenda','Agenda')}<h2>Próximos eventos aqui.</h2></div><button class="cta" data-ag>Ver agenda completa ${ARROW}</button></div>
     <ul class="agl">${evs.map(e=>`<li><time datetime="${e.dataInicio}">${dia(e.dataInicio)}${e.dataFim && e.dataFim!==e.dataInicio ? ' a '+dia(e.dataFim) : ''}</time><b>${e.nome}</b><span>${e.categoria||''}</span></li>`).join('')}</ul></div></section>` : ''}
