@@ -836,9 +836,9 @@
           <small style="display:block;margin-bottom:4px;color:#6B6B6B;">${i === 0 ? 'No meio do texto' : 'No fim da matéria'}</small>
           <input type="text" data-foto-legenda="${i}" value="${esc(f.legenda || '')}" placeholder="Legenda (opcional). Ex: Público na Arena Show. Foto: Divulgação" style="width:100%;">
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" data-foto-subir="${i}" title="Subir"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-foto-descer="${i}" title="Descer"${i === newsFotos.length - 1 ? ' disabled' : ''}>↓</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-foto-tirar="${i}" title="Tirar esta foto">✕</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-foto-subir="${i}" title="Subir"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-foto-descer="${i}" title="Descer"${i === newsFotos.length - 1 ? ' disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-foto-tirar="${i}" title="Tirar esta foto">✕</button>
       </div>`).join('');
   }
   function moverNewsFoto(de, para) {
