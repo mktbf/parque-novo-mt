@@ -52,7 +52,8 @@
     corpo.appendChild(a);
   }
 
-  function aplicar() { botaoChegar(); botaoCalendario(); }
+  // 31/12/2026: o botão fixo "Como chegar" saiu do celular (cobria o texto das páginas). O endereço com "Como chegar" continua no rodapé.
+  function aplicar() { botaoCalendario(); }
   var agendado = false;
   new MutationObserver(function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; botaoCalendario(); }); })
     .observe(document.documentElement, { childList: true, subtree: true });
