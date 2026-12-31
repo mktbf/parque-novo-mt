@@ -3255,3 +3255,50 @@ dialog::backdrop {
     font-size: 19px;
   }
 }
+
+/* Topo da matéria no celular (31/12/2026): foto limpa em cima, título embaixo e o caminho de navegação depois da fonte */
+@media (max-width: 760px) {
+  .space-hero.news-hero {
+    display: block;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .space-hero.news-hero > img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .space-hero.news-hero:after {
+    display: none;
+  }
+
+  .space-hero.news-hero .space-hero-copy {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 5% 26px !important;
+  }
+
+  .news-hero .kicker {
+    margin-bottom: 0;
+  }
+
+  .news-hero h1 {
+    margin-top: 12px;
+  }
+
+  .news-hero .image-note {
+    margin-top: 14px;
+  }
+
+  .news-hero .crumb {
+    order: 9;
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, .18);
+  }
+}
