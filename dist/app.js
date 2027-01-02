@@ -2316,6 +2316,7 @@ function credits() {
                 ? '✓ Candidatura cadastrada com sucesso no Banco de Talentos! Nossa equipe de Gente & Gestão entrará em contato.'
                 : 'Solicitação recebida. Obrigado pelo contato.';
         form.reset();
+        form.classList.remove('was-validated');
       } catch {
         status.style.color = '#a33022';
         status.textContent =
