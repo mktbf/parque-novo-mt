@@ -81,6 +81,12 @@
       <div class="admin-body">
         <!-- Sidebar Navigation -->
         <nav class="admin-sidebar" aria-label="Navegação do Painel">
+          <div class="nav-section-title">ATENDIMENTO</div>
+          <button class="nav-tab" data-tab="tab-mensagens">
+            <span class="nav-icon">✉️</span> Mensagens
+            <span class="count-badge" id="badge-mensagens-count">0</span>
+          </button>
+          <div class="nav-divider"></div>
           <div class="nav-section-title">SEÇÕES DO SITE</div>
           <button class="nav-tab active" data-tab="tab-general">
             <span class="nav-icon">🏠</span> Geral & Home
@@ -461,6 +467,7 @@
           <!-- TAB 7: CONFIGURAÇÕES & BACKUP -->
           <section id="tab-wake" class="tab-pane"><div id="wake-painel"></div></section>
           <section id="tab-produtora" class="tab-pane"><div id="produtora-painel"></div></section>
+          <section id="tab-mensagens" class="tab-pane"><div id="mensagens-painel"></div></section>
           <section id="tab-settings" class="tab-pane">
             <div class="pane-header">
               <div>
@@ -1063,5 +1070,7 @@
     <link rel="stylesheet" href="wake/termo-print.css?v=1">
     <script type="module" src="wake/painel.js?v=20261230-6"></script>
     <script charset="utf-8" src="produtora/painel.js?v=20270102-1"></script>
+    <link rel="stylesheet" href="mensagens/painel.css?v=20270102-1">
+    <script charset="utf-8" src="mensagens/painel.js?v=20270102-1"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { origemOk, dentroDoLimite, MUITOS } from './_guarda.js';
+import { registrarMensagem } from './_mensagens.js';
 
 const MAX_BYTES = 3 * 1024 * 1024;
 const EXT_OK = ['pdf', 'doc', 'docx'];
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
       html,
       attachments,
     });
+    // No painel fica so o registro da candidatura (nome, vaga, cidade e area). O curriculo e o contato seguem apenas no e-mail do RH.
+    await registrarMensagem('trabalhe-conosco', { nome, vaga_interesse: vaga, cidade: fields.cidade, area: fields.area, consentimento: fields.privacy || fields.consentimento }, true);
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('[candidatura]', err && err.message);
